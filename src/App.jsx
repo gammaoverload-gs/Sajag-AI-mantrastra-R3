@@ -42,6 +42,7 @@ import MotherSite from './sites/MotherSite.jsx';
 import SubSiteShell from './sites/SubSiteShell.jsx';
 import { getActiveSiteId, getSubSiteById, MOTHER_SITE, buildSiteLink } from './sites/siteConfig.js';
 import { getQuestions } from './questionAI.js';
+import VoiceTest from './VoiceTest.jsx';
 
 const LANG_STORAGE_KEY = 'sajag_lang';
 
@@ -778,7 +779,9 @@ function TrapOpsApp({
             </section>
 
             {/* 4. Test a message scanner */}
+            <VoiceTest />
             <MessageScannerBox />
+            
           </>
         )}
 
