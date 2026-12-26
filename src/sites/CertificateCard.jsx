@@ -24,70 +24,94 @@ function downloadCertificatePng({ name, cyberIq, rank, missionsCount, verificati
   const ctx = canvas.getContext('2d')
   if (!ctx) return
 
-  // Deep obsidian background
-  ctx.fillStyle = '#0b1120'
+  // Neo-brutalist paper background
+  ctx.fillStyle = '#FAF7F0'
   ctx.fillRect(0, 0, 1400, 990)
 
-  // Outer gold/emerald frame
-  ctx.strokeStyle = '#10b981'
-  ctx.lineWidth = 14
-  ctx.strokeRect(36, 36, 1328, 918)
-  ctx.strokeStyle = '#facc15'
+  // Hard offset shadow & crisp ink frame
+  ctx.fillStyle = '#111111'
+  ctx.fillRect(54, 54, 1308, 898)
+  ctx.fillStyle = '#FFFFFF'
+  ctx.fillRect(38, 38, 1308, 898)
+  ctx.strokeStyle = '#111111'
+  ctx.lineWidth = 10
+  ctx.strokeRect(38, 38, 1308, 898)
+
+  // Top color accent bar
+  ctx.fillStyle = '#FACC15'
+  ctx.fillRect(43, 43, 649, 26)
+  ctx.fillStyle = '#1D4ED8'
+  ctx.fillRect(692, 43, 649, 26)
+  ctx.strokeStyle = '#111111'
   ctx.lineWidth = 4
-  ctx.strokeRect(62, 62, 1276, 866)
+  ctx.beginPath()
+  ctx.moveTo(43, 69)
+  ctx.lineTo(1341, 69)
+  ctx.stroke()
 
   ctx.textAlign = 'center'
 
-  ctx.fillStyle = '#22d3ee'
-  ctx.font = 'bold 26px sans-serif'
-  ctx.fillText("SAJAG AI • INDIA'S GAMIFIED CYBER VACCINE", 700, 155)
+  // Eyebrow pill
+  ctx.fillStyle = '#FACC15'
+  ctx.fillRect(390, 118, 620, 48)
+  ctx.strokeStyle = '#111111'
+  ctx.lineWidth = 4
+  ctx.strokeRect(390, 118, 620, 48)
+  ctx.fillStyle = '#111111'
+  ctx.font = 'bold 22px monospace'
+  ctx.fillText("SAJAG AI • INDIA'S CYBER VACCINE", 700, 150)
 
-  ctx.fillStyle = '#f8fafc'
-  ctx.font = 'bold 64px sans-serif'
-  ctx.fillText('CYBER READINESS CERTIFICATE', 700, 245)
+  ctx.fillStyle = '#111111'
+  ctx.font = 'bold 62px sans-serif'
+  ctx.fillText('CYBER READINESS CERTIFICATE', 700, 250)
 
-  ctx.fillStyle = '#94a3b8'
-  ctx.font = '26px sans-serif'
-  ctx.fillText('This certifies that', 700, 325)
+  ctx.fillStyle = '#333333'
+  ctx.font = 'bold 24px monospace'
+  ctx.fillText('THIS CERTIFIES THAT', 700, 322)
 
-  ctx.fillStyle = '#facc15'
+  ctx.fillStyle = '#1D4ED8'
   ctx.font = 'bold 72px sans-serif'
-  ctx.fillText(name || 'Citizen Defender', 700, 420)
+  ctx.fillText(name || 'Citizen Defender', 700, 412)
 
-  ctx.fillStyle = '#cbd5e1'
-  ctx.font = '26px sans-serif'
-  ctx.fillText('has completed practical anti-scam training covering UPI, APK, ITR/RTI & Digital Arrest defense.', 700, 490)
+  ctx.fillStyle = '#333333'
+  ctx.font = '24px monospace'
+  ctx.fillText('has completed practical anti-scam training covering', 700, 474)
+  ctx.fillText('UPI, APK, ITR/RTI & Digital Arrest defense.', 700, 508)
 
-  // Metrics strip
+  // Neo-brutalist metrics strip
   const boxes = [
-    ['CYBER IQ', String(cyberIq), '#22d3ee'],
-    ['RANK', rank, '#facc15'],
-    ['MISSIONS CLEARED', String(missionsCount), '#34d399'],
+    ['CYBER IQ', String(cyberIq), '#1D4ED8', '#EFF6FF'],
+    ['RANK', rank, '#111111', '#FEF08A'],
+    ['MISSIONS CLEARED', String(missionsCount), '#047857', '#DCFCE7'],
   ]
-  boxes.forEach(([label, val, color], i) => {
-    const x = 140 + i * 380
-    ctx.fillStyle = '#0f172a'
-    ctx.fillRect(x, 555, 340, 145)
-    ctx.strokeStyle = color
-    ctx.lineWidth = 3
-    ctx.strokeRect(x, 555, 340, 145)
-    ctx.fillStyle = '#94a3b8'
-    ctx.font = 'bold 20px monospace'
-    ctx.fillText(label, x + 170, 608)
+  boxes.forEach(([label, val, color, bg], i) => {
+    const x = 132 + i * 384
+    ctx.fillStyle = '#111111'
+    ctx.fillRect(x + 8, 562, 344, 146)
+    ctx.fillStyle = bg
+    ctx.fillRect(x, 554, 344, 146)
+    ctx.strokeStyle = '#111111'
+    ctx.lineWidth = 5
+    ctx.strokeRect(x, 554, 344, 146)
+    ctx.fillStyle = '#333333'
+    ctx.font = 'bold 19px monospace'
+    ctx.fillText(label, x + 172, 606)
     ctx.fillStyle = color
-    ctx.font = i === 1 ? 'bold 22px sans-serif' : 'bold 48px sans-serif'
-    ctx.fillText(val, x + 170, 668)
+    ctx.font = i === 1 ? 'bold 21px sans-serif' : 'bold 48px sans-serif'
+    ctx.fillText(val, x + 172, 666)
   })
 
   // Verification footer
-  ctx.fillStyle = '#94a3b8'
-  ctx.font = '22px monospace'
+  ctx.fillStyle = '#111111'
+  ctx.font = 'bold 21px monospace'
   const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-  ctx.fillText(`VERIFICATION ID: ${verificationId}    |    ISSUED: ${dateStr}`, 700, 815)
+  ctx.fillText(`VERIFICATION ID: ${verificationId}    |    ISSUED: ${dateStr}`, 700, 804)
 
-  ctx.fillStyle = '#10b981'
-  ctx.font = 'bold 22px sans-serif'
-  ctx.fillText('National Cyber Crime Helpline: 1930  •  cybercrime.gov.in  •  Sanchar Saathi (Chakshu)', 700, 875)
+  ctx.fillStyle = '#111111'
+  ctx.fillRect(43, 854, 1298, 77)
+  ctx.fillStyle = '#FACC15'
+  ctx.font = 'bold 22px monospace'
+  ctx.fillText('National Cyber Crime Helpline: 1930  •  cybercrime.gov.in  •  Sanchar Saathi (Chakshu)', 700, 901)
 
   const link = document.createElement('a')
   link.download = `sajag-cyber-certificate-${verificationId}.png`
@@ -105,32 +129,82 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
   return (
     <section
       style={{
-        borderRadius: '14px',
-        border: unlocked ? '1px solid rgba(52, 211, 153, 0.55)' : '1px solid rgba(148, 163, 184, 0.2)',
-        background: unlocked
-          ? 'linear-gradient(135deg, rgba(6, 78, 59, 0.45), rgba(15, 23, 42, 0.96))'
-          : '#0f172a',
-        padding: '20px',
+        position: 'relative',
+        borderRadius: 0,
+        border: '3px solid #111111',
+        boxShadow: '6px 6px 0 #111111',
+        background: '#FFFFFF',
+        padding: '24px 20px 20px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '12px',
+        gap: '14px',
       }}
     >
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '8px',
+          borderBottom: '2px solid #111111',
+          background: unlocked
+            ? 'linear-gradient(90deg, #059669 0%, #059669 50%, #A3E635 50%, #A3E635 100%)'
+            : 'linear-gradient(90deg, #FACC15 0%, #FACC15 50%, #1D4ED8 50%, #1D4ED8 100%)',
+        }}
+      />
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginTop: '4px' }}>
         <div>
-          <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase', color: unlocked ? '#34d399' : '#facc15' }}>
-            {unlocked ? (isHindi ? 'सर्टिफिकेट अनलॉक हो गया' : 'CERTIFICATE UNLOCKED') : (isHindi ? '3 मिशन पूरे करके अनलॉक करें' : 'COMPLETE 3 MISSIONS TO UNLOCK')}
+          <span
+            style={{
+              display: 'inline-block',
+              fontSize: '10px',
+              fontWeight: 700,
+              letterSpacing: '0.8px',
+              textTransform: 'uppercase',
+              padding: '3px 8px',
+              border: '2px solid #111111',
+              background: unlocked ? '#DCFCE7' : '#FEF08A',
+              color: unlocked ? '#14532D' : '#111111',
+            }}
+          >
+            {unlocked
+              ? isHindi ? 'सर्टिफिकेट अनलॉक हो गया' : 'CERTIFICATE UNLOCKED'
+              : isHindi ? '3 मिशन पूरे करके अनलॉक करें' : 'COMPLETE 3 MISSIONS TO UNLOCK'}
           </span>
-          <h3 style={{ margin: '4px 0 0', fontSize: '20px', color: '#f8fafc' }}>
+          <h3
+            style={{
+              margin: '8px 0 0',
+              fontFamily: "var(--ms-font-display, 'Barlow Condensed', sans-serif)",
+              fontSize: '28px',
+              lineHeight: 1.05,
+              fontWeight: 800,
+              textTransform: 'uppercase',
+              color: '#111111',
+            }}
+          >
             {isHindi ? 'सजग AI साइबर रेडीनेस प्रमाणपत्र' : 'SAJAG Cyber Readiness Certificate'}
           </h3>
         </div>
-        <span style={{ fontSize: '12px', fontWeight: 700, color: '#cbd5e1', padding: '5px 10px', borderRadius: '999px', border: '1px solid rgba(148,163,184,0.28)' }}>
+        <span
+          style={{
+            fontSize: '11px',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            color: '#111111',
+            background: '#FAF7F0',
+            padding: '6px 10px',
+            border: '2px solid #111111',
+            boxShadow: '2px 2px 0 #111111',
+          }}
+        >
           {missionsCount}/3+ {isHindi ? 'मिशन' : 'missions'} · IQ {cyberIq}
         </span>
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'stretch' }}>
         <input
           type="text"
           value={name}
@@ -139,11 +213,13 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
           style={{
             flex: '1 1 220px',
             padding: '10px 12px',
-            borderRadius: '10px',
-            border: '1px solid rgba(148, 163, 184, 0.3)',
-            background: '#0b1120',
-            color: '#f8fafc',
-            fontSize: '13px',
+            borderRadius: 0,
+            border: '2px solid #111111',
+            background: '#FAF7F0',
+            color: '#111111',
+            fontFamily: "var(--ms-font-mono, 'Space Mono', monospace)",
+            fontSize: '12px',
+            minWidth: 0,
           }}
         />
         <button
@@ -159,15 +235,18 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
               verificationId,
             })
           }
-          style={{ opacity: unlocked ? 1 : 0.5, cursor: unlocked ? 'pointer' : 'not-allowed' }}
         >
           {isHindi ? 'प्रमाणपत्र PNG डाउनलोड करें' : 'Download Cyber Readiness Certificate'}
         </button>
       </div>
 
-      <div style={{ fontSize: '11px', color: '#94a3b8', display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-        <span>Rank: <strong style={{ color: '#facc15' }}>{rank}</strong></span>
-        <span>ID: <strong style={{ color: '#22d3ee' }}>{verificationId}</strong></span>
+      <div style={{ fontSize: '11px', color: '#333333', fontWeight: 700, display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+        <span style={{ background: '#FEF08A', border: '2px solid #111111', padding: '2px 8px', color: '#111111' }}>
+          RANK: {rank}
+        </span>
+        <span style={{ background: '#EFF6FF', border: '2px solid #111111', padding: '2px 8px', color: '#1E3A8A' }}>
+          ID: {verificationId}
+        </span>
       </div>
     </section>
   )

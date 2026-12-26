@@ -29,8 +29,8 @@ const PERSONAS = [
 const COPY = {
   en: {
     bootText: 'Starting SAJAG AI...',
-    brandSub: 'Cyber Defense Network',
-    heroBadge: 'INDIA’S CYBER VACCINE',
+    brandSub: 'CASE // CYBER DEFENSE NETWORK',
+    heroBadge: 'INDIA’S CYBER VACCINE // CASE DIRECTORY',
     heroTitle: "SAJAG AI — India's Cyber Defense Ecosystem",
     heroDesc:
       'Eight focused, independently deployed websites built to protect citizens from Digital Arrest, fake ITR/RTI portals, UPI traps, and WhatsApp APK malware.',
@@ -47,6 +47,7 @@ const COPY = {
     guestBtn: 'Continue as Guest',
     privacyBadge: 'Zero-PII • Stored locally only (sajag_session)',
     backBtn: '← Back',
+    consoleEyebrow: 'CASE FILE DIRECTORY // 08 SITES',
     consoleTitle: 'SAJAG AI Website Directory',
     consoleSub: 'Each card opens an independent, dedicated web application with its own theme and purpose.',
     signOut: 'Sign Out',
@@ -55,8 +56,8 @@ const COPY = {
   },
   hi: {
     bootText: 'सजग AI शुरू हो रहा है...',
-    brandSub: 'साइबर सुरक्षा नेटवर्क',
-    heroBadge: 'भारत का साइबर टीका',
+    brandSub: 'CASE // साइबर सुरक्षा नेटवर्क',
+    heroBadge: 'भारत का साइबर टीका // केस निर्देशिका',
     heroTitle: 'सजग AI — भारत का साइबर सुरक्षा इकोसिस्टम',
     heroDesc:
       'डिजिटल अरेस्ट, नकली ITR/RTI पोर्टल, UPI ठगी और WhatsApp APK वायरस से बचाव के लिए 8 अलग, समर्पित और सरल वेबसाइटें।',
@@ -73,6 +74,7 @@ const COPY = {
     guestBtn: 'अतिथि के रूप में आगे बढ़ें',
     privacyBadge: 'शून्य-PII • केवल इसी ब्राउज़र में सेव (sajag_session)',
     backBtn: '← वापस',
+    consoleEyebrow: 'केस फाइल निर्देशिका // 08 वेबसाइटें',
     consoleTitle: 'सजग AI वेबसाइट निर्देशिका',
     consoleSub: 'हर कार्ड एक अलग, समर्पित साइबर सुरक्षा वेबसाइट खोलता है।',
     signOut: 'लॉग आउट',
@@ -103,12 +105,24 @@ function writeSession(session) {
   }
 }
 
-function ShieldMark({ size = 34 }) {
+function ShieldMark({ size = 36 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect width="64" height="64" rx="14" fill="#0f172a" stroke="#334155" strokeWidth="2" />
-      <path d="M32 10L50 18v14c0 12-7.8 20.4-18 24-10.2-3.6-18-12-18-24V18L32 10z" fill="#10b981" fillOpacity="0.16" stroke="#22d3ee" strokeWidth="2.5" />
-      <path d="M24 33l5.5 5.5L41 26" stroke="#10b981" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="2" y="2" width="60" height="60" fill="#1D4ED8" stroke="#111111" strokeWidth="4" />
+      <path
+        d="M32 10L50 18v14c0 12-7.8 20.4-18 24-10.2-3.6-18-12-18-24V18L32 10z"
+        fill="#FACC15"
+        stroke="#111111"
+        strokeWidth="4"
+        strokeLinejoin="miter"
+      />
+      <path
+        d="M23 33l6 6 13-14"
+        stroke="#111111"
+        strokeWidth="5"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+      />
     </svg>
   )
 }
@@ -221,71 +235,212 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
   }, [category])
 
   const personaObj = PERSONAS.find((p) => p.id === session?.persona) || PERSONAS[0]
+  const isAllOnline = health?.onlineCount === 9
 
   return (
     <div className="ms-root">
       <style>{`
         .ms-root {
+          --ms-paper: #FAF7F0;
+          --ms-surface: #FFFFFF;
+          --ms-ink: #111111;
+          --ms-muted: #333333;
+          --ms-subtle: #4B5563;
+          --ms-blue: #1D4ED8;
+          --ms-yellow: #FACC15;
+          --ms-red: #DC2626;
+          --ms-font-display: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+          --ms-font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
           min-height: 100vh;
-          background: #0b1120;
-          color: #e2e8f0;
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+          width: 100%;
+          background-color: var(--ms-paper);
+          background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
+          background-size: 20px 20px;
+          color: var(--ms-ink);
+          font-family: var(--ms-font-mono);
           display: flex;
           flex-direction: column;
+          overflow-x: hidden;
+          box-sizing: border-box;
+        }
+        .ms-root *,
+        .ms-root *::before,
+        .ms-root *::after {
+          box-sizing: border-box;
         }
         .ms-container {
           width: 100%;
-          max-width: 1080px;
+          max-width: 1120px;
           margin: 0 auto;
-          padding: 0 24px;
+          padding: 0 16px;
+        }
+        @media (min-width: 640px) {
+          .ms-container {
+            padding: 0 24px;
+          }
         }
         .ms-header {
-          border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-          background: rgba(11, 17, 32, 0.92);
-          backdrop-filter: blur(8px);
+          position: sticky;
+          top: 0;
+          z-index: 30;
+          background: var(--ms-surface);
+          border-bottom: 4px solid var(--ms-ink);
         }
         .ms-header-inner {
-          min-height: 66px;
+          min-height: 68px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 12px;
+          gap: 10px;
           flex-wrap: wrap;
           padding: 10px 0;
+        }
+        .ms-brand {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          min-width: 0;
+        }
+        .ms-brand-mark {
+          display: inline-flex;
+          flex-shrink: 0;
+          box-shadow: 3px 3px 0 var(--ms-ink);
+        }
+        .ms-brand-name {
+          font-family: var(--ms-font-display);
+          font-size: 26px;
+          font-weight: 800;
+          line-height: 1;
+          letter-spacing: -0.02em;
+          text-transform: uppercase;
+          color: var(--ms-ink);
+        }
+        .ms-brand-sub {
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.7px;
+          text-transform: uppercase;
+          color: var(--ms-muted);
+          margin-top: 2px;
+        }
+        .ms-header-actions {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .ms-health-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          padding: 6px 10px;
+          border: 2px solid var(--ms-ink);
+          border-radius: 0;
+          box-shadow: 3px 3px 0 var(--ms-ink);
+          font-family: var(--ms-font-mono);
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.45px;
+          text-transform: uppercase;
+          cursor: pointer;
+          font-variant-numeric: tabular-nums;
+          transition: transform 90ms ease, box-shadow 90ms ease;
+        }
+        .ms-health-pill:hover {
+          transform: translate(1px, 1px);
+          box-shadow: 2px 2px 0 var(--ms-ink);
+        }
+        .ms-health-pill.is-online {
+          background: #DCFCE7;
+          color: #14532D;
+        }
+        .ms-health-pill.is-warn {
+          background: #FEF08A;
+          color: #111111;
+        }
+        .ms-health-dot {
+          width: 8px;
+          height: 8px;
+          border: 1.5px solid var(--ms-ink);
+          flex-shrink: 0;
+        }
+        .ms-user-badge {
+          display: inline-flex;
+          align-items: center;
+          padding: 6px 10px;
+          border: 2px solid var(--ms-ink);
+          background: var(--ms-paper);
+          color: var(--ms-ink);
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.3px;
         }
         .ms-btn {
           display: inline-flex;
           align-items: center;
           justify-content: center;
           gap: 6px;
-          padding: 9px 15px;
-          border-radius: 10px;
-          border: 1px solid rgba(148, 163, 184, 0.24);
-          background: rgba(30, 41, 59, 0.72);
-          color: #f8fafc;
-          font-size: 13px;
-          font-weight: 600;
+          padding: 10px 16px;
+          border-radius: 0;
+          border: 3px solid var(--ms-ink);
+          box-shadow: 4px 4px 0 var(--ms-ink);
+          background: var(--ms-surface);
+          color: var(--ms-ink);
+          font-family: var(--ms-font-mono);
+          font-size: 12px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.4px;
           cursor: pointer;
           text-decoration: none;
-          transition: background-color 140ms ease, border-color 140ms ease;
+          transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease;
         }
-        .ms-btn:hover {
-          background: rgba(51, 65, 85, 0.92);
-          border-color: rgba(148, 163, 184, 0.48);
+        .ms-btn:hover:not(:disabled) {
+          background: var(--ms-yellow);
+          color: var(--ms-ink);
+          transform: translate(1px, 1px);
+          box-shadow: 3px 3px 0 var(--ms-ink);
+        }
+        .ms-btn:active:not(:disabled) {
+          transform: translate(4px, 4px);
+          box-shadow: 0 0 0 var(--ms-ink);
         }
         .ms-btn-primary {
-          background: #10b981;
-          border-color: #10b981;
-          color: #022c22;
-          font-weight: 700;
+          background: var(--ms-blue);
+          border-color: var(--ms-ink);
+          color: #FFFFFF;
         }
-        .ms-btn-primary:hover {
-          background: #34d399;
-          border-color: #34d399;
+        .ms-btn-primary:hover:not(:disabled) {
+          background: #1E40AF;
+          color: #FFFFFF;
+        }
+        .ms-btn-danger {
+          background: var(--ms-red);
+          border-color: var(--ms-ink);
+          color: #FFFFFF;
+        }
+        .ms-btn-danger:hover:not(:disabled) {
+          background: #B91C1C;
+          color: #FFFFFF;
         }
         .ms-btn-sm {
-          padding: 7px 12px;
-          font-size: 12px;
+          padding: 6px 11px;
+          font-size: 11px;
+          border-width: 2px;
+          box-shadow: 3px 3px 0 var(--ms-ink);
+        }
+        .ms-btn-sm:active:not(:disabled) {
+          transform: translate(3px, 3px);
+          box-shadow: 0 0 0 var(--ms-ink);
+        }
+        .ms-btn:disabled {
+          background: #E5E7EB;
+          color: #374151;
+          border-color: var(--ms-ink);
+          box-shadow: none;
+          cursor: not-allowed;
         }
         .ms-boot {
           flex: 1;
@@ -294,17 +449,31 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           align-items: center;
           justify-content: center;
           gap: 16px;
+          padding: 24px;
+        }
+        .ms-boot-title {
+          font-family: var(--ms-font-display);
+          font-size: 32px;
+          font-weight: 800;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: var(--ms-ink);
         }
         .ms-boot-track {
-          width: 168px;
-          height: 3px;
-          background: #1e293b;
-          border-radius: 99px;
+          width: 196px;
+          height: 12px;
+          background: var(--ms-surface);
+          border: 3px solid var(--ms-ink);
+          box-shadow: 4px 4px 0 var(--ms-ink);
           overflow: hidden;
         }
         .ms-boot-bar {
           height: 100%;
-          background: linear-gradient(90deg, #22d3ee, #10b981);
+          background: repeating-linear-gradient(
+            90deg,
+            #1D4ED8 0 18px,
+            #FACC15 18px 36px
+          );
           animation: msGrow 500ms ease-out forwards;
         }
         @keyframes msGrow {
@@ -318,52 +487,77 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           align-items: center;
           justify-content: center;
           text-align: center;
-          padding: 80px 24px;
+          padding: 64px 20px;
           gap: 20px;
+        }
+        .ms-eyebrow {
+          display: inline-block;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 1px;
+          text-transform: uppercase;
+          color: var(--ms-ink);
+          background: var(--ms-yellow);
+          padding: 6px 14px;
+          border: 3px solid var(--ms-ink);
+          box-shadow: 4px 4px 0 var(--ms-ink);
         }
         .ms-title {
           margin: 0;
-          font-size: clamp(32px, 5vw, 52px);
-          line-height: 1.08;
-          letter-spacing: -0.03em;
+          font-family: var(--ms-font-display);
+          font-size: clamp(38px, 6.4vw, 66px);
+          line-height: 0.98;
+          letter-spacing: -0.02em;
           font-weight: 800;
-          color: #f8fafc;
-          max-width: 18ch;
+          text-transform: uppercase;
+          color: var(--ms-ink);
+          max-width: 16ch;
         }
         .ms-desc {
           margin: 0;
-          font-size: 16px;
+          font-size: 14px;
           line-height: 1.65;
-          color: #94a3b8;
-          max-width: 56ch;
+          color: var(--ms-muted);
+          max-width: 58ch;
+          background: var(--ms-surface);
+          border: 3px solid var(--ms-ink);
+          box-shadow: 6px 6px 0 var(--ms-ink);
+          padding: 16px 20px;
         }
         .ms-login-wrap {
           flex: 1;
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 40px 20px;
+          padding: 40px 16px;
         }
         .ms-login-card {
           width: 100%;
-          max-width: 440px;
-          background: #0f172a;
-          border: 1px solid rgba(148, 163, 184, 0.2);
-          border-radius: 16px;
-          padding: 28px;
+          max-width: 460px;
+          background: var(--ms-surface);
+          border: 3px solid var(--ms-ink);
+          border-top: 8px solid var(--ms-blue);
+          border-radius: 0;
+          box-shadow: 6px 6px 0 var(--ms-ink);
+          padding: 26px;
           display: flex;
           flex-direction: column;
           gap: 15px;
         }
         .ms-input {
           width: 100%;
-          padding: 11px 13px;
-          border-radius: 10px;
-          border: 1px solid rgba(148, 163, 184, 0.26);
-          background: #0b1120;
-          color: #f8fafc;
-          font-size: 14px;
-          font-family: inherit;
+          padding: 10px 12px;
+          border-radius: 0;
+          border: 2px solid var(--ms-ink);
+          background: var(--ms-paper);
+          color: var(--ms-ink);
+          font-size: 13px;
+          font-family: var(--ms-font-mono);
+        }
+        .ms-input:focus {
+          outline: 3px solid var(--ms-yellow);
+          outline-offset: 0;
+          background: var(--ms-surface);
         }
         .ms-personas {
           display: grid;
@@ -372,76 +566,260 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
         }
         .ms-persona {
           padding: 9px 10px;
-          border-radius: 9px;
-          border: 1px solid rgba(148, 163, 184, 0.22);
-          background: #0b1120;
-          color: #cbd5e1;
-          font-size: 12px;
-          font-weight: 600;
+          border-radius: 0;
+          border: 2px solid var(--ms-ink);
+          box-shadow: 2px 2px 0 var(--ms-ink);
+          background: var(--ms-surface);
+          color: var(--ms-ink);
+          font-family: var(--ms-font-mono);
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
           cursor: pointer;
+          transition: transform 80ms ease, background-color 120ms ease;
+        }
+        .ms-persona:hover {
+          background: var(--ms-paper);
         }
         .ms-persona.is-active {
-          border-color: #22d3ee;
-          background: rgba(34, 211, 238, 0.14);
-          color: #f8fafc;
+          background: var(--ms-yellow);
+          color: var(--ms-ink);
+          border-width: 3px;
+          box-shadow: 3px 3px 0 var(--ms-ink);
         }
         .ms-console {
           flex: 1;
-          padding: 40px 0 56px;
+          padding: 28px 0 56px;
           display: flex;
           flex-direction: column;
-          gap: 24px;
+          gap: 22px;
+        }
+        .ms-alert-banner {
+          border: 3px solid var(--ms-ink);
+          border-left: 10px solid var(--ms-red);
+          border-radius: 0;
+          box-shadow: 6px 6px 0 var(--ms-ink);
+          background: #FEE2E2;
+          color: #7F1D1D;
+          padding: 14px 18px;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          font-size: 12px;
+          font-weight: 700;
+        }
+        .ms-console-head {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 14px;
+        }
+        .ms-console-eyebrow {
+          display: inline-block;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.9px;
+          text-transform: uppercase;
+          background: var(--ms-yellow);
+          color: var(--ms-ink);
+          border: 2px solid var(--ms-ink);
+          padding: 3px 9px;
+          margin-bottom: 8px;
+        }
+        .ms-console-title {
+          margin: 0;
+          font-family: var(--ms-font-display);
+          font-size: clamp(32px, 4.4vw, 46px);
+          line-height: 1;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: -0.02em;
+          color: var(--ms-ink);
+        }
+        .ms-console-sub {
+          margin: 8px 0 0;
+          font-size: 13px;
+          line-height: 1.5;
+          color: var(--ms-muted);
+          max-width: 64ch;
+        }
+        .ms-ticker {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+          padding: 12px 14px;
+          border-radius: 0;
+          border: 3px solid var(--ms-ink);
+          box-shadow: 4px 4px 0 var(--ms-ink);
+          background: var(--ms-surface);
+          font-size: 11px;
+          font-variant-numeric: tabular-nums;
+        }
+        .ms-ticker-label {
+          font-weight: 700;
+          background: var(--ms-ink);
+          color: var(--ms-yellow);
+          letter-spacing: 0.6px;
+          text-transform: uppercase;
+          font-size: 10px;
+          padding: 4px 8px;
+        }
+        .ms-ticker-chip {
+          padding: 3px 9px;
+          border-radius: 0;
+          background: var(--ms-paper);
+          border: 2px solid var(--ms-ink);
+          color: var(--ms-ink);
+          font-size: 11px;
+          font-weight: 700;
+        }
+        .ms-ticker-iq {
+          margin-left: auto;
+          padding: 3px 9px;
+          background: #DCFCE7;
+          border: 2px solid var(--ms-ink);
+          color: #14532D;
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
         }
         .ms-tabs {
           display: flex;
           flex-wrap: wrap;
-          gap: 8px;
+          gap: 10px;
         }
         .ms-tab {
-          padding: 7px 14px;
-          border-radius: 999px;
-          border: 1px solid rgba(148, 163, 184, 0.22);
-          background: transparent;
-          color: #94a3b8;
-          font-size: 12px;
-          font-weight: 600;
+          padding: 8px 14px;
+          border-radius: 0;
+          border: 3px solid var(--ms-ink);
+          box-shadow: 3px 3px 0 var(--ms-ink);
+          background: var(--ms-surface);
+          color: var(--ms-ink);
+          font-family: var(--ms-font-mono);
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.4px;
           cursor: pointer;
+          transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+        }
+        .ms-tab:hover {
+          background: var(--ms-paper);
+          transform: translate(1px, 1px);
+          box-shadow: 2px 2px 0 var(--ms-ink);
         }
         .ms-tab.is-active {
-          background: #f8fafc;
-          color: #0b1120;
-          border-color: #f8fafc;
+          background: var(--ms-ink);
+          color: var(--ms-yellow);
+          box-shadow: 4px 4px 0 var(--ms-yellow);
         }
         .ms-grid {
           display: grid;
           grid-template-columns: 1fr;
-          gap: 16px;
+          gap: 18px;
         }
         .ms-card {
-          background: #0f172a;
-          border: 1px solid rgba(148, 163, 184, 0.18);
-          border-radius: 14px;
-          padding: 20px;
+          background: var(--ms-surface);
+          border: 3px solid var(--ms-ink);
+          border-radius: 0;
+          box-shadow: 6px 6px 0 var(--ms-ink);
+          padding: 22px 18px 18px;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
           gap: 18px;
           text-decoration: none;
-          color: inherit;
+          color: var(--ms-ink);
           position: relative;
-          overflow: hidden;
-          transition: transform 150ms ease, border-color 150ms ease;
+          min-width: 0;
+          transition: transform 110ms ease, box-shadow 110ms ease;
         }
         .ms-card:hover {
-          transform: translateY(-2px);
-          border-color: var(--card-accent, #22d3ee);
+          transform: translate(-2px, -2px);
+          box-shadow: 8px 8px 0 var(--ms-ink);
+        }
+        .ms-card:active {
+          transform: translate(3px, 3px);
+          box-shadow: 2px 2px 0 var(--ms-ink);
+        }
+        .ms-card-stripe {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 8px;
+          border-bottom: 2px solid var(--ms-ink);
+        }
+        .ms-card-tags {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .ms-card-case {
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.6px;
+          text-transform: uppercase;
+          color: var(--ms-ink);
+          background: var(--card-soft, #FACC15);
+          border: 2px solid var(--ms-ink);
+          padding: 2px 7px;
+        }
+        .ms-card-pillar {
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.45px;
+          text-transform: uppercase;
+          color: var(--ms-muted);
+        }
+        .ms-card-title {
+          margin: 0;
+          font-family: var(--ms-font-display);
+          font-size: 26px;
+          line-height: 1.02;
+          font-weight: 800;
+          text-transform: uppercase;
+          color: var(--ms-ink);
+          word-break: break-word;
+        }
+        .ms-card-tagline {
+          margin: 0;
+          font-size: 12px;
+          line-height: 1.55;
+          color: var(--ms-muted);
+          word-break: break-word;
+        }
+        .ms-card-cta {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 10px 12px;
+          border-radius: 0;
+          border: 3px solid var(--ms-ink);
+          box-shadow: 3px 3px 0 var(--ms-ink);
+          background: var(--card-btn-bg, #1D4ED8);
+          color: var(--card-btn-ink, #FFFFFF);
+          font-family: var(--ms-font-mono);
+          font-size: 11px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
         }
         .ms-footer {
-          border-top: 1px solid rgba(148, 163, 184, 0.12);
-          padding: 20px 24px;
+          background: var(--ms-ink);
+          color: var(--ms-paper);
+          border-top: 4px solid var(--ms-yellow);
+          padding: 20px 16px;
           text-align: center;
-          font-size: 12px;
-          color: #64748b;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.4px;
         }
         @media (min-width: 640px) {
           .ms-grid {
@@ -453,16 +831,30 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
             grid-template-columns: repeat(4, 1fr);
           }
         }
+        @media (max-width: 480px) {
+          .ms-ticker-iq {
+            margin-left: 0;
+          }
+          .ms-card {
+            box-shadow: 4px 4px 0 var(--ms-ink);
+          }
+          .ms-card:hover {
+            transform: none;
+            box-shadow: 4px 4px 0 var(--ms-ink);
+          }
+        }
       `}</style>
 
       {stage === 'loading' && (
         <div className="ms-boot" aria-live="polite">
-          <ShieldMark size={62} />
-          <div style={{ fontSize: '19px', fontWeight: 800, letterSpacing: '0.8px' }}>SAJAG AI</div>
+          <div className="ms-brand-mark">
+            <ShieldMark size={64} />
+          </div>
+          <div className="ms-boot-title">SAJAG AI</div>
           <div className="ms-boot-track">
             <div className="ms-boot-bar" />
           </div>
-          <span style={{ fontSize: '12px', color: '#94a3b8' }}>{t.bootText}</span>
+          <span style={{ fontSize: '12px', fontWeight: 700, color: '#333333' }}>{t.bootText}</span>
         </div>
       )}
 
@@ -470,48 +862,26 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
         <>
           <header className="ms-header">
             <div className="ms-container ms-header-inner">
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
-                <ShieldMark size={34} />
+              <div className="ms-brand">
+                <div className="ms-brand-mark">
+                  <ShieldMark size={36} />
+                </div>
                 <div>
-                  <div style={{ fontSize: '16px', fontWeight: 800, letterSpacing: '0.4px', color: '#f8fafc' }}>
-                    SAJAG AI
-                  </div>
-                  <div style={{ fontSize: '11px', color: '#94a3b8' }}>{t.brandSub}</div>
+                  <div className="ms-brand-name">SAJAG AI</div>
+                  <div className="ms-brand-sub">{t.brandSub}</div>
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <div className="ms-header-actions">
                 {stage === 'console' && (
                   <button
                     type="button"
                     onClick={refreshHealth}
                     title="Refresh ecosystem health"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      letterSpacing: '0.4px',
-                      padding: '5px 10px',
-                      borderRadius: '999px',
-                      border: health?.onlineCount === 9
-                        ? '1px solid rgba(52, 211, 153, 0.45)'
-                        : '1px solid rgba(250, 204, 21, 0.45)',
-                      background: health?.onlineCount === 9
-                        ? 'rgba(16, 185, 129, 0.14)'
-                        : 'rgba(250, 204, 21, 0.12)',
-                      color: health?.onlineCount === 9 ? '#6ee7b7' : '#fde68a',
-                      cursor: 'pointer',
-                      fontVariantNumeric: 'tabular-nums',
-                    }}
+                    className={`ms-health-pill${isAllOnline ? ' is-online' : ' is-warn'}`}
                   >
                     <span
-                      style={{
-                        width: '7px',
-                        height: '7px',
-                        borderRadius: '999px',
-                        background: health?.onlineCount === 9 ? '#34d399' : '#facc15',
-                      }}
+                      className="ms-health-dot"
+                      style={{ background: isAllOnline ? '#16A34A' : '#D97706' }}
                     />
                     <span>
                       {health
@@ -521,7 +891,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                   </button>
                 )}
                 {session && stage === 'console' && (
-                  <span style={{ fontSize: '12px', color: '#cbd5e1', padding: '5px 10px', borderRadius: '999px', border: '1px solid rgba(148,163,184,0.22)' }}>
+                  <span className="ms-user-badge">
                     {session.handle} • {isHindi ? personaObj.hi : personaObj.en}
                   </span>
                 )}
@@ -539,12 +909,10 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
 
           {stage === 'landing' && (
             <main className="ms-landing">
-              <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1.4px', color: '#22d3ee', padding: '6px 14px', borderRadius: '999px', border: '1px solid rgba(34,211,238,0.3)', background: 'rgba(34,211,238,0.08)' }}>
-                {t.heroBadge}
-              </span>
+              <span className="ms-eyebrow">{t.heroBadge}</span>
               <h1 className="ms-title">{t.heroTitle}</h1>
               <p className="ms-desc">{t.heroDesc}</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '12px', marginTop: '8px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '12px', marginTop: '6px' }}>
                 <button type="button" className="ms-btn ms-btn-primary" onClick={() => setStage('login')}>
                   {t.ctaEnter}
                 </button>
@@ -561,16 +929,30 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                 <button
                   type="button"
                   onClick={() => setStage('landing')}
-                  style={{ alignSelf: 'flex-start', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '12px', padding: 0 }}
+                  className="ms-btn ms-btn-sm"
+                  style={{ alignSelf: 'flex-start' }}
                 >
                   {t.backBtn}
                 </button>
                 <div>
-                  <h2 style={{ margin: 0, fontSize: '22px', color: '#f8fafc' }}>{t.loginTitle}</h2>
-                  <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#94a3b8', lineHeight: 1.5 }}>{t.loginSub}</p>
+                  <h2
+                    style={{
+                      margin: 0,
+                      fontFamily: 'var(--ms-font-display)',
+                      fontSize: '30px',
+                      fontWeight: 800,
+                      textTransform: 'uppercase',
+                      color: '#111111',
+                    }}
+                  >
+                    {t.loginTitle}
+                  </h2>
+                  <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#333333', lineHeight: 1.55 }}>
+                    {t.loginSub}
+                  </p>
                 </div>
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#cbd5e1' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#111111' }}>
                   <span>{t.handleLabel}</span>
                   <input
                     type="text"
@@ -581,7 +963,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                   />
                 </label>
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#cbd5e1' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#111111' }}>
                   <span>{t.passLabel}</span>
                   <input
                     type="password"
@@ -594,7 +976,9 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                 </label>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <span style={{ fontSize: '12px', color: '#cbd5e1' }}>{t.personaLabel}</span>
+                  <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#111111' }}>
+                    {t.personaLabel}
+                  </span>
                   <div className="ms-personas">
                     {PERSONAS.map((persona) => (
                       <button
@@ -611,7 +995,9 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
 
                 <button type="submit" className="ms-btn ms-btn-primary">{t.signInBtn}</button>
                 <button type="button" className="ms-btn" onClick={handleGuest}>{t.guestBtn}</button>
-                <span style={{ fontSize: '11px', color: '#64748b', lineHeight: 1.45 }}>{t.privacyBadge}</span>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#4B5563', lineHeight: 1.45 }}>
+                  {t.privacyBadge}
+                </span>
               </form>
             </main>
           )}
@@ -619,53 +1005,30 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           {stage === 'console' && (
             <main className="ms-container ms-console">
               {scamWave?.active && (
-                <div
-                  role="alert"
-                  style={{
-                    borderRadius: '12px',
-                    border: '1px solid rgba(248, 113, 113, 0.7)',
-                    background: 'linear-gradient(90deg, rgba(127, 29, 29, 0.92), rgba(153, 27, 27, 0.78))',
-                    color: '#fef2f2',
-                    padding: '14px 18px',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                    fontSize: '13px',
-                    fontWeight: 600,
-                  }}
-                >
+                <div role="alert" className="ms-alert-banner">
                   <span>🚨 {scamWave.headline || `ACTIVE SCAM WAVE: ${scamWave.label}`}</span>
                   <button
                     type="button"
-                    className="ms-btn ms-btn-sm"
+                    className="ms-btn ms-btn-sm ms-btn-danger"
                     onClick={handleToggleWave}
                     disabled={waveBusy}
-                    style={{ borderColor: 'rgba(254,202,202,0.5)' }}
                   >
                     {isHindi ? 'अलर्ट बंद करें' : 'End Simulation'}
                   </button>
                 </div>
               )}
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px' }}>
+              <div className="ms-console-head">
                 <div>
-                  <h1 style={{ margin: 0, fontSize: 'clamp(26px, 3.6vw, 34px)', fontWeight: 800, color: '#f8fafc', letterSpacing: '-0.02em' }}>
-                    {t.consoleTitle}
-                  </h1>
-                  <p style={{ margin: '6px 0 0', fontSize: '14px', color: '#94a3b8' }}>{t.consoleSub}</p>
+                  <span className="ms-console-eyebrow">{t.consoleEyebrow}</span>
+                  <h1 className="ms-console-title">{t.consoleTitle}</h1>
+                  <p className="ms-console-sub">{t.consoleSub}</p>
                 </div>
                 <button
                   type="button"
-                  className="ms-btn ms-btn-sm"
+                  className={`ms-btn ms-btn-sm${scamWave?.active ? ' ms-btn-danger' : ''}`}
                   onClick={handleToggleWave}
                   disabled={waveBusy}
-                  style={{
-                    fontSize: '11px',
-                    borderColor: scamWave?.active ? 'rgba(248,113,113,0.6)' : 'rgba(148,163,184,0.22)',
-                    color: scamWave?.active ? '#fecaca' : '#94a3b8',
-                  }}
                 >
                   {scamWave?.active
                     ? isHindi ? '● स्कैम वेव सक्रिय' : '● Scam Wave Active'
@@ -674,41 +1037,17 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
               </div>
 
               {telemetry?.topTrendingScams?.length > 0 && (
-                <div
-                  aria-label="Live India Scam Telemetry Ticker"
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '10px 14px',
-                    borderRadius: '11px',
-                    border: '1px solid rgba(148, 163, 184, 0.18)',
-                    background: '#0f172a',
-                    fontSize: '12px',
-                    fontVariantNumeric: 'tabular-nums',
-                  }}
-                >
-                  <span style={{ fontWeight: 700, color: '#22d3ee', letterSpacing: '0.5px', textTransform: 'uppercase', fontSize: '10px' }}>
+                <div className="ms-ticker" aria-label="Live India Scam Telemetry Ticker">
+                  <span className="ms-ticker-label">
                     {isHindi ? 'लाइव भारत स्कैम ट्रेंड्स:' : 'LIVE INDIA TELEMETRY:'}
                   </span>
                   {telemetry.topTrendingScams.slice(0, 4).map((item) => (
-                    <span
-                      key={item.category}
-                      style={{
-                        padding: '3px 9px',
-                        borderRadius: '999px',
-                        background: 'rgba(30, 41, 59, 0.9)',
-                        border: '1px solid rgba(148, 163, 184, 0.18)',
-                        color: '#e2e8f0',
-                        fontSize: '11px',
-                      }}
-                    >
+                    <span key={item.category} className="ms-ticker-chip">
                       {item.category} · <strong>{item.count}</strong>
                     </span>
                   ))}
-                  <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#94a3b8' }}>
-                    Avg IQ: <strong style={{ color: '#34d399' }}>{telemetry.avgCyberIq}</strong>
+                  <span className="ms-ticker-iq">
+                    Avg IQ: <strong>{telemetry.avgCyberIq}</strong>
                   </span>
                 </div>
               )}
@@ -742,6 +1081,13 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                     user: session?.isGuest ? '' : session?.handle || '',
                   })
                   const href = buildSyncedUrl(baseHref, { iq: syncedState.cyberIq })
+                  const stripeBg =
+                    site.id === 'trapops'
+                      ? 'linear-gradient(90deg, #FACC15 0%, #FACC15 50%, #1D4ED8 50%, #1D4ED8 100%)'
+                      : site.theme.accent
+                  const btnBg = site.theme.accentStrong || site.theme.accent
+                  const softBg = site.theme.accentSoft || '#FACC15'
+
                   return (
                     <a
                       key={site.id}
@@ -749,38 +1095,30 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                       target={openInNewTab ? '_blank' : undefined}
                       rel={openInNewTab ? 'noopener noreferrer' : undefined}
                       className="ms-card"
-                      style={{ '--card-accent': site.theme.accent }}
+                      style={{
+                        '--card-soft': softBg,
+                        '--card-btn-bg': btnBg,
+                        '--card-btn-ink': site.theme.accentInk || '#FFFFFF',
+                      }}
                     >
-                      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: site.theme.accent }} />
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                          <span style={{ width: '10px', height: '10px', borderRadius: '999px', background: site.theme.accent, display: 'inline-block' }} />
-                          <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', color: '#94a3b8' }}>
+                      <div className="ms-card-stripe" style={{ background: stripeBg }} />
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '4px' }}>
+                        <div className="ms-card-tags">
+                          <span className="ms-card-case">
+                            {site.caseCode || `CASE // ${site.id.toUpperCase()}`}
+                          </span>
+                          <span className="ms-card-pillar">
                             {isHindi ? site.pillar.hi : site.pillar.en}
                           </span>
                         </div>
-                        <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#f8fafc' }}>
+                        <h2 className="ms-card-title">
                           {isHindi ? site.name.hi : site.name.en}
                         </h2>
-                        <p style={{ margin: 0, fontSize: '12.5px', lineHeight: 1.5, color: '#94a3b8' }}>
+                        <p className="ms-card-tagline">
                           {isHindi ? site.tagline.hi : site.tagline.en}
                         </p>
                       </div>
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: '8px 12px',
-                          borderRadius: '9px',
-                          background: site.theme.accentStrong || site.theme.accent,
-                          color: site.theme.accentInk,
-                          fontSize: '12px',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {t.openSite}
-                      </span>
+                      <span className="ms-card-cta">{t.openSite}</span>
                     </a>
                   )
                 })}
