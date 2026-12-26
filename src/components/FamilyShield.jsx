@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { DigitalArrestCounter } from './labs/FamilyShieldModes.jsx'
 
 const SAFEWORD_KEY = 'sajag_family_safeword'
 const CHECKLIST_KEY = 'sajag_family_checklist'
@@ -223,6 +224,7 @@ export default function FamilyShield({ language = 'en', onBack }) {
   const isHindi = language === 'hi'
   const t = isHindi ? COPY.hi : COPY.en
 
+  const [mode, setMode] = useState('drill') // drill | kit
   const [savedWord, setSavedWord] = useState(readSafeWord)
   const [draftWord, setDraftWord] = useState(readSafeWord)
   const [showWord, setShowWord] = useState(false)
@@ -469,6 +471,29 @@ export default function FamilyShield({ language = 'en', onBack }) {
         <p className="fs-subtitle">{t.subtitle}</p>
       </header>
 
+      <div className="fs-no-print" role="tablist" aria-label="Parivar Shield modes" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        {[
+          ['drill', isHindi ? 'डिजिटल अरेस्ट काउंटर' : 'Digital Arrest Counter'],
+          ['kit', isHindi ? 'फैमिली अलर्ट किट व कार्ड' : 'Family Alert Kit & Card'],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={mode === key}
+            className={`brutal-btn ${mode === key ? 'btn-primary' : 'btn-surface'}`}
+            onClick={() => setMode(key)}
+            style={{ padding: '9px 13px', fontSize: '12px', flex: '1 1 140px' }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'drill' && <DigitalArrestCounter language={language} />}
+
+      {mode === 'kit' && (
+      <>
       {/* 1. AI Voice-Clone Safe-Word Builder */}
       <section className="fs-card fs-no-print">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
@@ -657,6 +682,8 @@ export default function FamilyShield({ language = 'en', onBack }) {
           </a>
         </div>
       </section>
+      </>
+      )}
     </section>
   )
 }

@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { SUB_SITES, buildSiteLink, isLockedSiteBuild } from './siteConfig.js'
+import {
+  buildSyncedUrl,
+  fetchEcosystemHealth,
+  fetchScamWave,
+  fetchTelemetrySummary,
+  getSyncedState,
+  toggleScamWave,
+} from '../lib/sajagSync.js'
+import CertificateCard from './CertificateCard.jsx'
 
 const SESSION_KEY = 'sajag_session'
 
@@ -115,6 +124,55 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
   const [handleInput, setHandleInput] = useState('')
   const [passInput, setPassInput] = useState('')
   const [personaInput, setPersonaInput] = useState('student')
+  const [health, setHealth] = useState(null)
+  const [telemetry, setTelemetry] = useState(null)
+  const [scamWave, setScamWave] = useState({ active: false, label: '', headline: '' })
+  const [waveBusy, setWaveBusy] = useState(false)
+  const syncedState = useMemo(() => getSyncedState(), [])
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadLiveOps() {
+      const [h, tel, wave] = await Promise.all([
+        fetchEcosystemHealth(),
+        fetchTelemetrySummary(),
+        fetchScamWave(),
+      ])
+      if (cancelled) return
+      if (h) setHealth(h)
+      if (tel) setTelemetry(tel)
+      if (wave) setScamWave(wave)
+    }
+    loadLiveOps()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  async function refreshHealth() {
+    const h = await fetchEcosystemHealth()
+    if (h) setHealth(h)
+  }
+
+  async function handleToggleWave() {
+    if (waveBusy) return
+    setWaveBusy(true)
+    try {
+      const next = await toggleScamWave(!scamWave.active)
+      setScamWave(next)
+    } catch {
+      // Fallback local toggle if API unreachable in offline mode
+      setScamWave((prev) => ({
+        active: !prev.active,
+        label: 'Fake Electricity KYC + UPI Collect Surge',
+        headline: !prev.active
+          ? 'LIVE ALERT: Fake Electricity KYC + UPI Collect Surge — heightened simulated scam activity.'
+          : '',
+      }))
+    } finally {
+      setWaveBusy(false)
+    }
+  }
 
   useEffect(() => {
     document.title = "SAJAG AI — India's Cyber Defense Ecosystem"
@@ -422,6 +480,46 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                {stage === 'console' && (
+                  <button
+                    type="button"
+                    onClick={refreshHealth}
+                    title="Refresh ecosystem health"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      letterSpacing: '0.4px',
+                      padding: '5px 10px',
+                      borderRadius: '999px',
+                      border: health?.onlineCount === 9
+                        ? '1px solid rgba(52, 211, 153, 0.45)'
+                        : '1px solid rgba(250, 204, 21, 0.45)',
+                      background: health?.onlineCount === 9
+                        ? 'rgba(16, 185, 129, 0.14)'
+                        : 'rgba(250, 204, 21, 0.12)',
+                      color: health?.onlineCount === 9 ? '#6ee7b7' : '#fde68a',
+                      cursor: 'pointer',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: '7px',
+                        height: '7px',
+                        borderRadius: '999px',
+                        background: health?.onlineCount === 9 ? '#34d399' : '#facc15',
+                      }}
+                    />
+                    <span>
+                      {health
+                        ? `${health.onlineCount}/${health.totalCount} SERVICES ONLINE · ${health.avgLatencyMs}ms`
+                        : 'CHECKING 9 SERVICES...'}
+                    </span>
+                  </button>
+                )}
                 {session && stage === 'console' && (
                   <span style={{ fontSize: '12px', color: '#cbd5e1', padding: '5px 10px', borderRadius: '999px', border: '1px solid rgba(148,163,184,0.22)' }}>
                     {session.handle} • {isHindi ? personaObj.hi : personaObj.en}
@@ -520,12 +618,107 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
 
           {stage === 'console' && (
             <main className="ms-container ms-console">
-              <div>
-                <h1 style={{ margin: 0, fontSize: 'clamp(26px, 3.6vw, 34px)', fontWeight: 800, color: '#f8fafc', letterSpacing: '-0.02em' }}>
-                  {t.consoleTitle}
-                </h1>
-                <p style={{ margin: '6px 0 0', fontSize: '14px', color: '#94a3b8' }}>{t.consoleSub}</p>
+              {scamWave?.active && (
+                <div
+                  role="alert"
+                  style={{
+                    borderRadius: '12px',
+                    border: '1px solid rgba(248, 113, 113, 0.7)',
+                    background: 'linear-gradient(90deg, rgba(127, 29, 29, 0.92), rgba(153, 27, 27, 0.78))',
+                    color: '#fef2f2',
+                    padding: '14px 18px',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                  }}
+                >
+                  <span>🚨 {scamWave.headline || `ACTIVE SCAM WAVE: ${scamWave.label}`}</span>
+                  <button
+                    type="button"
+                    className="ms-btn ms-btn-sm"
+                    onClick={handleToggleWave}
+                    disabled={waveBusy}
+                    style={{ borderColor: 'rgba(254,202,202,0.5)' }}
+                  >
+                    {isHindi ? 'अलर्ट बंद करें' : 'End Simulation'}
+                  </button>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px' }}>
+                <div>
+                  <h1 style={{ margin: 0, fontSize: 'clamp(26px, 3.6vw, 34px)', fontWeight: 800, color: '#f8fafc', letterSpacing: '-0.02em' }}>
+                    {t.consoleTitle}
+                  </h1>
+                  <p style={{ margin: '6px 0 0', fontSize: '14px', color: '#94a3b8' }}>{t.consoleSub}</p>
+                </div>
+                <button
+                  type="button"
+                  className="ms-btn ms-btn-sm"
+                  onClick={handleToggleWave}
+                  disabled={waveBusy}
+                  style={{
+                    fontSize: '11px',
+                    borderColor: scamWave?.active ? 'rgba(248,113,113,0.6)' : 'rgba(148,163,184,0.22)',
+                    color: scamWave?.active ? '#fecaca' : '#94a3b8',
+                  }}
+                >
+                  {scamWave?.active
+                    ? isHindi ? '● स्कैम वेव सक्रिय' : '● Scam Wave Active'
+                    : isHindi ? 'स्कैम वेव डेमो चलाएं' : 'Simulate Scam Wave'}
+                </button>
               </div>
+
+              {telemetry?.topTrendingScams?.length > 0 && (
+                <div
+                  aria-label="Live India Scam Telemetry Ticker"
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '10px 14px',
+                    borderRadius: '11px',
+                    border: '1px solid rgba(148, 163, 184, 0.18)',
+                    background: '#0f172a',
+                    fontSize: '12px',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  <span style={{ fontWeight: 700, color: '#22d3ee', letterSpacing: '0.5px', textTransform: 'uppercase', fontSize: '10px' }}>
+                    {isHindi ? 'लाइव भारत स्कैम ट्रेंड्स:' : 'LIVE INDIA TELEMETRY:'}
+                  </span>
+                  {telemetry.topTrendingScams.slice(0, 4).map((item) => (
+                    <span
+                      key={item.category}
+                      style={{
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                        background: 'rgba(30, 41, 59, 0.9)',
+                        border: '1px solid rgba(148, 163, 184, 0.18)',
+                        color: '#e2e8f0',
+                        fontSize: '11px',
+                      }}
+                    >
+                      {item.category} · <strong>{item.count}</strong>
+                    </span>
+                  ))}
+                  <span style={{ marginLeft: 'auto', fontSize: '11px', color: '#94a3b8' }}>
+                    Avg IQ: <strong style={{ color: '#34d399' }}>{telemetry.avgCyberIq}</strong>
+                  </span>
+                </div>
+              )}
+
+              <CertificateCard
+                defaultName={session?.isGuest ? '' : session?.handle || ''}
+                cyberIq={syncedState.cyberIq}
+                missionsCount={syncedState.completedMissions.length}
+                language={language}
+              />
 
               <div className="ms-tabs" role="tablist">
                 {CATEGORIES.map((cat) => (
@@ -544,10 +737,11 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
 
               <div className="ms-grid">
                 {visibleSites.map((site) => {
-                  const href = buildSiteLink(site, {
+                  const baseHref = buildSiteLink(site, {
                     lang: language,
                     user: session?.isGuest ? '' : session?.handle || '',
                   })
+                  const href = buildSyncedUrl(baseHref, { iq: syncedState.cyberIq })
                   return (
                     <a
                       key={site.id}

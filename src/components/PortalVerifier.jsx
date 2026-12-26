@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ImposterSpotterDrill, DltHeaderInspector } from './labs/PortalVerifierModes.jsx'
 
 const MULTI_PART_TLDS = [
   'gov.in',
@@ -478,6 +479,7 @@ export default function PortalVerifier({ language = 'en', onBack }) {
   const isHindi = language === 'hi'
   const t = isHindi ? COPY.hi : COPY.en
 
+  const [mode, setMode] = useState('drill') // classic | drill | dlt
   const [urlInput, setUrlInput] = useState(TEST_CHIPS[0])
   const [copiedId, setCopiedId] = useState(null)
 
@@ -725,6 +727,31 @@ export default function PortalVerifier({ language = 'en', onBack }) {
         <p className="pv-subtitle">{t.subtitle}</p>
       </header>
 
+      <div role="tablist" aria-label="Bharat Verify modes" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        {[
+          ['drill', isHindi ? '60s इम्पोस्टर ड्रिल' : '60s Imposter Spotter'],
+          ['dlt', isHindi ? 'DLT SMS / डोमेन जांच' : 'DLT Header & Domain'],
+          ['classic', isHindi ? 'URL निरीक्षक व डायरेक्टरी' : 'Classic Verifier'],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={mode === key}
+            className={`brutal-btn ${mode === key ? 'btn-primary' : 'btn-surface'}`}
+            onClick={() => setMode(key)}
+            style={{ padding: '9px 13px', fontSize: '12px', flex: '1 1 120px' }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'drill' && <ImposterSpotterDrill language={language} />}
+      {mode === 'dlt' && <DltHeaderInspector language={language} />}
+
+      {mode === 'classic' && (
+      <>
       {/* 1. Live URL Anatomy Inspector */}
       <section className="pv-card">
         <h3 className="section-title" style={{ margin: 0, fontSize: '24px' }}>
@@ -994,6 +1021,8 @@ export default function PortalVerifier({ language = 'en', onBack }) {
           </div>
         )}
       </section>
+      </>
+      )}
     </section>
   )
 }

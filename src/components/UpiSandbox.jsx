@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { UpiBlitzDrill, UpiPayloadDecoder } from './labs/UpiShieldModes.jsx'
 
 const ROUNDS = [
   {
@@ -286,6 +287,7 @@ export default function UpiSandbox({ language = 'en', onComplete, onBack }) {
   const isHindi = language === 'hi'
   const t = isHindi ? COPY.hi : COPY.en
 
+  const [mode, setMode] = useState('drill') // classic | drill | tool
   const [roundIndex, setRoundIndex] = useState(0)
   const [score, setScore] = useState(0)
   const [moneySaved, setMoneySaved] = useState(0)
@@ -452,8 +454,31 @@ export default function UpiSandbox({ language = 'en', onComplete, onBack }) {
         <p className="upi-subtitle">{t.subtitle}</p>
       </header>
 
+      <div role="tablist" aria-label="UPI Shield modes" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        {[
+          ['drill', isHindi ? '60s रैपिड ड्रिल' : '60s Rapid Drill'],
+          ['tool', isHindi ? 'लाइव ऑटोमेशन टूल' : 'Live Automation Tool'],
+          ['classic', isHindi ? 'क्लासिक सैंडबॉक्स' : 'Classic Sandbox'],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={mode === key}
+            className={`brutal-btn ${mode === key ? 'btn-primary' : 'btn-surface'}`}
+            onClick={() => setMode(key)}
+            style={{ padding: '9px 13px', fontSize: '12px', flex: '1 1 110px' }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'drill' && <UpiBlitzDrill language={language} />}
+      {mode === 'tool' && <UpiPayloadDecoder language={language} />}
+
       {/* 2. Interactive Round or Summary */}
-      {finished ? (
+      {mode === 'classic' && (finished ? (
         <section className="upi-card" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px', background: score >= 4 ? '#dcfce7' : '#fef9c3' }}>
           <div style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.8px', textTransform: 'uppercase' }}>
             {t.summaryTitle}
@@ -607,7 +632,7 @@ export default function UpiSandbox({ language = 'en', onComplete, onBack }) {
             </div>
           )}
         </section>
-      )}
+      ))}
     </section>
   )
 }
