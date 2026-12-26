@@ -110,24 +110,28 @@ Call log:
                 - strong [ref=e117]: "WEAKNESS:"
                 - text: Trusts official-sounding bank callers.
           - button "PLAY" [ref=e118] [cursor=pointer]
-    - region "Test a message" [ref=e120]:
-      - generic [ref=e121]:
-        - heading "TEST A MESSAGE" [level=2] [ref=e122]
-        - generic [ref=e123]: LOCAL SANDBOX
+    - generic [ref=e120]:
+      - button "📞 Call uthao" [ref=e121] [cursor=pointer]
+      - paragraph
+      - paragraph [ref=e122]: "Score: 0 | Trust Shield: 100"
+    - region "Test a message" [ref=e123]:
       - generic [ref=e124]:
-        - generic [ref=e125]:
-          - generic [ref=e126]: Sender (optional)
-          - textbox "Sender (optional)" [ref=e127]:
-            - /placeholder: e.g. Unknown Number or SMS Header
+        - heading "TEST A MESSAGE" [level=2] [ref=e125]
+        - generic [ref=e126]: LOCAL SANDBOX
+      - generic [ref=e127]:
         - generic [ref=e128]:
-          - generic [ref=e129]: Paste suspicious message
-          - textbox "Paste suspicious message" [ref=e130]:
+          - generic [ref=e129]: Sender (optional)
+          - textbox "Sender (optional)" [ref=e130]:
+            - /placeholder: e.g. Unknown Number or SMS Header
+        - generic [ref=e131]:
+          - generic [ref=e132]: Paste suspicious message
+          - textbox "Paste suspicious message" [ref=e133]:
             - /placeholder: "Example: Urgent! Pay Rs 999 registration fee to claim cashback..."
-        - button "Analyze Message" [ref=e132] [cursor=pointer]
-  - contentinfo [ref=e133]:
-    - generic [ref=e134]:
-      - paragraph [ref=e135]: Educational game. All messages are fictional.
-      - generic [ref=e136]: TRAPOPS // CASE FILE
+        - button "Analyze Message" [ref=e135] [cursor=pointer]
+  - contentinfo [ref=e136]:
+    - generic [ref=e137]:
+      - paragraph [ref=e138]: Educational game. All messages are fictional.
+      - generic [ref=e139]: TRAPOPS // CASE FILE
 ```
 
 # Test source

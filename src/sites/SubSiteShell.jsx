@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react'
 import { MOTHER_SITE, buildSiteLink } from './siteConfig.js'
+import './subSiteTheme.css'
+
+function ShieldGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" aria-hidden="true">
+      <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z" />
+      <path d="M9 12l2 2 4-4" />
+    </svg>
+  )
+}
 
 export default function SubSiteShell({
   site,
@@ -38,128 +48,82 @@ export default function SubSiteShell({
   }, [])
 
   const theme = site?.theme || {
-    bg: '#faf7f0',
-    surface: '#ffffff',
-    accent: '#2563eb',
-    accentInk: '#ffffff',
+    bg: '#FAF7F0',
+    surface: '#FFFFFF',
+    accent: '#2563EB',
+    accentStrong: '#1D4ED8',
+    accentSoft: '#FACC15',
+    accentInk: '#FFFFFF',
     text: '#111111',
     border: '#111111',
   }
 
   const motherHref = buildSiteLink(MOTHER_SITE, { lang: language, user: visitorHandle })
+  const caseCode = site?.caseCode || 'CASE // SAJAG'
 
   return (
     <div
-      className="sss-root"
+      className="sajag-subsite"
+      data-site={site?.id || 'subsite'}
       style={{
-        '--site-bg': theme.bg,
-        '--site-surface': theme.surface,
-        '--site-accent': theme.accent,
-        '--site-text': theme.text,
-        '--site-border': theme.border,
+        '--bg-paper': theme.bg,
+        '--ink': '#111111',
+        '--accent': theme.accent,
+        '--accent-strong': theme.accentStrong || theme.accent,
+        '--accent-soft': theme.accentSoft || '#FACC15',
+        '--danger': '#DC2626',
       }}
     >
-      <style>{`
-        .sss-root {
-          min-height: 100vh;
-          background: var(--site-bg);
-          display: flex;
-          flex-direction: column;
-        }
-        .sss-bar {
-          position: sticky;
-          top: 0;
-          z-index: 30;
-          background: #0f172a;
-          color: #f8fafc;
-          border-bottom: 3px solid var(--site-accent);
-          padding: 9px 16px;
-        }
-        .sss-bar-inner {
-          max-width: 1152px;
-          margin: 0 auto;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          flex-wrap: wrap;
-        }
-        .sss-left {
-          display: inline-flex;
-          align-items: center;
-          gap: 10px;
-          flex-wrap: wrap;
-        }
-        .sss-link,
-        .sss-toggle {
-          display: inline-flex;
-          align-items: center;
-          padding: 5px 10px;
-          border-radius: 6px;
-          border: 1px solid rgba(255, 255, 255, 0.25);
-          background: rgba(255, 255, 255, 0.08);
-          color: #f8fafc;
-          font-size: 11px;
-          font-weight: 700;
-          text-decoration: none;
-          cursor: pointer;
-          font-family: inherit;
-        }
-        .sss-link:hover,
-        .sss-toggle:hover {
-          background: rgba(255, 255, 255, 0.18);
-        }
-        .sss-body {
-          flex: 1;
-          width: 100%;
-          padding: 12px 0 32px;
-        }
-        @media print {
-          .sss-bar {
-            display: none !important;
-          }
-          .sss-body {
-            padding: 0;
-          }
-          .sss-root {
-            background: #ffffff;
-          }
-        }
-      `}</style>
+      <div className="sajag-ss-accent-bar" aria-hidden="true" />
 
-      <div className="sss-bar">
-        <div className="sss-bar-inner">
-          <div className="sss-left">
-            <a href={motherHref} className="sss-link">
-              {isHindi ? '← सजग AI मुख्य' : '← SAJAG AI Main'}
+      {/* Neo-brutalist Case-File Top Header */}
+      <header className="sajag-ss-bar">
+        <div className="sajag-ss-bar-inner">
+          <div className="sajag-ss-left">
+            <a href={motherHref} className="sajag-ss-btn">
+              {isHindi ? '← सजग मुख्य' : '← SAJAG Main'}
             </a>
-            <span
-              style={{
-                width: '10px',
-                height: '10px',
-                borderRadius: '999px',
-                background: theme.accent,
-                display: 'inline-block',
-              }}
-              aria-hidden="true"
-            />
-            <strong style={{ fontSize: '13px', letterSpacing: '0.3px' }}>
+            <span className="sajag-ss-brand-icon">
+              <ShieldGlyph />
+            </span>
+            <span className="sajag-ss-brand-name">
               {isHindi ? site?.name?.hi : site?.name?.en}
-            </strong>
+            </span>
+            <span className="sajag-ss-case-tag">{caseCode}</span>
           </div>
 
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {visitorHandle && (
-              <span style={{ fontSize: '11px', color: '#cbd5e1' }}>{visitorHandle}</span>
+              <span className="sajag-ss-case-tag" style={{ background: '#ffffff' }}>
+                {visitorHandle}
+              </span>
             )}
-            <button type="button" className="sss-toggle" onClick={onToggleLanguage}>
+            <button type="button" className="sajag-ss-btn" onClick={onToggleLanguage}>
               {language === 'en' ? 'EN / हिंदी' : 'हिंदी / EN'}
             </button>
           </div>
         </div>
+      </header>
+
+      {/* TrapOps-style 3-Column Case-File Stat Strip */}
+      <div className="sajag-ss-strip-wrap">
+        <div className="sajag-ss-strip" role="region" aria-label={isHindi ? 'केस फाइल विवरण' : 'Case file overview'}>
+          <div className="sajag-ss-strip-cell">
+            <span className="sajag-ss-strip-label">{isHindi ? 'खतरा श्रेणी' : 'THREAT PILLAR'}</span>
+            <span className="sajag-ss-strip-val">{isHindi ? site?.pillar?.hi : site?.pillar?.en}</span>
+          </div>
+          <div className="sajag-ss-strip-cell">
+            <span className="sajag-ss-strip-label">{isHindi ? 'प्राइवेसी सुरक्षा' : 'PRIVACY MODE'}</span>
+            <span className="sajag-ss-strip-val">{isHindi ? 'शून्य-PII • लोकल' : 'Zero-PII • Client-First'}</span>
+          </div>
+          <div className="sajag-ss-strip-cell">
+            <span className="sajag-ss-strip-label">{isHindi ? 'आपातकालीन सहायता' : 'RESCUE DESK'}</span>
+            <span className="sajag-ss-strip-val">1930 • cybercrime.gov.in</span>
+          </div>
+        </div>
       </div>
 
-      <main className="sss-body">{children}</main>
+      <main className="sajag-ss-body">{children}</main>
     </div>
   )
 }

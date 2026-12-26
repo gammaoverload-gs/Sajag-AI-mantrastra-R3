@@ -773,7 +773,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                           justifyContent: 'center',
                           padding: '8px 12px',
                           borderRadius: '9px',
-                          background: site.theme.accent,
+                          background: site.theme.accentStrong || site.theme.accent,
                           color: site.theme.accentInk,
                           fontSize: '12px',
                           fontWeight: 700,
