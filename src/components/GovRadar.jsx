@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { fetchScamWave } from '../lib/sajagSync.js'
+import { WaveDispatcherDrill } from './labs/GovRadarModes.jsx'
 
 const BASE_CITIZENS = 1240
 const BASE_PROTECTED_INR = 4850000 // ₹48.50 Lakh baseline anonymized cohort benchmark
@@ -322,7 +324,19 @@ function RadarSvg({ rows, isHindi }) {
 export default function GovRadar({ language = 'en', progress = {}, leaderboard = [], onBack }) {
   const isHindi = language === 'hi'
   const t = isHindi ? COPY.hi : COPY.en
+  const [radarMode, setRadarMode] = useState('intel') // intel | drill
   const [selectedCohort, setSelectedCohort] = useState('all')
+  const [scamWave, setScamWave] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchScamWave().then((wave) => {
+      if (!cancelled && wave?.active) setScamWave(wave)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const safeProgress = progress && typeof progress === 'object' ? progress : {}
   const safeLeaderboard = Array.isArray(leaderboard) ? leaderboard : []
@@ -389,7 +403,11 @@ export default function GovRadar({ language = 'en', progress = {}, leaderboard =
         lbSignal += (leaderboardWeaknesses[key] || 0) * weight
       }
 
-      const liveBoost = Math.min(16, Math.round(userSignal * 4.5 + lbSignal * 1.5))
+      const waveBoost =
+        scamWave?.active && Array.isArray(scamWave.affectedPillars) && scamWave.affectedPillars.includes(pillar.id)
+          ? 12
+          : 0
+      const liveBoost = Math.min(20, Math.round(userSignal * 4.5 + lbSignal * 1.5) + waveBoost)
       const score = Math.min(97, Math.max(8, base + liveBoost))
 
       return {
@@ -399,7 +417,7 @@ export default function GovRadar({ language = 'en', progress = {}, leaderboard =
         score,
       }
     }).sort((a, b) => b.score - a.score)
-  }, [cohort, userWeaknesses, leaderboardWeaknesses])
+  }, [cohort, userWeaknesses, leaderboardWeaknesses, scamWave])
 
   const topPillar = matrixRows[0] || PILLARS[0]
   const totalUserTriggers = WEAKNESS_KEYS.reduce((sum, k) => sum + userWeaknesses[k], 0)
@@ -607,6 +625,23 @@ export default function GovRadar({ language = 'en', progress = {}, leaderboard =
       `}</style>
 
       {/* 1. Privacy & Compliance Header */}
+      {scamWave?.active && (
+        <div
+          role="alert"
+          style={{
+            border: '3px solid #111111',
+            boxShadow: '6px 6px 0 #111111',
+            background: '#dc2626',
+            color: '#ffffff',
+            padding: '14px 18px',
+            fontWeight: 700,
+            fontSize: '13px',
+          }}
+        >
+          🚨 {scamWave.headline || `ACTIVE SCAM WAVE: ${scamWave.label}`}
+        </div>
+      )}
+
       <header className="gov-radar-card">
         <div className="gov-radar-header-top">
           <span className="badge badge-safe" style={{ whiteSpace: 'normal' }}>
@@ -627,6 +662,29 @@ export default function GovRadar({ language = 'en', progress = {}, leaderboard =
         <p className="gov-radar-subtitle">{t.subtitle}</p>
       </header>
 
+      <div role="tablist" aria-label="Gov Radar modes" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        {[
+          ['intel', isHindi ? 'लाइव थ्रेट फीड व रडार' : 'Live Threat Feed & Radar'],
+          ['drill', isHindi ? '60s वेव डिस्पैचर ड्रिल' : '60s Wave Dispatcher Drill'],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={radarMode === key}
+            className={`brutal-btn ${radarMode === key ? 'btn-primary' : 'btn-surface'}`}
+            onClick={() => setRadarMode(key)}
+            style={{ padding: '9px 13px', fontSize: '12px', flex: '1 1 140px' }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {radarMode === 'drill' && <WaveDispatcherDrill language={language} />}
+
+      {radarMode === 'intel' && (
+      <>
       {/* 2. Live KPI Summary Row */}
       <div className="gov-radar-kpis">
         <div className="gov-radar-kpi" style={{ background: 'var(--surface, #ffffff)' }}>
@@ -817,6 +875,8 @@ export default function GovRadar({ language = 'en', progress = {}, leaderboard =
           </span>
         </div>
       </aside>
+      </>
+      )}
     </section>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { analyzeSuspiciousMessage } from '../services/aiChat.js'
 import { detectRedFlagsLocal, sanitizeAndDefang } from '../services/safety.js'
+import { XRaySpeedTriage, downloadWhatsAppWarningCard } from './labs/ScamXRayModes.jsx'
 
 const DEMO_SAMPLES = [
   {
@@ -271,6 +272,9 @@ export default function ScamXRay({ language = 'en', onBack }) {
   const isHindi = language === 'hi'
   const t = isHindi ? COPY.hi : COPY.en
 
+  const [mode, setMode] = useState('tool') // tool | drill
+  const [aiVerdict, setAiVerdict] = useState('')
+  const [aiBusy, setAiBusy] = useState(false)
   const [senderInput, setSenderInput] = useState('')
   const [messageInput, setMessageInput] = useState('')
   const [screenshot, setScreenshot] = useState(null)
@@ -430,6 +434,46 @@ export default function ScamXRay({ language = 'en', onBack }) {
       'Official Rescue Channels: Call 1930 | File at cybercrime.gov.in | Report spam/calls on Sanchar Saathi (Chakshu).',
     ].join('\n')
   }, [report, screenshot])
+
+  async function handleGroqVerdict() {
+    if (!report || aiBusy) return
+    setAiBusy(true)
+    setAiVerdict('')
+    try {
+      const res = await fetch('/api/groq-chat', {
+        method: 'POST',
+        signal: AbortSignal.timeout(10000),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'openai/gpt-oss-120b',
+          temperature: 0.2,
+          max_completion_tokens: 240,
+          reasoning_effort: 'low',
+          response_format: { type: 'json_object' },
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a concise Indian cyber-safety analyst. Return JSON: {"verdict":"SCAM|SUSPICIOUS|SAFE","summary":"1-2 line plain advice mentioning 1930 if risky"}.',
+            },
+            {
+              role: 'user',
+              content: `Sanitized message: ${report.sanitizedText}\nLocal risk score: ${report.riskScore}/100\nRule: ${report.officialRule || 'none'}`,
+            },
+          ],
+        }),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const data = await res.json()
+      const parsed = JSON.parse(data.choices?.[0]?.message?.content || '{}')
+      setAiVerdict(`${parsed.verdict || 'SUSPICIOUS'}: ${parsed.summary || 'Verify through official channels before acting.'}`)
+    } catch {
+      const fallbackTag = report.riskScore >= 80 ? 'CRITICAL SCAM' : report.riskScore >= 40 ? 'SUSPICIOUS' : 'LIKELY SAFE'
+      setAiVerdict(`${fallbackTag} (local fallback): ${report.officialRule || 'Verify sender independently and never share OTP/PIN. Call 1930 if money is lost.'}`)
+    } finally {
+      setAiBusy(false)
+    }
+  }
 
   async function handleCopyDraft() {
     if (!complaintDraft) return
@@ -656,7 +700,30 @@ export default function ScamXRay({ language = 'en', onBack }) {
         <p className="xray-subtitle">{t.subtitle}</p>
       </header>
 
+      <div role="tablist" aria-label="Scam X-Ray modes" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        {[
+          ['tool', isHindi ? 'लाइव ऑटोमेशन टूल' : 'Live Automation Tool'],
+          ['drill', isHindi ? '45s रैपिड ड्रिल' : '45s Rapid Drill'],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={mode === key}
+            className={`brutal-btn ${mode === key ? 'btn-primary' : 'btn-surface'}`}
+            onClick={() => setMode(key)}
+            style={{ padding: '9px 13px', fontSize: '12px', flex: '1 1 130px' }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'drill' && <XRaySpeedTriage language={language} />}
+
       {/* Input & Demo Samples */}
+      {mode === 'tool' && (
+      <>
       <form className="xray-card" onSubmit={runAnalysis}>
         <div className="xray-label">{t.samplesLabel}</div>
         <div className="xray-samples">
@@ -904,11 +971,35 @@ export default function ScamXRay({ language = 'en', onBack }) {
                 <div className="xray-label">{t.draftTitle}</div>
                 <p style={{ margin: '4px 0 0', fontSize: '12px', lineHeight: 1.45 }}>{t.draftHint}</p>
               </div>
-              <button type="button" className="brutal-btn btn-primary" onClick={handleCopyDraft} style={{ padding: '10px 16px', fontSize: '13px' }}>
-                <CopyIcon />
-                <span>{copied ? t.copiedBtn : t.copyBtn}</span>
-              </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <button type="button" className="brutal-btn btn-primary" onClick={handleCopyDraft} style={{ padding: '10px 14px', fontSize: '12px' }}>
+                  <CopyIcon />
+                  <span>{copied ? t.copiedBtn : t.copyBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  className="brutal-btn btn-surface"
+                  onClick={() => downloadWhatsAppWarningCard({ report })}
+                  style={{ padding: '10px 14px', fontSize: '12px' }}
+                >
+                  {isHindi ? 'PNG चेतावनी कार्ड डाउनलोड' : 'Download Warning Card (PNG)'}
+                </button>
+                <button
+                  type="button"
+                  className="brutal-btn btn-yellow"
+                  onClick={handleGroqVerdict}
+                  disabled={aiBusy}
+                  style={{ padding: '10px 14px', fontSize: '12px' }}
+                >
+                  {aiBusy ? (isHindi ? 'AI जांच...' : 'Checking AI...') : (isHindi ? 'AI दूसरा मत (Groq)' : 'AI Verdict (Groq)')}
+                </button>
+              </div>
             </div>
+            {aiVerdict && (
+              <div style={{ border: '3px solid #111111', background: '#dbeafe', color: '#1e3a8a', padding: '10px 12px', fontSize: '12px', fontWeight: 700, lineHeight: 1.45 }}>
+                {aiVerdict}
+              </div>
+            )}
             <pre className="xray-pre">{complaintDraft}</pre>
 
             <div className="xray-label" style={{ marginTop: '4px' }}>
@@ -930,6 +1021,8 @@ export default function ScamXRay({ language = 'en', onBack }) {
             </div>
           </div>
         </section>
+      )}
+      </>
       )}
     </section>
   )

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { GoldenHourDrill, ComplaintGenerator } from './labs/Rescue1930Modes.jsx'
 
 const SITUATIONS = [
   {
@@ -285,6 +286,7 @@ export default function EmergencyKit({ language = 'en', onBack }) {
   const isHindi = language === 'hi'
   const t = isHindi ? COPY.hi : COPY.en
 
+  const [mode, setMode] = useState('drill') // classic | drill | tool
   const [activeId, setActiveId] = useState('money')
   const [checkedSteps, setCheckedSteps] = useState({})
   const [checkedEvidence, setCheckedEvidence] = useState({})
@@ -564,7 +566,32 @@ export default function EmergencyKit({ language = 'en', onBack }) {
         <p className="ek-subtitle">{t.subtitle}</p>
       </header>
 
+      <div role="tablist" aria-label="1930 Rescue modes" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        {[
+          ['drill', isHindi ? '60s रैपिड ड्रिल' : '60s Rapid Drill'],
+          ['tool', isHindi ? 'लाइव ऑटोमेशन टूल' : 'Live Automation Tool'],
+          ['classic', isHindi ? 'आपातकालीन गाइड' : 'Emergency Guide'],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={mode === key}
+            className={`brutal-btn ${mode === key ? 'btn-primary' : 'btn-surface'}`}
+            onClick={() => setMode(key)}
+            style={{ padding: '9px 13px', fontSize: '12px', flex: '1 1 110px' }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'drill' && <GoldenHourDrill language={language} />}
+      {mode === 'tool' && <ComplaintGenerator language={language} />}
+
       {/* 1. 4 Emergency Situation Triage Tabs */}
+      {mode === 'classic' && (
+      <>
       <div className="ek-tabs" role="tablist" aria-label={t.tabsLabel}>
         {SITUATIONS.map((sit) => {
           const active = sit.id === activeId
@@ -720,6 +747,8 @@ export default function EmergencyKit({ language = 'en', onBack }) {
           </div>
         </section>
       </div>
+      </>
+      )}
     </section>
   )
 }

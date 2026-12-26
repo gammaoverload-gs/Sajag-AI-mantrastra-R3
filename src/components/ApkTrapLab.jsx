@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ApkPermissionHunter, ApkRiskScorer } from './labs/ApkGuardModes.jsx'
 
 const PERMISSION_INFO = {
   READ_SMS: {
@@ -214,6 +215,7 @@ export default function ApkTrapLab({ language = 'en', onComplete, onBack }) {
   const isHindi = language === 'hi'
   const t = isHindi ? COPY.hi : COPY.en
 
+  const [mode, setMode] = useState('drill') // classic | drill | tool
   const [roundIndex, setRoundIndex] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [threatsBlocked, setThreatsBlocked] = useState(0)
@@ -410,8 +412,31 @@ export default function ApkTrapLab({ language = 'en', onComplete, onBack }) {
         <p className="apk-subtitle">{t.subtitle}</p>
       </header>
 
+      <div role="tablist" aria-label="APK Guard modes" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        {[
+          ['drill', isHindi ? '60s रैपिड ड्रिल' : '60s Rapid Drill'],
+          ['tool', isHindi ? 'लाइव ऑटोमेशन टूल' : 'Live Automation Tool'],
+          ['classic', isHindi ? 'क्लासिक लैब' : 'Classic Lab'],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={mode === key}
+            className={`brutal-btn ${mode === key ? 'btn-primary' : 'btn-surface'}`}
+            onClick={() => setMode(key)}
+            style={{ padding: '9px 13px', fontSize: '12px', flex: '1 1 110px' }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'drill' && <ApkPermissionHunter language={language} />}
+      {mode === 'tool' && <ApkRiskScorer language={language} />}
+
       {/* 2. Lab Rounds or End Summary */}
-      {finished ? (
+      {mode === 'classic' && (finished ? (
         <section className="apk-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', background: correctCount >= 3 ? '#dcfce7' : '#fef9c3' }}>
           <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.8px', textTransform: 'uppercase' }}>
@@ -598,7 +623,7 @@ export default function ApkTrapLab({ language = 'en', onComplete, onBack }) {
             </div>
           )}
         </section>
-      )}
+      ))}
     </section>
   )
 }

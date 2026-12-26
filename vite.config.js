@@ -70,9 +70,131 @@ function groqProxyPlugin(env) {
   }
 }
 
+function sajagDevApiPlugin() {
+  let telemetry = {
+    totalSessions: 124,
+    sumCyberIq: 124 * 112,
+    totalXp: 18450,
+    completedMissions: 312,
+    weakSpots: { fear: 48, greed: 61, urgency: 74, authority: 39 },
+    scamTypes: {
+      'UPI Collect / KYC': 86,
+      'Digital Arrest Call': 64,
+      'WhatsApp .APK Malware': 52,
+      'Fake ITR Refund': 43,
+    },
+    updatedAt: new Date().toISOString(),
+  }
+  let scamWave = {
+    active: false,
+    label: 'Fake Electricity KYC + UPI Collect Surge',
+    headline: 'No active simulated scam wave.',
+    affectedPillars: ['upi_kyc', 'apk_malware', 'digital_arrest'],
+    triggeredAt: null,
+  }
+
+  return {
+    name: 'sajag-dev-api',
+    configureServer(server) {
+      const sendJson = (res, status, data) => {
+        res.statusCode = status
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify(data))
+      }
+
+      server.middlewares.use('/api/health/ecosystem', (req, res) => {
+        if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' })
+        const services = [
+          'sajag-ai',
+          'trapsops-mantrastra-r3',
+          'sajag-upi',
+          'sajag-apk',
+          'sajag-xray',
+          'sajag-portal',
+          'sajag-rescue',
+          'sajag-family',
+          'sajag-radar',
+        ].map((name) => ({
+          id: name,
+          name,
+          url: `https://${name}.kushagrasharmaksmk.workers.dev`,
+          online: true,
+          status: 200,
+          latencyMs: 12,
+        }))
+        sendJson(res, 200, {
+          onlineCount: 9,
+          totalCount: 9,
+          avgLatencyMs: 12,
+          checkedAt: new Date().toISOString(),
+          services,
+        })
+      })
+
+      server.middlewares.use('/api/telemetry/summary', (req, res) => {
+        if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' })
+        const topTrendingScams = Object.entries(telemetry.scamTypes)
+          .map(([category, count]) => ({ category, count }))
+          .sort((a, b) => b.count - a.count)
+        sendJson(res, 200, {
+          totalSessions: telemetry.totalSessions,
+          avgCyberIq: Math.round(telemetry.sumCyberIq / Math.max(1, telemetry.totalSessions)),
+          totalXp: telemetry.totalXp,
+          completedMissions: telemetry.completedMissions,
+          weakSpots: telemetry.weakSpots,
+          topTrendingScams,
+          storage: 'memory',
+          updatedAt: telemetry.updatedAt,
+        })
+      })
+
+      server.middlewares.use('/api/telemetry/sync', async (req, res) => {
+        if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' })
+        const chunks = []
+        for await (const chunk of req) chunks.push(chunk)
+        try {
+          const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
+          telemetry.totalSessions += 1
+          telemetry.sumCyberIq += Math.min(1000, Math.max(0, Number(body.cyberIq) || 100))
+          telemetry.totalXp += Math.min(2000, Math.max(0, Number(body.xpDelta) || 0))
+          if (body.completedMission) telemetry.completedMissions += 1
+          telemetry.updatedAt = new Date().toISOString()
+        } catch {
+          // ignore invalid dev payload
+        }
+        sendJson(res, 200, { ok: true, storage: 'memory' })
+      })
+
+      server.middlewares.use('/api/demo/scam-wave', async (req, res) => {
+        if (req.method === 'GET') return sendJson(res, 200, { ...scamWave, storage: 'memory' })
+        if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' })
+        const chunks = []
+        for await (const chunk of req) chunks.push(chunk)
+        let body = {}
+        try {
+          const text = Buffer.concat(chunks).toString('utf8')
+          if (text) body = JSON.parse(text)
+        } catch {
+          body = {}
+        }
+        const active = typeof body.active === 'boolean' ? body.active : !scamWave.active
+        scamWave = {
+          ...scamWave,
+          active,
+          headline: active
+            ? `LIVE ALERT: ${scamWave.label} — heightened phishing & UPI collect activity simulated across India.`
+            : 'No active simulated scam wave.',
+          triggeredAt: active ? new Date().toISOString() : null,
+        }
+        sendJson(res, 200, { ...scamWave, storage: 'memory' })
+      })
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [react(), tailwindcss(), groqProxyPlugin(env)],
+    plugins: [react(), tailwindcss(), groqProxyPlugin(env), sajagDevApiPlugin()],
   }
 })

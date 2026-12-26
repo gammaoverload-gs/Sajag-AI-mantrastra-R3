@@ -40,6 +40,7 @@ import GovRadar from './components/GovRadar.jsx';
 import MotherSite from './sites/MotherSite.jsx';
 import SubSiteShell from './sites/SubSiteShell.jsx';
 import { getActiveSiteId, getSubSiteById, MOTHER_SITE, buildSiteLink } from './sites/siteConfig.js';
+import { buildSyncedUrl, getRemediationTarget, recordCrossSiteEvent } from './lib/sajagSync.js';
 import { getQuestions } from './questionAI.js';
 
 const LANG_STORAGE_KEY = 'sajag_lang';
@@ -181,6 +182,14 @@ function TrapOpsApp({
       scenarioIds: history.map((item) => item.id).filter(Boolean),
     });
     onProgressChange(updatedProgress);
+    recordCrossSiteEvent({
+      siteId: 'trapops',
+      cyberIq: updatedProgress.cyberIQ,
+      xpDelta: xp,
+      weakSpot: weaknessTrigger || '',
+      scamType: report?.kamzori ? KAMZORI_LABELS[report.kamzori]?.title || report.kamzori : '',
+      completedMission: shield > 0 && balance > 0 ? 'trapops-round' : '',
+    });
     let cancelled = false;
 
     async function syncScoreAndBoard() {
@@ -1027,6 +1036,44 @@ function TrapOpsApp({
                 <p>{KAMZORI_LABELS[kamzoriReport.kamzori].tip}</p>
               </div>
             )}
+
+            {(!survived || kamzoriReport?.kamzori) && (() => {
+              const rem = getRemediationTarget(kamzoriReport?.kamzori || selectedPlayer?.id);
+              const targetSite = getSubSiteById(rem.siteId);
+              if (!targetSite) return null;
+              const remHref = buildSyncedUrl(targetSite.url, {
+                lang: language,
+                iq: progress?.cyberIQ,
+                weak: rem.weak,
+                mission: 'remediate',
+              });
+              return (
+                <div
+                  className="stage-card"
+                  style={{
+                    background: '#fef9c3',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 12,
+                    padding: '14px 18px',
+                  }}
+                >
+                  <span style={{ fontSize: 13, fontWeight: 700, color: '#111111' }}>
+                    {rem.label}
+                  </span>
+                  <a
+                    href={remHref}
+                    className="brutal-btn btn-primary"
+                    style={{ textDecoration: 'none', padding: '10px 16px', fontSize: 13 }}
+                  >
+                    <span>Fix Your Weak Spot</span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
+              );
+            })()}
 
             <section className="stage-card" aria-label="Round recap">
               <h3 className="stage-title" style={{ fontSize: 24 }}>ROUND RECAP</h3>
