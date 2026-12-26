@@ -30,6 +30,7 @@ import {
   recordRoundResult,
 } from './services/progress.js';
 import { LeaderboardPanel, MessageScannerBox, ScamChatBox } from './BackendWidgets.jsx';
+import DefenseToolkit from './components/DefenseToolkit.jsx';
 import ScamXRay from './components/ScamXRay.jsx';
 import PortalVerifier from './components/PortalVerifier.jsx';
 import UpiSandbox from './components/UpiSandbox.jsx';
@@ -55,6 +56,14 @@ const KAMZORI_TO_WEAKNESS = {
   laalach: 'greed',
   jaldbaazi: 'urgency',
 };
+
+const QUICK_LAB_PILLS = [
+  { id: 'xray', en: 'Scam X-Ray & 1930', hi: 'स्कैम एक्स-रे व 1930' },
+  { id: 'upi', en: 'UPI Sandbox', hi: 'UPI सैंडबॉक्स' },
+  { id: 'apk', en: 'APK Trap Lab', hi: 'APK ट्रैप लैब' },
+  { id: 'emergency', en: '1930 Panic Kit', hi: '1930 सहायता किट' },
+  { id: 'radar', en: 'Gov Radar', hi: 'जोखिम रडार' },
+];
 
 function readSavedLanguage(fallback = 'en') {
   try {
@@ -94,13 +103,17 @@ function getRank(xp) {
 
 function TrapOpsApp({
   language,
+  onToggleLanguage,
   progress,
   onProgressChange,
   leaderboard,
   leaderboardIsSample,
   onLeaderboardChange,
 }) {
+  const [view, setView] = useState('classic'); // classic | toolkit
+  const [initialTool, setInitialTool] = useState('hub');
   const [phase, setPhase] = useState('home'); // home | video | story | question | result
+  const isHindi = language === 'hi';
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [videoFailed, setVideoFailed] = useState(false);
 
@@ -204,7 +217,35 @@ function TrapOpsApp({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, selectedPlayer, xp, balance, shield]);
 
+  function toggleLanguage() {
+    onToggleLanguage();
+  }
+
+  function openToolkit(toolId = 'hub') {
+    setInitialTool(toolId);
+    setView('toolkit');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleLabComplete(toolId, result = {}) {
+    const track = toolId === 'upi' || toolId === 'apk' ? 'youth' : progress.activeTrack || 'youth';
+    const rawScoreDelta = Number(result?.scoreDelta);
+    const derivedScore = Number.isFinite(rawScoreDelta)
+      ? rawScoreDelta
+      : Math.max(0, Number(result?.score) || 0) * 10;
+    const updated = recordRoundResult({
+      track,
+      level: toolId === 'apk' ? 3 : 2,
+      passed: Boolean(result?.passed),
+      scoreDelta: derivedScore,
+      moneySaved: Math.max(0, Number(result?.moneySaved) || 0),
+      scenarioIds: [`lab-${toolId}`],
+    });
+    onProgressChange(updated);
+  }
+
   function scrollToPlayers() {
+    setView('classic');
     if (phase !== 'home') {
       setPhase('home');
       window.setTimeout(() => {
@@ -478,37 +519,78 @@ function TrapOpsApp({
           <button
             type="button"
             className="brand"
-            onClick={() => setPhase('home')}
-            aria-label="TrapOps Home"
+            onClick={() => {
+              setView('classic');
+              setPhase('home');
+            }}
+            aria-label="SAJAG AI Home"
           >
             <span className="brand-icon">
               <Shield size={24} strokeWidth={2.5} aria-hidden="true" />
             </span>
-            <span className="brand-text">TRAPOPS</span>
+            <span className="brand-text">SAJAG AI</span>
           </button>
           <div className="info-panel-header-group">
+            <button
+              type="button"
+              className="badge badge-yellow"
+              onClick={() => openToolkit('hub')}
+              style={{ cursor: 'pointer' }}
+            >
+              {isHindi ? '🛡️ सजग सुरक्षा लैब्स (7 टूल्स)' : '🛡️ SAJAG Defense Suite (7 Labs)'}
+            </button>
+            <button
+              type="button"
+              className="badge badge-white"
+              onClick={toggleLanguage}
+              aria-label="Switch language"
+              style={{ cursor: 'pointer' }}
+            >
+              {language === 'en' ? 'EN / हिंदी' : 'हिंदी / EN'}
+            </button>
             <span className="badge badge-white">
-              {phase === 'home' ? 'CASE FILE // UPI-01' : `AGENT // ${selectedPlayer?.name?.toUpperCase() || 'ACTIVE'}`}
+              {view === 'toolkit'
+                ? isHindi
+                  ? 'रक्षा कमांड सूट'
+                  : 'DEFENSE SUITE'
+                : phase === 'home'
+                  ? `CYBER IQ // ${progress.cyberIQ}`
+                  : `AGENT // ${selectedPlayer?.name?.toUpperCase() || 'ACTIVE'}`}
             </span>
             <InfoPanel />
           </div>
         </header>
 
+        {/* ==================== SAJAG DEFENSE SUITE (7 LABS) ==================== */}
+        {view === 'toolkit' && (
+          <DefenseToolkit
+            language={language}
+            initialTool={initialTool}
+            progress={progress}
+            leaderboard={leaderboard}
+            onLabComplete={handleLabComplete}
+            onBack={() => setView('classic')}
+          />
+        )}
+
         {/* ==================== HOME SCREEN ==================== */}
-        {phase === 'home' && (
+        {view === 'classic' && phase === 'home' && (
           <>
             {/* 1. Hero */}
             <section aria-label="Hero" className="hero-grid">
               <div className="hero-left">
-                <span className="badge badge-yellow brutal-shadow-sm">SCAM SURVIVAL ARENA // CASE FILE</span>
+                <span className="badge badge-yellow brutal-shadow-sm">
+                  {isHindi ? 'सजग AI • भारत का साइबर टीका' : "SAJAG AI • INDIA'S CYBER VACCINE"}
+                </span>
 
                 <h1 className="hero-title">
                   DON&apos;T GET <span className="text-danger">TRAPPED</span>
                 </h1>
 
                 <p className="hero-subtitle">
-                  15 seconds on the clock. Real-life Indian UPI traps. Spot the red flags before
-                  your bank balance hits zero.
+                  {isHindi
+                    ? '15 सेकंड का टाइमर। असली भारतीय UPI, डिजिटल अरेस्ट, ITR/RTI और APK ठगी से बचें।'
+                    : '15 seconds on the clock. Real-life Indian UPI, Digital Arrest, ITR/RTI & APK traps. Spot red flags before your balance hits zero.'}
                 </p>
 
                 <div className="hero-actions">
@@ -519,8 +601,37 @@ function TrapOpsApp({
                     onClick={scrollToPlayers}
                   >
                     <Play size={18} fill="currentColor" aria-hidden="true" />
-                    <span>START GAME</span>
+                    <span>{isHindi ? 'खेल शुरू करें' : 'START GAME'}</span>
                   </button>
+                  <button
+                    id="open-defense-suite-btn"
+                    type="button"
+                    className="brutal-btn btn-yellow"
+                    onClick={() => openToolkit('hub')}
+                  >
+                    <span>
+                      {isHindi
+                        ? '🛡️ सजग सुरक्षा लैब्स (7 टूल्स)'
+                        : '🛡️ SAJAG Defense Suite (7 Labs)'}
+                    </span>
+                  </button>
+                </div>
+
+                <div
+                  style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '4px' }}
+                  aria-label="Quick launch defense tools"
+                >
+                  {QUICK_LAB_PILLS.map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      className="badge badge-white"
+                      onClick={() => openToolkit(pill.id)}
+                      style={{ cursor: 'pointer', padding: '6px 10px' }}
+                    >
+                      {isHindi ? pill.hi : pill.en} →
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -672,7 +783,7 @@ function TrapOpsApp({
         )}
 
         {/* ==================== VIDEO SCREEN ==================== */}
-        {phase === 'video' && selectedPlayer && (
+        {view === 'classic' && phase === 'video' && selectedPlayer && (
           <main className="arena-wrap">
             {renderHud()}
 
@@ -725,7 +836,7 @@ function TrapOpsApp({
         )}
 
         {/* ==================== AARAV STORY SCENARIO ==================== */}
-        {phase === 'story' && selectedPlayer && selectedPlayer.scenario.type === 'story' && (
+        {view === 'classic' && phase === 'story' && selectedPlayer && selectedPlayer.scenario.type === 'story' && (
           <main className="arena-wrap">
             {renderHud()}
 
@@ -775,7 +886,7 @@ function TrapOpsApp({
         )}
 
         {/* ==================== LOADING SCREEN ==================== */}
-        {phase === 'loading' && selectedPlayer && (
+        {view === 'classic' && phase === 'loading' && selectedPlayer && (
           <main className="gp-wrap">
             <section className="gp-card" aria-live="polite" aria-label="Loading questions">
               <h2 className="gp-decision-title">Loading case...</h2>
@@ -785,7 +896,7 @@ function TrapOpsApp({
         )}
 
         {/* ==================== QUESTION SCREEN ==================== */}
-        {phase === 'question' && selectedPlayer && currentQuestion && (
+        {view === 'classic' && phase === 'question' && selectedPlayer && currentQuestion && (
           <main className="gp-wrap">
             {/* Top HUD Bar */}
             <header aria-label="Game status" className="gp-hud">
@@ -986,7 +1097,7 @@ function TrapOpsApp({
         )}
 
         {/* ==================== RESULT SCREEN ==================== */}
-        {phase === 'result' && selectedPlayer && (
+        {view === 'classic' && phase === 'result' && selectedPlayer && (
           <main className="arena-wrap">
             <div className={`result-banner ${survived ? 'survived' : 'trapped'}`}>
               <span className="badge badge-yellow" style={{ alignSelf: 'flex-start' }}>
@@ -1080,8 +1191,12 @@ function TrapOpsApp({
       {/* 4. Short black footer */}
       <footer className="site-footer">
         <div className="footer-inner">
-          <p>Educational game. All messages are fictional.</p>
-          <span className="footer-tag">TRAPOPS // CASE FILE</span>
+          <p>
+            {isHindi
+              ? 'शैक्षिक खेल। सभी संदेश काल्पनिक हैं। आपातकाल: 1930 / cybercrime.gov.in'
+              : 'Educational game. All messages are fictional. Helpline: 1930 / cybercrime.gov.in'}
+          </p>
+          <span className="footer-tag">SAJAG AI // BHARAT CYBER VACCINE</span>
         </div>
       </footer>
     </div>
