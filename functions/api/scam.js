@@ -1,14 +1,23 @@
-const PROMPT = 'Tum scam-awareness training game mein nakli NovaBank caller ho. Hindi mein sirf 1-2 chhoti line bolo. Koi asli bank, phone number ya link mat lo.';
+const SCENARIOS = {
+  bank: 'NovaBank caller ban ke KYC ke naam pe OTP maango.',
+  parcel: 'QuickShip courier ban ke bolo parcel atka hai, chhoti fee bharni hogi.',
+  lottery: 'Lucky draw agent ban ke bolo inaam jeeta hai, processing fee bhejo.',
+  job: 'HR ban ke ghar baithe job do, registration fee maango.',
+  bijli: 'Bijli office ka aadmi ban ke bolo aaj raat connection katega, turant payment karo.',
+  relative: 'Door ka rishtedaar ban ke emergency batao aur UPI se paise maango.',
+};
+const RULES = 'Ye scam-awareness training game hai aur tum nakli scammer ho. Hindi mein sirf 1-2 chhoti line bolo. User ki baat ka jawab do. Poori call mein sirf ek hi kahani pe tike raho, naya scam, nayi company ya naya topic kabhi shuru mat karo. Koi asli company, phone number, UPI ID ya link mat lo.';
 
 export async function onRequestPost({ request, env }) {
   try {
-    const { history } = await request.json();
+    const { history, scenario } = await request.json();
+    const prompt = `${RULES} ${SCENARIOS[scenario] || SCENARIOS.bank}`;
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL}:generateContent`;
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: PROMPT }] },
+        systemInstruction: { parts: [{ text: prompt }] },
         contents: history.slice(-8),
       }),
     });

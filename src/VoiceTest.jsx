@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 
-const FIRST = 'Namaste, main NovaBank se bol raha hoon. Aapka account band hone wala hai.';
-const BACKUP = [
-  'Jaldi kijiye. Aapke phone par aaya OTP bataiye.',
-  'Dekhiye, deri ki to account band ho jayega.',
-  'Aakhri mauka hai. OTP nahi diya to paise atak jayenge.',
+const CALLS = [
+  { id: 'bank', first: 'Namaste, NovaBank se bol raha hoon. Aapka KYC expire ho gaya hai.', backup: 'Jaldi OTP bataiye, warna account band ho jayega.' },
+  { id: 'parcel', first: 'QuickShip courier se bol raha hoon. Aapka parcel atak gaya hai.', backup: 'Bas chhoti si fee abhi bhej dijiye, warna parcel wapas jayega.' },
+  { id: 'lottery', first: 'Badhai ho! Lucky draw mein aapne bada inaam jeeta hai.', backup: 'Inaam ke liye processing fee abhi bhejni hogi.' },
+  { id: 'job', first: 'Main HR se bol raha hoon. Aapke liye ghar baithe job hai.', backup: 'Seat pakki karne ke liye registration fee bhejiye.' },
+  { id: 'bijli', first: 'Bijli office se bol raha hoon. Aaj raat aapka connection kat jayega.', backup: 'Turant payment kijiye, warna andhera ho jayega.' },
+  { id: 'relative', first: 'Pehchana nahi? Main aapka door ka rishtedaar bol raha hoon, musibat mein hoon.', backup: 'Please jaldi UPI se paise bhej do, baad mein lauta dunga.' },
 ];
 
 export default function VoiceTest() {
@@ -16,6 +18,7 @@ export default function VoiceTest() {
   const [busy, setBusy] = useState(false);
   const history = useRef([]);
   const turn = useRef(0);
+  const call = useRef(null);
 
   function bolo(text) {
     window.speechSynthesis.cancel();
@@ -29,6 +32,8 @@ export default function VoiceTest() {
   }
 
   function start() {
+    const others = CALLS.filter((c) => c.id !== call.current?.id);
+    call.current = others[Math.floor(Math.random() * others.length)];
     setScore(0);
     setShield(100);
     setMsg('');
@@ -36,9 +41,9 @@ export default function VoiceTest() {
     turn.current = 0;
     history.current = [
       { role: 'user', parts: [{ text: 'call uthayi' }] },
-      { role: 'model', parts: [{ text: FIRST }] },
+      { role: 'model', parts: [{ text: call.current.first }] },
     ];
-    bolo(FIRST);
+    bolo(call.current.first);
   }
 
   async function jawab(said) {
@@ -58,20 +63,20 @@ export default function VoiceTest() {
     }
 
     turn.current += 1;
-    if (turn.current >= 4) {
+        if (turn.current >= 4) {
       setActive(false);
-      setLine('');
+      setMsg((m) => m + ' ✅ Call khatam.');
       return;
     }
 
     setBusy(true);
     history.current.push({ role: 'user', parts: [{ text: safeText }] });
-    let reply = BACKUP[turn.current - 1];
+    let reply = call.current.backup;
     try {
       const res = await fetch('/api/scam', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ history: history.current }),
+        body: JSON.stringify({ history: history.current, scenario: call.current.id }),
         signal: AbortSignal.timeout(8000),
       });
       const data = await res.json();
@@ -98,7 +103,7 @@ export default function VoiceTest() {
   return (
     <div>
       {!active ? (
-        <button type="button" className="brutal-btn btn-yellow" onClick={start}>📞 Call uthao</button>
+               <button type="button" className="brutal-btn btn-yellow" onClick={start}>{line ? '🔄 Nayi call (naya scam)' : '📞 Call uthao'}</button>
       ) : (
         <button type="button" className="brutal-btn btn-primary" onClick={suno} disabled={busy || msg === 'Sun raha hoon...'}>🎤 Jawab do</button>
       )}
