@@ -87,18 +87,23 @@ export default function InfoPanel() {
               <div className="info-panel-body" role="tabpanel">
                 <div className="info-panel-card">
                   <p>
-                    <strong>Team name:</strong> [YOUR TEAM NAME]
+                    <strong>Team name:</strong> Carhater
                   </p>
                 </div>
                 <div className="info-panel-card">
                   <p>
-                    <strong>About:</strong> We built TrapOps to help people practise spotting UPI and cyber scams before they face a real one.
+                    <strong>About:</strong> TrapOps is a fast-paced Indian cyber-survival arena built to train everyday users to spot real-world UPI, Digital Arrest, and APK scams under pressure—before they ever face a real scammer.
                   </p>
                 </div>
                 <div className="info-panel-card">
                   <p>
-                    <strong>Members:</strong> [NAMES AND ROLES]
+                    <strong>Members:</strong>
                   </p>
+                  <ul style={{ margin: '6px 0 0', paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <li>Krishna Kant Saroj — Core Arena UI, Game Mechanics &amp; Scam Case Files</li>
+                    <li>Anshumaan Pandey — AI Scam Logic, Red-Flag Detection &amp; Interactive Flows</li>
+                    <li>Kushagra Sharma — System Architecture, Cloudflare Workers, Security &amp; Multi-Site Scaling</li>
+                  </ul>
                 </div>
               </div>
             )}
