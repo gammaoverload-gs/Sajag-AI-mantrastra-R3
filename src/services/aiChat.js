@@ -1,6 +1,6 @@
 ﻿import { sanitizeAndDefang, detectRedFlagsLocal } from './safety'
 
-const GROQ_PROXY_URL = 'https://api.groq.com/openai/v1/chat/completions'
+const GROQ_PROXY_URL = '/api/groq-chat'
 const VALID_TRACKS = ['senior', 'youth', 'civic']
 
 const TRACK_PERSONAS = {
@@ -175,7 +175,6 @@ export async function sendScamChatMessage(
       signal: AbortSignal.timeout(10000),
       headers: {
         'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + (import.meta.env.VITE_GROQ_API_KEY || ''),
       },
       body: JSON.stringify({
         model: 'openai/gpt-oss-120b',
