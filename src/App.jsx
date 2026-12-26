@@ -24,8 +24,56 @@ import { createScorer } from './brain/kamzoriScorer.js';
 import InfoPanel from './InfoPanel.jsx';
 import './GameplayScreen.css';
 import { pushScore, fetchLeaderboard } from './services/db.js';
+import {
+  getProgress,
+  setLanguage as saveProgressLanguage,
+  recordRoundResult,
+} from './services/progress.js';
 import { LeaderboardPanel, MessageScannerBox, ScamChatBox } from './BackendWidgets.jsx';
+import DefenseToolkit from './components/DefenseToolkit.jsx';
 import { getQuestions } from './questionAI.js';
+
+const LANG_STORAGE_KEY = 'sajag_lang';
+
+const PLAYER_TO_TRACK = {
+  teacher: 'senior',
+  student: 'youth',
+  shopkeeper: 'civic',
+};
+
+const KAMZORI_TO_WEAKNESS = {
+  darr: 'fear',
+  laalach: 'greed',
+  jaldbaazi: 'urgency',
+};
+
+const QUICK_LAB_PILLS = [
+  { id: 'xray', en: 'Scam X-Ray & 1930', hi: 'स्कैम एक्स-रे व 1930' },
+  { id: 'upi', en: 'UPI Sandbox', hi: 'UPI सैंडबॉक्स' },
+  { id: 'apk', en: 'APK Trap Lab', hi: 'APK ट्रैप लैब' },
+  { id: 'emergency', en: '1930 Panic Kit', hi: '1930 सहायता किट' },
+  { id: 'radar', en: 'Gov Radar', hi: 'जोखिम रडार' },
+];
+
+function readSavedLanguage(fallback = 'en') {
+  try {
+    if (typeof localStorage === 'undefined') return fallback;
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'en' || saved === 'hi') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return fallback === 'hi' ? 'hi' : 'en';
+}
+
+function writeSavedLanguage(lang) {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 const ROUND_SECONDS = 15;
 const START_SHIELD = 100;
@@ -44,7 +92,12 @@ function getRank(xp) {
 }
 
 export default function App() {
+  const [progress, setProgress] = useState(() => getProgress());
+  const [language, setLanguage] = useState(() => readSavedLanguage(getProgress().language));
+  const [view, setView] = useState('classic'); // classic | toolkit
+  const [initialTool, setInitialTool] = useState('hub');
   const [phase, setPhase] = useState('home'); // home | video | story | question | result
+  const isHindi = language === 'hi';
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [videoFailed, setVideoFailed] = useState(false);
 
@@ -110,11 +163,37 @@ export default function App() {
     }
   }, [phase, shield, balance]);
 
+  // Pre-load leaderboard so GovRadar has live/fallback rows immediately
+  useEffect(() => {
+    let cancelled = false;
+    fetchLeaderboard().then((rows) => {
+      if (!cancelled && Array.isArray(rows)) {
+        setLeaderboard(rows);
+        setLeaderboardIsSample(Boolean(rows?.isSample));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Push score once per game and fetch leaderboard on result screen
   useEffect(() => {
     if (phase !== 'result' || !selectedPlayer || scorePushedRef.current) return;
     scorePushedRef.current = true;
     const report = scorerRef.current.report();
+    const track = PLAYER_TO_TRACK[selectedPlayer.id] || 'youth';
+    const weaknessTrigger = KAMZORI_TO_WEAKNESS[report?.kamzori] || null;
+    const updatedProgress = recordRoundResult({
+      track,
+      level: progress.unlockedLevels?.[track] || 1,
+      passed: shield > 0 && balance > 0,
+      scoreDelta: Math.round(xp / 10),
+      moneySaved: balance,
+      weaknessTrigger,
+      scenarioIds: history.map((item) => item.id).filter(Boolean),
+    });
+    setProgress(updatedProgress);
     let cancelled = false;
 
     async function syncScoreAndBoard() {
@@ -136,9 +215,41 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [phase, selectedPlayer, xp, balance]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, selectedPlayer, xp, balance, shield]);
+
+  function toggleLanguage() {
+    const nextLang = language === 'en' ? 'hi' : 'en';
+    setLanguage(nextLang);
+    writeSavedLanguage(nextLang);
+    setProgress(saveProgressLanguage(nextLang));
+  }
+
+  function openToolkit(toolId = 'hub') {
+    setInitialTool(toolId);
+    setView('toolkit');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleLabComplete(toolId, result = {}) {
+    const track = toolId === 'upi' || toolId === 'apk' ? 'youth' : progress.activeTrack || 'youth';
+    const rawScoreDelta = Number(result?.scoreDelta);
+    const derivedScore = Number.isFinite(rawScoreDelta)
+      ? rawScoreDelta
+      : Math.max(0, Number(result?.score) || 0) * 10;
+    const updated = recordRoundResult({
+      track,
+      level: toolId === 'apk' ? 3 : 2,
+      passed: Boolean(result?.passed),
+      scoreDelta: derivedScore,
+      moneySaved: Math.max(0, Number(result?.moneySaved) || 0),
+      scenarioIds: [`lab-${toolId}`],
+    });
+    setProgress(updated);
+  }
 
   function scrollToPlayers() {
+    setView('classic');
     if (phase !== 'home') {
       setPhase('home');
       window.setTimeout(() => {
@@ -175,7 +286,13 @@ export default function App() {
     setPhase('video');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    const { round, questions } = await getQuestions(player.name);
+    const track = PLAYER_TO_TRACK[player.id] || 'youth';
+    const trackLevel = progress.unlockedLevels?.[track] || 1;
+    const { round, questions } = await getQuestions(player.name, {
+      language,
+      track,
+      level: trackLevel,
+    });
     const formatted = questions.map((q, idx) => ({
       id: q.id || `${round}-${idx}`,
       level: q.level || 'medium',
@@ -406,37 +523,78 @@ export default function App() {
           <button
             type="button"
             className="brand"
-            onClick={() => setPhase('home')}
-            aria-label="TrapOps Home"
+            onClick={() => {
+              setView('classic');
+              setPhase('home');
+            }}
+            aria-label="SAJAG AI Home"
           >
             <span className="brand-icon">
               <Shield size={24} strokeWidth={2.5} aria-hidden="true" />
             </span>
-            <span className="brand-text">TRAPOPS</span>
+            <span className="brand-text">SAJAG AI</span>
           </button>
           <div className="info-panel-header-group">
+            <button
+              type="button"
+              className="badge badge-yellow"
+              onClick={() => openToolkit('hub')}
+              style={{ cursor: 'pointer' }}
+            >
+              {isHindi ? '🛡️ सजग सुरक्षा लैब्स (7 टूल्स)' : '🛡️ SAJAG Defense Suite (7 Labs)'}
+            </button>
+            <button
+              type="button"
+              className="badge badge-white"
+              onClick={toggleLanguage}
+              aria-label="Switch language"
+              style={{ cursor: 'pointer' }}
+            >
+              {language === 'en' ? 'EN / हिंदी' : 'हिंदी / EN'}
+            </button>
             <span className="badge badge-white">
-              {phase === 'home' ? 'CASE FILE // UPI-01' : `AGENT // ${selectedPlayer?.name?.toUpperCase() || 'ACTIVE'}`}
+              {view === 'toolkit'
+                ? isHindi
+                  ? 'रक्षा कमांड सूट'
+                  : 'DEFENSE SUITE'
+                : phase === 'home'
+                  ? `CYBER IQ // ${progress.cyberIQ}`
+                  : `AGENT // ${selectedPlayer?.name?.toUpperCase() || 'ACTIVE'}`}
             </span>
             <InfoPanel />
           </div>
         </header>
 
+        {/* ==================== SAJAG DEFENSE SUITE (7 LABS) ==================== */}
+        {view === 'toolkit' && (
+          <DefenseToolkit
+            language={language}
+            initialTool={initialTool}
+            progress={progress}
+            leaderboard={leaderboard}
+            onLabComplete={handleLabComplete}
+            onBack={() => setView('classic')}
+          />
+        )}
+
         {/* ==================== HOME SCREEN ==================== */}
-        {phase === 'home' && (
+        {view === 'classic' && phase === 'home' && (
           <>
             {/* 1. Hero */}
             <section aria-label="Hero" className="hero-grid">
               <div className="hero-left">
-                <span className="badge badge-yellow brutal-shadow-sm">CYBER SURVIVAL ARENA</span>
+                <span className="badge badge-yellow brutal-shadow-sm">
+                  {isHindi ? 'सजग AI • भारत का साइबर टीका' : "SAJAG AI • INDIA'S CYBER VACCINE"}
+                </span>
 
                 <h1 className="hero-title">
                   DON&apos;T GET <span className="text-danger">TRAPPED</span>
                 </h1>
 
                 <p className="hero-subtitle">
-                  15 seconds on the clock. Real-life Indian UPI traps. Spot the red flags before
-                  your bank balance hits zero.
+                  {isHindi
+                    ? '15 सेकंड का टाइमर। असली भारतीय UPI, डिजिटल अरेस्ट, ITR/RTI और APK ठगी से बचें।'
+                    : '15 seconds on the clock. Real-life Indian UPI, Digital Arrest, ITR/RTI & APK traps. Spot red flags before your balance hits zero.'}
                 </p>
 
                 <div className="hero-actions">
@@ -447,8 +605,37 @@ export default function App() {
                     onClick={scrollToPlayers}
                   >
                     <Play size={18} fill="currentColor" aria-hidden="true" />
-                    <span>START GAME</span>
+                    <span>{isHindi ? 'खेल शुरू करें' : 'START GAME'}</span>
                   </button>
+                  <button
+                    id="open-defense-suite-btn"
+                    type="button"
+                    className="brutal-btn btn-yellow"
+                    onClick={() => openToolkit('hub')}
+                  >
+                    <span>
+                      {isHindi
+                        ? '🛡️ सजग सुरक्षा लैब्स (7 टूल्स)'
+                        : '🛡️ SAJAG Defense Suite (7 Labs)'}
+                    </span>
+                  </button>
+                </div>
+
+                <div
+                  style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '4px' }}
+                  aria-label="Quick launch defense tools"
+                >
+                  {QUICK_LAB_PILLS.map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      className="badge badge-white"
+                      onClick={() => openToolkit(pill.id)}
+                      style={{ cursor: 'pointer', padding: '6px 10px' }}
+                    >
+                      {isHindi ? pill.hi : pill.en} →
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -600,7 +787,7 @@ export default function App() {
         )}
 
         {/* ==================== VIDEO SCREEN ==================== */}
-        {phase === 'video' && selectedPlayer && (
+        {view === 'classic' && phase === 'video' && selectedPlayer && (
           <main className="arena-wrap">
             {renderHud()}
 
@@ -653,7 +840,7 @@ export default function App() {
         )}
 
         {/* ==================== AARAV STORY SCENARIO ==================== */}
-        {phase === 'story' && selectedPlayer && selectedPlayer.scenario.type === 'story' && (
+        {view === 'classic' && phase === 'story' && selectedPlayer && selectedPlayer.scenario.type === 'story' && (
           <main className="arena-wrap">
             {renderHud()}
 
@@ -703,7 +890,7 @@ export default function App() {
         )}
 
         {/* ==================== LOADING SCREEN ==================== */}
-        {phase === 'loading' && selectedPlayer && (
+        {view === 'classic' && phase === 'loading' && selectedPlayer && (
           <main className="gp-wrap">
             <section className="gp-card" aria-live="polite" aria-label="Loading questions">
               <h2 className="gp-decision-title">Loading case...</h2>
@@ -713,7 +900,7 @@ export default function App() {
         )}
 
         {/* ==================== QUESTION SCREEN ==================== */}
-        {phase === 'question' && selectedPlayer && currentQuestion && (
+        {view === 'classic' && phase === 'question' && selectedPlayer && currentQuestion && (
           <main className="gp-wrap">
             {/* Top HUD Bar */}
             <header aria-label="Game status" className="gp-hud">
@@ -914,7 +1101,7 @@ export default function App() {
         )}
 
         {/* ==================== RESULT SCREEN ==================== */}
-        {phase === 'result' && selectedPlayer && (
+        {view === 'classic' && phase === 'result' && selectedPlayer && (
           <main className="arena-wrap">
             <div className={`result-banner ${survived ? 'survived' : 'trapped'}`}>
               <span className="badge badge-yellow" style={{ alignSelf: 'flex-start' }}>
@@ -1008,8 +1195,12 @@ export default function App() {
       {/* 4. Short black footer */}
       <footer className="site-footer">
         <div className="footer-inner">
-          <p>Educational game. All messages are fictional.</p>
-          <span className="footer-tag">TRAPOPS // CASE FILE</span>
+          <p>
+            {isHindi
+              ? 'शैक्षिक खेल। सभी संदेश काल्पनिक हैं। आपातकाल: 1930 / cybercrime.gov.in'
+              : 'Educational game. All messages are fictional. Helpline: 1930 / cybercrime.gov.in'}
+          </p>
+          <span className="footer-tag">SAJAG AI // BHARAT CYBER VACCINE</span>
         </div>
       </footer>
     </div>
