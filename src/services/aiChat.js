@@ -89,9 +89,10 @@ export async function sendScamChatMessage({ scenario, history = [], userMessage 
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-120b',
         temperature: 0.6,
-        max_tokens: 220,
+        max_completion_tokens: 1000,
+        reasoning_effort: 'low',
         response_format: { type: 'json_object' },
         messages,
       }),

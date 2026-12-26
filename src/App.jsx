@@ -25,6 +25,7 @@ import InfoPanel from './InfoPanel.jsx';
 import './GameplayScreen.css';
 import { pushScore, fetchLeaderboard } from './services/db.js';
 import { LeaderboardPanel, MessageScannerBox, ScamChatBox } from './BackendWidgets.jsx';
+import { getQuestions } from './questionAI.js';
 
 const ROUND_SECONDS = 15;
 const START_SHIELD = 100;
@@ -74,6 +75,11 @@ export default function App() {
 
   const [leaderboard, setLeaderboard] = useState([]);
   const [leaderboardIsSample, setLeaderboardIsSample] = useState(true);
+  const [roundNumber, setRoundNumber] = useState(1);
+  const [loadingQuestions, setLoadingQuestions] = useState(false);
+
+  const loadingRef = useRef(false);
+  const waitingForQuestionsRef = useRef(false);
 
   const currentQuestion = phase === 'question' ? queue[qIndex] : null;
 
@@ -143,7 +149,12 @@ export default function App() {
     }
   }
 
-  function startPlayer(player) {
+  async function startPlayer(player) {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    waitingForQuestionsRef.current = false;
+    setLoadingQuestions(true);
+
     scorerRef.current = createScorer();
     confettiFiredRef.current = false;
     scorePushedRef.current = false;
@@ -158,16 +169,49 @@ export default function App() {
     setStreak(0);
     setBestStreak(0);
     setHistory([]);
-
-    const builtQueue =
-      player.scenario.type === 'question'
-        ? [player.scenario, ...COMMON_MESSAGES]
-        : [...COMMON_MESSAGES];
-    setQueue(builtQueue);
+    setQueue([]);
     setQIndex(0);
     setTimeLeft(ROUND_SECONDS);
     setPhase('video');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const { round, questions } = await getQuestions(player.name);
+    const formatted = questions.map((q, idx) => ({
+      id: q.id || `${round}-${idx}`,
+      level: q.level || 'medium',
+      channel: 'MESSAGE',
+      badge: (q.level || 'CASE').toUpperCase(),
+      title: `Round ${round} • ${(q.level || 'medium').toUpperCase()}`,
+      sender: q.sender,
+      timestamp: `ROUND ${round} // ${(q.level || 'medium').toUpperCase()}`,
+      prompt: q.message,
+      guideLine: q.guide || 'What will you do?',
+      choices: q.choices.map((label, cIdx) => ({
+        label,
+        isCorrect: cIdx === q.answer,
+      })),
+      explanation: q.explanation,
+      penaltyAmount: q.level === 'hard' ? 5000 : q.level === 'medium' ? 3500 : 2000,
+      shieldPenalty: q.level === 'hard' ? 35 : 30,
+      xpReward: q.level === 'hard' ? 140 : q.level === 'medium' ? 120 : 100,
+      kamzoriType: 'jaldbaazi',
+      safeNote: q.explanation,
+      wrongNote: q.explanation,
+      redFlags: [],
+    }));
+
+    setRoundNumber(round);
+    setQueue(formatted);
+    setQIndex(0);
+    setTimeLeft(ROUND_SECONDS);
+    setAnswered(null);
+    setLoadingQuestions(false);
+    loadingRef.current = false;
+
+    if (waitingForQuestionsRef.current) {
+      waitingForQuestionsRef.current = false;
+      setPhase('question');
+    }
   }
 
   function finishVideo() {
@@ -175,6 +219,9 @@ export default function App() {
     if (selectedPlayer.scenario.type === 'story') {
       setStoryIndex(0);
       setPhase('story');
+    } else if (loadingRef.current) {
+      waitingForQuestionsRef.current = true;
+      setPhase('loading');
     } else {
       setQIndex(0);
       setTimeLeft(ROUND_SECONDS);
@@ -188,6 +235,9 @@ export default function App() {
     const totalLines = selectedPlayer.scenario.lines.length;
     if (storyIndex + 1 < totalLines) {
       setStoryIndex((i) => i + 1);
+    } else if (loadingRef.current) {
+      waitingForQuestionsRef.current = true;
+      setPhase('loading');
     } else {
       setQIndex(0);
       setTimeLeft(ROUND_SECONDS);
@@ -534,9 +584,10 @@ export default function App() {
                       type="button"
                       className="brutal-btn btn-primary btn-full"
                       data-player={player.id}
+                      disabled={loadingQuestions}
                       onClick={() => startPlayer(player)}
                     >
-                      <span>PLAY</span>
+                      <span>{loadingQuestions ? 'Loading...' : 'PLAY'}</span>
                     </button>
                   </article>
                 ))}
@@ -651,6 +702,16 @@ export default function App() {
           </main>
         )}
 
+        {/* ==================== LOADING SCREEN ==================== */}
+        {phase === 'loading' && selectedPlayer && (
+          <main className="gp-wrap">
+            <section className="gp-card" aria-live="polite" aria-label="Loading questions">
+              <h2 className="gp-decision-title">Loading case...</h2>
+              <p className="gp-message-text">Preparing your round for {selectedPlayer.name}.</p>
+            </section>
+          </main>
+        )}
+
         {/* ==================== QUESTION SCREEN ==================== */}
         {phase === 'question' && selectedPlayer && currentQuestion && (
           <main className="gp-wrap">
@@ -696,7 +757,7 @@ export default function App() {
                   </div>
                 </div>
                 <span className="gp-question-chip">
-                  Question {qIndex + 1} of {queue.length}
+                  Round {roundNumber} • {currentQuestion.level?.toUpperCase() || 'CASE'} • Question {qIndex + 1} of {queue.length}
                 </span>
               </div>
             </header>
@@ -815,22 +876,24 @@ export default function App() {
                         ) : (
                           <AlertTriangle size={18} strokeWidth={2.5} aria-hidden="true" />
                         )}
-                        <span>{currentQuestion.isScam === false ? "Why it's safe" : 'Red Flags'}</span>
+                        <span>Explanation</span>
                       </h3>
 
                       <p className="gp-flags-summary">
                         {answered.correct
-                          ? `${currentQuestion.safeNote} (+${answered.xpGained} XP)`
-                          : `${answered.timedOut ? 'Time up! ' : ''}${currentQuestion.wrongNote} (-${formatINR(answered.loss)})`}
+                          ? `${currentQuestion.explanation || currentQuestion.safeNote} (+${answered.xpGained} XP)`
+                          : `${answered.timedOut ? 'Time up! ' : ''}${currentQuestion.explanation || currentQuestion.wrongNote} (-${formatINR(answered.loss)})`}
                       </p>
 
-                      <ul className="gp-flags-list">
-                        {currentQuestion.redFlags.map((flag) => (
-                          <li key={flag.label}>
-                            <strong>{flag.label}:</strong> {flag.detail}
-                          </li>
-                        ))}
-                      </ul>
+                      {currentQuestion.redFlags?.length > 0 && (
+                        <ul className="gp-flags-list">
+                          {currentQuestion.redFlags.map((flag) => (
+                            <li key={flag.label}>
+                              <strong>{flag.label}:</strong> {flag.detail}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
 
                     <div className="gp-next-row">
