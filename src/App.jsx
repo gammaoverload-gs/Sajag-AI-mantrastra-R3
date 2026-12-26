@@ -31,6 +31,16 @@ import {
 } from './services/progress.js';
 import { LeaderboardPanel, MessageScannerBox, ScamChatBox } from './BackendWidgets.jsx';
 import DefenseToolkit from './components/DefenseToolkit.jsx';
+import ScamXRay from './components/ScamXRay.jsx';
+import PortalVerifier from './components/PortalVerifier.jsx';
+import UpiSandbox from './components/UpiSandbox.jsx';
+import ApkTrapLab from './components/ApkTrapLab.jsx';
+import EmergencyKit from './components/EmergencyKit.jsx';
+import FamilyShield from './components/FamilyShield.jsx';
+import GovRadar from './components/GovRadar.jsx';
+import MotherPortal from './mother/MotherPortal.jsx';
+import StandaloneSiteFrame from './mother/StandaloneSiteFrame.jsx';
+import { getAppById, isLockedByEnv, resolveActiveApp } from './mother/appsRegistry.js';
 import { getQuestions } from './questionAI.js';
 
 const LANG_STORAGE_KEY = 'sajag_lang';
@@ -91,9 +101,15 @@ function getRank(xp) {
   return 'ROOKIE';
 }
 
-export default function App() {
-  const [progress, setProgress] = useState(() => getProgress());
-  const [language, setLanguage] = useState(() => readSavedLanguage(getProgress().language));
+function TrapOpsApp({
+  language,
+  onToggleLanguage,
+  progress,
+  onProgressChange,
+  leaderboard,
+  leaderboardIsSample,
+  onLeaderboardChange,
+}) {
   const [view, setView] = useState('classic'); // classic | toolkit
   const [initialTool, setInitialTool] = useState('hub');
   const [phase, setPhase] = useState('home'); // home | video | story | question | result
@@ -126,8 +142,6 @@ export default function App() {
   const confettiFiredRef = useRef(false);
   const scorePushedRef = useRef(false);
 
-  const [leaderboard, setLeaderboard] = useState([]);
-  const [leaderboardIsSample, setLeaderboardIsSample] = useState(true);
   const [roundNumber, setRoundNumber] = useState(1);
   const [loadingQuestions, setLoadingQuestions] = useState(false);
 
@@ -163,20 +177,6 @@ export default function App() {
     }
   }, [phase, shield, balance]);
 
-  // Pre-load leaderboard so GovRadar has live/fallback rows immediately
-  useEffect(() => {
-    let cancelled = false;
-    fetchLeaderboard().then((rows) => {
-      if (!cancelled && Array.isArray(rows)) {
-        setLeaderboard(rows);
-        setLeaderboardIsSample(Boolean(rows?.isSample));
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   // Push score once per game and fetch leaderboard on result screen
   useEffect(() => {
     if (phase !== 'result' || !selectedPlayer || scorePushedRef.current) return;
@@ -193,7 +193,7 @@ export default function App() {
       weaknessTrigger,
       scenarioIds: history.map((item) => item.id).filter(Boolean),
     });
-    setProgress(updatedProgress);
+    onProgressChange(updatedProgress);
     let cancelled = false;
 
     async function syncScoreAndBoard() {
@@ -206,8 +206,7 @@ export default function App() {
       });
       const rows = await fetchLeaderboard();
       if (!cancelled) {
-        setLeaderboard(rows);
-        setLeaderboardIsSample(Boolean(rows?.isSample));
+        onLeaderboardChange(rows, Boolean(rows?.isSample));
       }
     }
 
@@ -219,10 +218,7 @@ export default function App() {
   }, [phase, selectedPlayer, xp, balance, shield]);
 
   function toggleLanguage() {
-    const nextLang = language === 'en' ? 'hi' : 'en';
-    setLanguage(nextLang);
-    writeSavedLanguage(nextLang);
-    setProgress(saveProgressLanguage(nextLang));
+    onToggleLanguage();
   }
 
   function openToolkit(toolId = 'hub') {
@@ -245,7 +241,7 @@ export default function App() {
       moneySaved: Math.max(0, Number(result?.moneySaved) || 0),
       scenarioIds: [`lab-${toolId}`],
     });
-    setProgress(updated);
+    onProgressChange(updated);
   }
 
   function scrollToPlayers() {
@@ -1204,5 +1200,157 @@ export default function App() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function App() {
+  const locked = isLockedByEnv();
+  const [activeRoute, setActiveRoute] = useState(() =>
+    resolveActiveApp(typeof window !== 'undefined' ? window.location.pathname : '/'),
+  );
+  const [progress, setProgress] = useState(() => getProgress());
+  const [language, setLanguage] = useState(() => readSavedLanguage(getProgress().language));
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [leaderboardIsSample, setLeaderboardIsSample] = useState(true);
+
+  useEffect(() => {
+    function handlePopState() {
+      setActiveRoute(resolveActiveApp(window.location.pathname));
+    }
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchLeaderboard().then((rows) => {
+      if (!cancelled && Array.isArray(rows)) {
+        setLeaderboard(rows);
+        setLeaderboardIsSample(Boolean(rows?.isSample));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function toggleLanguage() {
+    const nextLang = language === 'en' ? 'hi' : 'en';
+    setLanguage(nextLang);
+    writeSavedLanguage(nextLang);
+    setProgress(saveProgressLanguage(nextLang));
+  }
+
+  function handleLeaderboardChange(rows, isSample) {
+    setLeaderboard(Array.isArray(rows) ? rows : []);
+    setLeaderboardIsSample(Boolean(isSample));
+  }
+
+  function navigateToApp(appId) {
+    if (locked) return;
+    const app = getAppById(appId);
+    const targetPath = app ? app.path : '/';
+    if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setActiveRoute(app ? app.id : 'mother');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function handleLabComplete(toolId, result = {}) {
+    const track = toolId === 'upi' || toolId === 'apk' ? 'youth' : progress.activeTrack || 'youth';
+    const rawScoreDelta = Number(result?.scoreDelta);
+    const derivedScore = Number.isFinite(rawScoreDelta)
+      ? rawScoreDelta
+      : Math.max(0, Number(result?.score) || 0) * 10;
+    const updated = recordRoundResult({
+      track,
+      level: toolId === 'apk' ? 3 : 2,
+      passed: Boolean(result?.passed),
+      scoreDelta: derivedScore,
+      moneySaved: Math.max(0, Number(result?.moneySaved) || 0),
+      scenarioIds: [`lab-${toolId}`],
+    });
+    setProgress(updated);
+  }
+
+  if (activeRoute === 'mother') {
+    return (
+      <MotherPortal
+        language={language}
+        onToggleLanguage={toggleLanguage}
+        progress={progress}
+        onLaunchApp={navigateToApp}
+      />
+    );
+  }
+
+  const activeApp = getAppById(activeRoute);
+  const goHome = locked ? undefined : () => navigateToApp('mother');
+
+  function renderStandaloneApp() {
+    switch (activeRoute) {
+      case 'trapops':
+        return (
+          <TrapOpsApp
+            language={language}
+            onToggleLanguage={toggleLanguage}
+            progress={progress}
+            onProgressChange={setProgress}
+            leaderboard={leaderboard}
+            leaderboardIsSample={leaderboardIsSample}
+            onLeaderboardChange={handleLeaderboardChange}
+          />
+        );
+      case 'upi':
+        return (
+          <UpiSandbox
+            language={language}
+            onComplete={(result) => handleLabComplete('upi', result)}
+            onBack={goHome}
+          />
+        );
+      case 'apk':
+        return (
+          <ApkTrapLab
+            language={language}
+            onComplete={(result) => handleLabComplete('apk', result)}
+            onBack={goHome}
+          />
+        );
+      case 'xray':
+        return <ScamXRay language={language} onBack={goHome} />;
+      case 'portal':
+        return <PortalVerifier language={language} onBack={goHome} />;
+      case 'emergency':
+        return <EmergencyKit language={language} onBack={goHome} />;
+      case 'family':
+        return <FamilyShield language={language} onBack={goHome} />;
+      case 'radar':
+        return (
+          <GovRadar
+            language={language}
+            progress={progress}
+            leaderboard={leaderboard}
+            onBack={goHome}
+          />
+        );
+      default:
+        return null;
+    }
+  }
+
+  return (
+    <StandaloneSiteFrame
+      app={activeApp}
+      language={language}
+      onToggleLanguage={toggleLanguage}
+      onReturnHome={goHome}
+      locked={locked}
+    >
+      {renderStandaloneApp()}
+    </StandaloneSiteFrame>
   );
 }
