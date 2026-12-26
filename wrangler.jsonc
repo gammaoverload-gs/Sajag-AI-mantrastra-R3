@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "sajag-ai",
+  "name": "trapsops-mantrastra-r3",
   "main": "worker/index.js",
   "compatibility_date": "2025-11-01",
   "assets": {
