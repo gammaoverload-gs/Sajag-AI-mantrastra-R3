@@ -1,5 +1,173 @@
 ﻿// Safety-by-Design Engine: Defangs URLs and redacts sensitive PII before storage or AI processing
 
+export const PRACTICE_OTP = '482913'
+
+const DEVANAGARI_DIGITS = {
+  '०': '0',
+  '१': '1',
+  '२': '2',
+  '३': '3',
+  '४': '4',
+  '५': '5',
+  '६': '6',
+  '७': '7',
+  '८': '8',
+  '९': '9',
+}
+
+// Unambiguous spoken number words (safe to redact even standalone)
+const UNAMBIGUOUS_WORD_TO_DIGIT = {
+  zero: '0',
+  one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+  nine: '9',
+  shunya: '0',
+  sunya: '0',
+  ek: '1',
+  teen: '3',
+  tin: '3',
+  char: '4',
+  chaar: '4',
+  paanch: '5',
+  panch: '5',
+  chhe: '6',
+  che: '6',
+  cheh: '6',
+  saat: '7',
+  sat: '7',
+  aath: '8',
+  aat: '8',
+  nau: '9',
+  'शून्य': '0',
+  'जीरो': '0',
+  'ज़िरो': '0',
+  'एक': '1',
+  'दो': '2',
+  'तीन': '3',
+  'चार': '4',
+  'पांच': '5',
+  'पाँच': '5',
+  'छह': '6',
+  'छः': '6',
+  'सात': '7',
+  'आठ': '8',
+  'नौ': '9',
+}
+
+const AMBIGUOUS_WORD_TO_DIGIT = {
+  oh: '0',
+  do: '2',
+  no: '9',
+}
+
+function normalizeDevanagariDigits(text = '') {
+  return text.replace(/[०-९]/g, (ch) => DEVANAGARI_DIGITS[ch] || ch)
+}
+
+function tokenizeWords(text = '') {
+  return normalizeDevanagariDigits(text)
+    .toLowerCase()
+    .match(/[0-9]+|[a-z]+|[\u0900-\u097F]+/g) || []
+}
+
+function isPotentialNumToken(token) {
+  return (
+    /^[0-9]+$/.test(token) ||
+    UNAMBIGUOUS_WORD_TO_DIGIT[token] !== undefined ||
+    AMBIGUOUS_WORD_TO_DIGIT[token] !== undefined
+  )
+}
+
+function tokenToDigit(token, prevIsNum, nextIsNum) {
+  if (/^[0-9]+$/.test(token)) return token
+  if (UNAMBIGUOUS_WORD_TO_DIGIT[token] !== undefined) return UNAMBIGUOUS_WORD_TO_DIGIT[token]
+  if (AMBIGUOUS_WORD_TO_DIGIT[token] !== undefined && (prevIsNum || nextIsNum)) {
+    return AMBIGUOUS_WORD_TO_DIGIT[token]
+  }
+  return null
+}
+
+export function extractSpokenDigitString(rawText = '') {
+  if (!rawText || typeof rawText !== 'string') return ''
+  const tokens = tokenizeWords(rawText)
+  let out = ''
+  for (let i = 0; i < tokens.length; i += 1) {
+    const prevIsNum = i > 0 && isPotentialNumToken(tokens[i - 1])
+    const nextIsNum = i + 1 < tokens.length && isPotentialNumToken(tokens[i + 1])
+    const d = tokenToDigit(tokens[i], prevIsNum, nextIsNum)
+    if (d !== null) out += d
+  }
+  return out
+}
+
+export function detectSharedPracticeOtp(rawText = '', practiceOtp = PRACTICE_OTP) {
+  if (!rawText || typeof rawText !== 'string') return false
+  const normalizedDigits = normalizeDevanagariDigits(rawText).replace(/[^0-9]/g, '')
+  if (normalizedDigits.includes(practiceOtp)) return true
+  return extractSpokenDigitString(rawText).includes(practiceOtp)
+}
+
+export function redactDigitsAndNumberWords(rawText = '') {
+  if (!rawText || typeof rawText !== 'string') {
+    return { sanitizedText: '', redactions: [], hadUnsafeContent: false, sharedPracticeOtp: false }
+  }
+
+  const sharedPracticeOtp = detectSharedPracticeOtp(rawText, PRACTICE_OTP)
+  const base = sanitizeAndDefang(rawText)
+  const redactions = [...base.redactions]
+  const text = normalizeDevanagariDigits(base.sanitizedText)
+
+  const rawTokens = text.match(/[A-Za-z]+|[\u0900-\u097F]+|[0-9]+|[^\sA-Za-z0-9\u0900-\u097F]+|\s+/g) || []
+  const wordIndices = []
+  rawTokens.forEach((tok, idx) => {
+    if (/^[A-Za-z]+$|^[\u0900-\u097F]+$|^[0-9]+$/.test(tok)) wordIndices.push(idx)
+  })
+  const wordPosMap = new Map()
+  wordIndices.forEach((tokIdx, pos) => wordPosMap.set(tokIdx, pos))
+
+  const redactedTokens = rawTokens.map((tok, idx) => {
+    if (!wordPosMap.has(idx)) return tok
+    const lower = tok.toLowerCase()
+    if (/^[0-9]+$/.test(tok)) {
+      redactions.push({ type: 'DIGIT_REDACTED' })
+      return '[REDACTED-NUM]'
+    }
+    if (UNAMBIGUOUS_WORD_TO_DIGIT[lower] !== undefined) {
+      redactions.push({ type: 'SPOKEN_NUMBER_REDACTED' })
+      return '[REDACTED-NUM]'
+    }
+    if (AMBIGUOUS_WORD_TO_DIGIT[lower] !== undefined) {
+      const pos = wordPosMap.get(idx)
+      const prevTok = pos > 0 ? rawTokens[wordIndices[pos - 1]].toLowerCase() : ''
+      const nextTok = pos + 1 < wordIndices.length ? rawTokens[wordIndices[pos + 1]].toLowerCase() : ''
+      if (isPotentialNumToken(prevTok) || isPotentialNumToken(nextTok)) {
+        redactions.push({ type: 'SPOKEN_NUMBER_REDACTED' })
+        return '[REDACTED-NUM]'
+      }
+    }
+    return tok
+  })
+
+  const collapsed = redactedTokens
+    .join('')
+    .replace(/\[REDACTED-NUM\](?:[\s,\-.]+\[REDACTED-NUM\])+/g, '[REDACTED-NUM]')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+
+  return {
+    sanitizedText: collapsed,
+    redactions,
+    hadUnsafeContent: redactions.length > 0,
+    sharedPracticeOtp,
+  }
+}
+
 export function defangUrl(url) {
   return url
     .replace(/^https?:\/\//i, (m) => (m.toLowerCase().startsWith('https') ? 'hxxps://' : 'hxxp://'))

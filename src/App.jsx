@@ -844,6 +844,12 @@ function TrapOpsApp({
                   Round {roundNumber} • {currentQuestion.level?.toUpperCase() || 'CASE'} • Question {qIndex + 1} of {queue.length}
                 </span>
               </div>
+              <div className="gp-timer-bar-wrap" aria-hidden="true">
+                <div
+                  className={`gp-timer-bar-fill ${timeLeft <= 5 && !answered ? 'is-urgent' : timeLeft <= 9 && !answered ? 'is-warn' : ''}`}
+                  style={{ width: `${Math.max(0, Math.min(100, timerPercent))}%` }}
+                />
+              </div>
             </header>
 
             {/* Two columns on desktop, stacked on mobile */}

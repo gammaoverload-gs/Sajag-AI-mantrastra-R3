@@ -107,24 +107,28 @@ Error: expect(received).toEqual(expected) // deep equality
                 - strong [ref=e115]: "WEAKNESS:"
                 - text: Trusts official-sounding bank callers.
           - button "PLAY" [ref=e116] [cursor=pointer]
-    - region "Test a message" [ref=e118]:
-      - generic [ref=e119]:
-        - heading "TEST A MESSAGE" [level=2] [ref=e120]
-        - generic [ref=e121]: LOCAL SANDBOX
+    - generic [ref=e118]:
+      - button "📞 Call uthao" [ref=e119] [cursor=pointer]
+      - paragraph
+      - paragraph [ref=e120]: "Score: 0 | Trust Shield: 100"
+    - region "Test a message" [ref=e121]:
       - generic [ref=e122]:
-        - generic [ref=e123]:
-          - generic [ref=e124]: Sender (optional)
-          - textbox "Sender (optional)" [ref=e125]:
-            - /placeholder: e.g. Unknown Number or SMS Header
+        - heading "TEST A MESSAGE" [level=2] [ref=e123]
+        - generic [ref=e124]: LOCAL SANDBOX
+      - generic [ref=e125]:
         - generic [ref=e126]:
-          - generic [ref=e127]: Paste suspicious message
-          - textbox "Paste suspicious message" [ref=e128]:
+          - generic [ref=e127]: Sender (optional)
+          - textbox "Sender (optional)" [ref=e128]:
+            - /placeholder: e.g. Unknown Number or SMS Header
+        - generic [ref=e129]:
+          - generic [ref=e130]: Paste suspicious message
+          - textbox "Paste suspicious message" [ref=e131]:
             - /placeholder: "Example: Urgent! Pay Rs 999 registration fee to claim cashback..."
-        - button "Analyze Message" [ref=e130] [cursor=pointer]
-  - contentinfo [ref=e131]:
-    - generic [ref=e132]:
-      - paragraph [ref=e133]: Educational game. All messages are fictional.
-      - generic [ref=e134]: TRAPOPS // CASE FILE
+        - button "Analyze Message" [ref=e133] [cursor=pointer]
+  - contentinfo [ref=e134]:
+    - generic [ref=e135]:
+      - paragraph [ref=e136]: Educational game. All messages are fictional.
+      - generic [ref=e137]: TRAPOPS // CASE FILE
 ```
 
 # Test source

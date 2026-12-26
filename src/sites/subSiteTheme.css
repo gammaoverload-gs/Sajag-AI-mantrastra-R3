@@ -1,0 +1,238 @@
+/* Reusable TrapOps-derived neo-brutalist case-file design token layer for all 7 SAJAG AI sub-sites.
+ * Scoped under .sajag-subsite so TrapOps (#FAF7F0 / #1D4ED8 / #FACC15 / #DC2626) stays 100% untouched.
+ */
+
+.sajag-subsite {
+  /* Core design tokens (overridden inline per sub-site from siteConfig.js) */
+  --bg-paper: #faf7f0;
+  --ink: #111111;
+  --ink-muted: #333333;
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8; /* AA >= 4.5:1 against #ffffff for text/buttons */
+  --accent-soft: #facc15;
+  --danger: #dc2626;
+  --shadow-hard: 6px 6px 0 var(--ink);
+  --shadow-hard-sm: 4px 4px 0 var(--ink);
+  --radius-card: 0px;
+
+  /* Map legacy component tokens cleanly to the active sub-site palette */
+  --bg: var(--bg-paper);
+  --surface: #ffffff;
+  --surface-low: color-mix(in srgb, var(--bg-paper) 75%, #e8e2d2 25%);
+  --primary: var(--accent-strong);
+  --yellow: var(--accent-soft);
+
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  font-family: var(--font-mono, 'Space Mono', monospace);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.sajag-subsite *,
+.sajag-subsite *::before,
+.sajag-subsite *::after {
+  box-sizing: border-box;
+}
+
+/* Neo-brutalist top bar matching TrapOps' crisp case-file header */
+.sajag-ss-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border-bottom: 4px solid var(--ink);
+  padding: 10px 16px;
+}
+
+.sajag-ss-bar-inner {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sajag-ss-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.sajag-ss-brand-icon {
+  width: 34px;
+  height: 34px;
+  background: var(--accent-strong);
+  color: #ffffff;
+  border: 3px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sajag-ss-brand-name {
+  font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.sajag-ss-case-tag {
+  font-family: var(--font-mono, 'Space Mono', monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 3px solid var(--ink);
+  background: var(--accent-soft);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.sajag-ss-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-card);
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono, 'Space Mono', monospace);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.sajag-ss-btn:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--ink);
+  background: var(--accent-soft);
+}
+
+.sajag-ss-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* Slim TrapOps-style 3-column case-file stat strip */
+.sajag-ss-strip-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 14px auto 0;
+  padding: 0 16px;
+}
+
+.sajag-ss-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.sajag-ss-strip-cell {
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-bottom: 3px solid var(--ink);
+}
+
+.sajag-ss-strip-cell:last-child {
+  border-bottom: none;
+}
+
+.sajag-ss-strip-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.sajag-ss-strip-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.sajag-ss-body {
+  flex: 1;
+  width: 100%;
+  padding: 8px 0 36px;
+}
+
+/* Cohesive hard-edged accent alignment for all child cards/buttons */
+.sajag-subsite .brutal-btn.btn-primary {
+  background: var(--accent-strong);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+
+.sajag-subsite .badge-yellow {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.sajag-subsite .badge-primary {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.sajag-subsite .sajag-ss-accent-bar {
+  height: 5px;
+  width: 100%;
+  background: var(--accent);
+}
+
+@media (min-width: 680px) {
+  .sajag-ss-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .sajag-ss-strip-cell {
+    border-bottom: none;
+    border-right: 3px solid var(--ink);
+  }
+  .sajag-ss-strip-cell:last-child {
+    border-right: none;
+  }
+}
+
+@media print {
+  .sajag-ss-bar,
+  .sajag-ss-strip-wrap,
+  .sajag-ss-accent-bar {
+    display: none !important;
+  }
+  .sajag-subsite {
+    background: #ffffff;
+  }
+  .sajag-ss-body {
+    padding: 0;
+  }
+}
