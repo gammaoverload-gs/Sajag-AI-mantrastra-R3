@@ -1,0 +1,94 @@
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+export const supabase =
+  supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null
+
+const FALLBACK_LEADERBOARD = [
+  { id: '1', player_name: 'Aarav_EE', cyber_iq: 940, wallet_saved: 25000, rank_title: 'Zero-Trust Pro', top_weakness: 'none' },
+  { id: '2', player_name: 'Diya_CSE', cyber_iq: 875, wallet_saved: 22500, rank_title: 'Scam Hunter', top_weakness: 'urgency' },
+  { id: '3', player_name: 'Rohan_IT', cyber_iq: 810, wallet_saved: 19000, rank_title: 'Firewall', top_weakness: 'greed' },
+  { id: '4', player_name: 'Sneha_ECE', cyber_iq: 740, wallet_saved: 17500, rank_title: 'Firewall', top_weakness: 'fear' },
+]
+
+export async function fetchLeaderboard(limit = 15) {
+  if (!supabase) return FALLBACK_LEADERBOARD
+  const { data, error } = await supabase
+    .from('leaderboard')
+    .select('*')
+    .order('cyber_iq', { ascending: false })
+    .limit(limit)
+
+  if (error || !data?.length) return FALLBACK_LEADERBOARD
+  return data
+}
+
+export async function pushScore({ playerName, cyberIq, walletSaved, rankTitle, topWeakness }) {
+  if (!supabase) return { ok: false, fallback: true }
+  const { data, error } = await supabase
+    .from('leaderboard')
+    .insert([
+      {
+        player_name: playerName || 'Anonymous_Agent',
+        cyber_iq: cyberIq,
+        wallet_saved: walletSaved,
+        rank_title: rankTitle,
+        top_weakness: topWeakness,
+      },
+    ])
+    .select()
+
+  if (error) {
+    console.error('pushScore error:', error)
+    return { ok: false, error }
+  }
+  return { ok: true, data: data[0] }
+}
+
+export async function fetchCommunityTraps(limit = 20) {
+  if (!supabase) return []
+  const { data, error } = await supabase
+    .from('community_traps')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+
+  if (error || !data) return []
+
+  return data.map((row) => ({
+    id: row.id,
+    category: row.category,
+    triggerType: row.trigger_type,
+    senderName: row.sender_name,
+    messageText: row.message_text,
+    redFlags: row.red_flags || [],
+    walletRisk: row.wallet_risk,
+    defensiveTip: row.defensive_tip,
+  }))
+}
+
+export async function saveCommunityTrap(trap) {
+  if (!supabase) return { ok: false, fallback: true }
+  const { data, error } = await supabase
+    .from('community_traps')
+    .insert([
+      {
+        category: trap.category || 'campus',
+        trigger_type: trap.triggerType || 'urgency',
+        sender_name: trap.senderName || 'Unknown Sender',
+        message_text: trap.messageText,
+        red_flags: trap.redFlags || [],
+        wallet_risk: trap.walletRisk || 5000,
+        defensive_tip: trap.defensiveTip || 'Verify independently before clicking any link.',
+      },
+    ])
+    .select()
+
+  if (error) {
+    console.error('saveCommunityTrap error:', error)
+    return { ok: false, error }
+  }
+  return { ok: true, data: data[0] }
+}
