@@ -1211,6 +1211,12 @@ export default function App() {
   const [leaderboardIsSample, setLeaderboardIsSample] = useState(true);
 
   useEffect(() => {
+    if (activeSiteId === 'trapops' && typeof document !== 'undefined') {
+      document.title = 'TrapOps';
+    }
+  }, [activeSiteId]);
+
+  useEffect(() => {
     let cancelled = false;
     fetchLeaderboard().then((rows) => {
       if (!cancelled && Array.isArray(rows)) {
@@ -1261,6 +1267,20 @@ export default function App() {
       <MotherSite
         language={language}
         onToggleLanguage={toggleLanguage}
+      />
+    );
+  }
+
+  if (activeSiteId === 'trapops') {
+    return (
+      <TrapOpsApp
+        language={language}
+        onToggleLanguage={toggleLanguage}
+        progress={progress}
+        onProgressChange={setProgress}
+        leaderboard={leaderboard}
+        leaderboardIsSample={leaderboardIsSample}
+        onLeaderboardChange={handleLeaderboardChange}
       />
     );
   }

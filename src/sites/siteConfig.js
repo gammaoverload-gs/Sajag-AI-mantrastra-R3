@@ -218,7 +218,7 @@ export function getSubSiteById(id) {
   return SUB_SITES.find((s) => s.id === id) || null
 }
 
-export function getActiveSiteId(searchString, envMode) {
+export function getActiveSiteId(searchString, envMode, hostnameArg) {
   const mode =
     envMode !== undefined
       ? String(envMode || '').trim().toLowerCase()
@@ -243,6 +243,24 @@ export function getActiveSiteId(searchString, envMode) {
     }
   } catch {
     // ignore malformed query string
+  }
+
+  const rawHost =
+    hostnameArg !== undefined
+      ? hostnameArg
+      : typeof window !== 'undefined'
+        ? window.location.hostname
+        : ''
+  const hostname = String(rawHost || '').trim().toLowerCase()
+
+  if (hostname) {
+    if (hostname.includes('trapsops-mantrastra-r3')) {
+      return 'trapops'
+    }
+    const matchedSite = SUB_SITES.find((site) => hostname.includes(site.workerName.toLowerCase()))
+    if (matchedSite) {
+      return matchedSite.id
+    }
   }
 
   return 'mother'
