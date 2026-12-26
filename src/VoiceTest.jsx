@@ -106,6 +106,20 @@ export default function VoiceTest() {
                <button type="button" className="brutal-btn btn-yellow" onClick={start}>{line ? '🔄 Nayi call (naya scam)' : '📞 Call uthao'}</button>
       ) : (
         <button type="button" className="brutal-btn btn-primary" onClick={suno} disabled={busy || msg === 'Sun raha hoon...'}>🎤 Jawab do</button>
+      )}      {active && (
+        <input
+          type="text"
+          placeholder="Ya yahan type karke Enter dabao"
+          disabled={busy}
+          style={{ display: 'block', width: '100%', padding: 10, marginTop: 8, color: '#000', background: '#fff' }}
+          onKeyDown={(e) => {
+            const value = e.currentTarget.value.trim();
+            if (e.key === 'Enter' && value) {
+              e.currentTarget.value = '';
+              jawab(value);
+            }
+          }}
+        />
       )}
       {line && <p>Caller: {line}</p>}
       <p>{msg}</p>
