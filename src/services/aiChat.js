@@ -1,6 +1,6 @@
 ﻿import { sanitizeAndDefang, detectRedFlagsLocal } from './safety'
 
-const GROQ_PROXY_URL = '/api/groq-chat'
+const GROQ_PROXY_URL = 'https://api.groq.com/openai/v1/chat/completions'
 
 const SYSTEM_GUARDRAIL = `You are a DEFENSIVE cybersecurity training simulator inside TrapOps.
 Your ONLY job is to roleplay a fictional, safe scammer in a controlled sandbox so students learn to spot social engineering.
@@ -86,7 +86,7 @@ export async function sendScamChatMessage({ scenario, history = [], userMessage 
     const res = await fetch(GROQ_PROXY_URL, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (import.meta.env.VITE_GROQ_API_KEY || ''),
       },
       body: JSON.stringify({
         model: 'openai/gpt-oss-120b',
