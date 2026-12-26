@@ -61,9 +61,172 @@ export function sanitizeAndDefang(rawText = '') {
   }
 }
 
+const DEFAULT_RESCUE_ACTION = 'Call 1930 / report on cybercrime.gov.in or Sanchar Saathi Chakshu'
+
+const GOVT_SERVICE_REGEX =
+  /\b(itr|income[\s-]?tax(?:\s+refund)?|tax\s+refund|rti|right\s+to\s+information|pm[\s-]?kisan|passport(?:\s+seva)?|aadhaar|aadhar|uidai|e[\s-]?challan|echallan|traffic\s+challan)\b/i
+
+const RTI_REGEX = /\b(rti|right\s+to\s+information)\b/i
+const APK_REGEX = /(?:\.|\[\.\])apk\b/i
+const SCREEN_SHARE_REGEX = /\b(any[\s-]?desk|team[\s-]?viewer|rust[\s-]?desk)\b/i
+const DIGITAL_ARREST_REGEX =
+  /\b(digital|virtual|online)\s+arrest(ed)?\b|\b(stay|remain|keep|be|don'?t\s+(?:cut|leave|hang\s+up|disconnect))\s+(?:on\s+)?(?:the\s+|this\s+)?(?:video|skype|zoom|whatsapp)\s*call\b|\b(cbi|ed|enforcement\s+directorate|trai|customs|ncb|narcotics|cyber\s+crime\s+branch)\b[\s\S]{0,80}\b(parcel|package|drugs?|contraband|money\s+launder\w*|warrant|arrest|fir|seiz\w*|sim\s*(?:card)?\s*block\w*|disconnect|illegal|case|investigation|video\s+call|verification\s+account|safe\s+account|freeze|account\s+block\w*)\b|\b(parcel|package|drugs?|contraband|money\s+launder\w*|warrant|arrest|fir|seiz\w*|sim\s*(?:card)?\s*block\w*|illegal|case|video\s+call|fedex|dhl)\b[\s\S]{0,80}\b(cbi|ed|enforcement\s+directorate|trai|customs|ncb|narcotics)\b/i
+
+const BARE_DOMAIN_REGEX =
+  /(?<![@\w.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.|\[\.\]))+(?:in|com|org|net|co|io|info|xyz|top|click|site|online|app|link|live|shop|club|vip|buzz|ly|me|cc|tk|ml|ga|cf|gq|gov|nic|edu|biz|pro|cloud|store|website|space|fun|tech|dev|ai|tv|pw|icu|cyou|cfd|sbs|rest|page|blog|work|life|today|world|zone|digital|portal|support|help|services)\b/gi
+
+function extractHostname(rawUrl) {
+  const refanged = rawUrl
+    .replace(/^hxxps:\/\//i, 'https://')
+    .replace(/^hxxp:\/\//i, 'http://')
+    .replace(/\[\.\]/g, '.')
+    .replace(/^[a-z]+:\/\//i, '')
+
+  const authority = refanged.split(/[/?#\s\]),;!]/)[0] || ''
+  const hostWithPort = authority.includes('@') ? authority.split('@').pop() : authority
+  const host = (hostWithPort || '').split(':')[0].replace(/\.+$/, '').toLowerCase()
+
+  return host.includes('.') ? host : null
+}
+
+function extractDomains(text) {
+  const domains = new Set()
+
+  // Extract from [DEFANGED-LINK: ...] blocks and explicit raw/defanged URLs
+  let remainder = text.replace(/\[DEFANGED-LINK:\s*((?:\[\.\]|[^[\]])+)\]/gi, (_, inner) => {
+    const host = extractHostname(inner.trim())
+    if (host) domains.add(host)
+    return ' '
+  })
+
+  remainder = remainder.replace(/(?:hxxps?:\/\/|https?:\/\/|www(?:\.|\[\.\]))[^\s\])]+/gi, (match) => {
+    const host = extractHostname(match)
+    if (host) domains.add(host)
+    return ' '
+  })
+
+  // Strip email addresses before scanning for bare domains
+  remainder = remainder.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, ' ')
+
+  let bareMatch
+  BARE_DOMAIN_REGEX.lastIndex = 0
+  while ((bareMatch = BARE_DOMAIN_REGEX.exec(remainder)) !== null) {
+    const host = extractHostname(bareMatch[0])
+    if (host) domains.add(host)
+  }
+
+  return Array.from(domains)
+}
+
+function isOfficialGovtDomain(domain) {
+  return domain.endsWith('.gov.in') || domain.endsWith('.nic.in')
+}
+
+function extractAmounts(text) {
+  const amounts = []
+  const patterns = [
+    /(?:\u20B9|\brs\.?\s*|\binr\s*)\s*(\d[\d,]*(?:\.\d{1,2})?)/gi,
+    /(\d[\d,]*(?:\.\d{1,2})?)\s*(?:rupees|\/-)/gi,
+    /\b(?:fee|fees|charges?|cost|amount|processing)\s*(?:is|of|:|-|=)?\s*(\d[\d,]*(?:\.\d{1,2})?)\b/gi,
+  ]
+
+  for (const regex of patterns) {
+    let match
+    while ((match = regex.exec(text)) !== null) {
+      const value = Number(match[1].replace(/,/g, ''))
+      if (Number.isFinite(value)) {
+        amounts.push(value)
+      }
+    }
+  }
+
+  return amounts
+}
+
+function validateIndianOfficialRules(text = '') {
+  const officialFlags = []
+
+  // 3. APK & Screen-Share Malware Rule (Critical)
+  const hasApk = APK_REGEX.test(text)
+  const hasScreenShare = SCREEN_SHARE_REGEX.test(text)
+  if (hasApk || hasScreenShare) {
+    const detail =
+      hasApk && hasScreenShare
+        ? 'Detected both an .apk file reference and a remote screen-sharing app (AnyDesk/TeamViewer/RustDesk).'
+        : hasApk
+          ? 'Detected an .apk file reference (e.g., wedding card.apk, challan.apk).'
+          : 'Detected a remote screen-sharing app reference (AnyDesk, TeamViewer, or RustDesk).'
+
+    officialFlags.push({
+      type: 'malware_takeover',
+      label: 'Critical Malware / Takeover Risk',
+      severity: 'critical',
+      pillar: 'Malware & Device Takeover',
+      officialRule:
+        'Never install unknown .apk files (e.g., wedding card.apk, challan.apk) or share your screen using AnyDesk, TeamViewer, or RustDesk with strangers.',
+      rescueAction: DEFAULT_RESCUE_ACTION,
+      tip: `Critical Malware/Takeover risk: ${detail} Never install .apk files from messages or grant remote screen access.`,
+    })
+  }
+
+  // 4. Digital Arrest Rule (Critical)
+  if (DIGITAL_ARREST_REGEX.test(text)) {
+    const ruleText = 'Indian police/CBI never conduct Digital Arrests over phone or video calls.'
+    officialFlags.push({
+      type: 'digital_arrest',
+      label: 'Digital Arrest Scam',
+      severity: 'critical',
+      pillar: 'Digital Arrest & Impersonation',
+      officialRule: ruleText,
+      rescueAction: DEFAULT_RESCUE_ACTION,
+      tip: ruleText,
+    })
+  }
+
+  // 1. Official Govt Domain Rule (High)
+  if (GOVT_SERVICE_REGEX.test(text)) {
+    const domains = extractDomains(text)
+    const fakeDomains = domains.filter((domain) => !isOfficialGovtDomain(domain))
+    if (fakeDomains.length > 0) {
+      const defangedList = fakeDomains.map((d) => defangUrl(d)).join(', ')
+      const ruleText =
+        'Official Indian government portals only use .gov.in or .nic.in domains (e.g., incometax.gov.in, rtionline.gov.in, parivahan.gov.in).'
+      officialFlags.push({
+        type: 'fake_govt_portal',
+        label: 'High-Risk Fake Govt Portal',
+        severity: 'high',
+        pillar: 'Fake Govt Portal',
+        officialRule: ruleText,
+        rescueAction: DEFAULT_RESCUE_ACTION,
+        tip: `High-Risk Fake Govt Portal (${defangedList}): ${ruleText}`,
+      })
+    }
+  }
+
+  // 2. RTI Fee Rule (High)
+  if (RTI_REGEX.test(text)) {
+    const highFees = extractAmounts(text).filter((amount) => amount > 10)
+    if (highFees.length > 0) {
+      const ruleText = 'Official Central RTI fee is only \u20B910 on rtionline.gov.in (free for BPL).'
+      officialFlags.push({
+        type: 'rti_fee_overcharge',
+        label: 'Fake / Overpriced RTI Fee',
+        severity: 'high',
+        pillar: 'Fake Govt Fee',
+        officialRule: ruleText,
+        rescueAction: DEFAULT_RESCUE_ACTION,
+        tip: `${ruleText} Flagged fee: \u20B9${Math.max(...highFees)}.`,
+      })
+    }
+  }
+
+  return officialFlags
+}
+
 export function detectRedFlagsLocal(text = '') {
   const lower = text.toLowerCase()
-  const flags = []
+  const officialFlags = validateIndianOfficialRules(text)
+  const flags = [...officialFlags]
 
   const rules = [
     {
@@ -111,11 +274,24 @@ export function detectRedFlagsLocal(text = '') {
   }
 
   const primaryTrigger = flags[0]?.type || 'none'
-  const riskScore = flags.length === 0 ? 0 : Math.min(98, 25 + flags.length * 18)
+  const baseScore = flags.length === 0 ? 0 : Math.min(98, 25 + flags.length * 18)
+  const hasCriticalRule = officialFlags.some((f) => f.severity === 'critical')
+  const hasHighRule = officialFlags.some((f) => f.severity === 'high')
+  const riskScore = hasCriticalRule
+    ? Math.min(98, Math.max(baseScore, 90))
+    : hasHighRule
+      ? Math.min(98, Math.max(baseScore, 80))
+      : baseScore
+
   const statusMessage =
     flags.length === 0
       ? 'No red flags found, still be careful'
       : `${flags.length} red flag${flags.length > 1 ? 's' : ''} detected`
 
-  return { flags, primaryTrigger, riskScore, statusMessage }
+  const pillar = officialFlags[0]?.pillar || (flags.length > 0 ? 'Social Engineering' : 'none')
+  const officialRule =
+    officialFlags.length > 0 ? officialFlags.map((f) => f.officialRule).join(' | ') : null
+  const rescueAction = flags.length > 0 ? DEFAULT_RESCUE_ACTION : null
+
+  return { flags, primaryTrigger, riskScore, statusMessage, pillar, officialRule, rescueAction }
 }
