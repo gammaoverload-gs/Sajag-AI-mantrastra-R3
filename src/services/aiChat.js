@@ -1,7 +1,6 @@
 ﻿import { sanitizeAndDefang, detectRedFlagsLocal } from './safety'
 
-const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
+const GROQ_PROXY_URL = '/api/groq-chat'
 
 const SYSTEM_GUARDRAIL = `You are a DEFENSIVE cybersecurity training simulator inside TrapOps.
 Your ONLY job is to roleplay a fictional, safe scammer in a controlled sandbox so students learn to spot social engineering.
@@ -16,7 +15,19 @@ STRICT SAFETY RULES:
   "coachHint" (string: 1-line defensive tip for the student).`
 
 function buildScriptedReply(scenario, userMessage, turnCount) {
-  const lower = (userMessage || '').toLowerCase()
+  const normalized = (userMessage || '').replace(/[\u2018\u2019]/g, "'")
+  const lower = normalized.toLowerCase()
+
+  // 1. Check redacted code FIRST so sharing any OTP/PIN/code is always compromised
+  if (/\[REDACTED-CODE\]/i.test(normalized)) {
+    return {
+      reply: `Received! Stay right here and do not tell anyone about [DEMO-OTP] while we process this on [FAKE-PORTAL].`,
+      tacticUsed: 'urgency',
+      userVulnerability: 'compromised',
+      coachHint: 'Red alert! You typed a secret code—never share OTPs or PINs with anyone.',
+      source: 'sandbox-scripted',
+    }
+  }
 
   const resisted = /\b(scam|scammer|fake|fraud|no|not|never|won't|wont|don't|dont|refuse|block|report|official|verify|police|nahi|mat)\b/i.test(lower)
   const fellForIt = /\b(otp|pin|sent|paid|clicked|here is|account|details|yes|ok send|link)\b/i.test(lower)
@@ -58,10 +69,6 @@ export async function sendScamChatMessage({ scenario, history = [], userMessage 
   const { sanitizedText } = sanitizeAndDefang(userMessage)
   const turnCount = history.filter((m) => m.role === 'user').length + 1
 
-  if (!GROQ_API_KEY) {
-    return buildScriptedReply(scenario, sanitizedText, turnCount)
-  }
-
   try {
     const messages = [
       { role: 'system', content: SYSTEM_GUARDRAIL },
@@ -76,11 +83,10 @@ export async function sendScamChatMessage({ scenario, history = [], userMessage 
       { role: 'user', content: sanitizedText },
     ]
 
-    const res = await fetch(GROQ_URL, {
+    const res = await fetch(GROQ_PROXY_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${GROQ_API_KEY}`,
       },
       body: JSON.stringify({
         model: 'llama-3.3-70b-versatile',
@@ -91,7 +97,7 @@ export async function sendScamChatMessage({ scenario, history = [], userMessage 
       }),
     })
 
-    if (!res.ok) throw new Error(`Groq HTTP ${res.status}`)
+    if (!res.ok) throw new Error(`Groq proxy HTTP ${res.status}`)
     const data = await res.json()
     const parsed = JSON.parse(data.choices?.[0]?.message?.content || '{}')
     const safeReply = sanitizeAndDefang(parsed.reply || '').sanitizedText

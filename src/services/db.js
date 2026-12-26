@@ -14,14 +14,22 @@ const FALLBACK_LEADERBOARD = [
 ]
 
 export async function fetchLeaderboard(limit = 15) {
-  if (!supabase) return FALLBACK_LEADERBOARD
+  if (!supabase) {
+    const sample = FALLBACK_LEADERBOARD.slice(0, limit).map((row) => ({ ...row }))
+    sample.isSample = true
+    return sample
+  }
   const { data, error } = await supabase
     .from('leaderboard')
     .select('*')
     .order('cyber_iq', { ascending: false })
     .limit(limit)
 
-  if (error || !data?.length) return FALLBACK_LEADERBOARD
+  if (error || !data?.length) {
+    const sample = FALLBACK_LEADERBOARD.slice(0, limit).map((row) => ({ ...row }))
+    sample.isSample = true
+    return sample
+  }
   return data
 }
 

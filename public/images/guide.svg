@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" fill="#DBEAFE"/>
+  <!-- Shield halo -->
+  <path d="M60 12 L96 26 V58 C96 80 80 98 60 108 C40 98 24 80 24 58 V26 Z" fill="#2563EB" stroke="#111111" stroke-width="5"/>
+  <!-- Face -->
+  <circle cx="60" cy="54" r="24" fill="#FAF7F0" stroke="#111111" stroke-width="4.5"/>
+  <!-- Visor / glasses -->
+  <rect x="42" y="46" width="15" height="11" rx="2" fill="#FACC15" stroke="#111111" stroke-width="3.5"/>
+  <rect x="63" y="46" width="15" height="11" rx="2" fill="#FACC15" stroke="#111111" stroke-width="3.5"/>
+  <line x1="57" y1="51" x2="63" y2="51" stroke="#111111" stroke-width="3.5"/>
+  <!-- Smile -->
+  <path d="M51 66 Q60 72 69 66" fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round"/>
+  <!-- Collar badge -->
+  <path d="M40 92 Q60 80 80 92" fill="#FACC15" stroke="#111111" stroke-width="4"/>
+</svg>

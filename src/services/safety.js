@@ -38,10 +38,14 @@ export function sanitizeAndDefang(rawText = '') {
     return '[REDACTED-EMAIL]'
   })
 
-  // 5. Redact 4-6 digit codes written after OTP/PIN/code
+  // 5. Redact 4-6 digit codes written after or before OTP/PIN/code
   text = text.replace(/\b(otp|pin|code)\s*(?:is|:|-)?\s*\d{4,6}\b/gi, (_, label) => {
     redactions.push({ type: 'OTP_PIN_REDACTED' })
     return `${label.toUpperCase()} [REDACTED-CODE]`
+  })
+  text = text.replace(/\b\d{4,6}(\s*(?:is\s+(?:my|the)\s+|is\s+)?(?:otp|pin|code))\b/gi, (_, suffix) => {
+    redactions.push({ type: 'OTP_PIN_REDACTED' })
+    return `[REDACTED-CODE]${suffix}`
   })
 
   // 6. Redact 12-to-16 digit Card/Aadhaar numbers
@@ -71,8 +75,14 @@ export function detectRedFlagsLocal(text = '') {
     {
       type: 'greed',
       label: 'Too-Good-To-Be-True Reward',
-      regex: /\b(won|winner|lottery|cashback|bonus|free iphone|stipend|guaranteed return|double your)\b|part[\s-]?time.*earn|(?:\u20B9|rs\.?)\s?\d{4,}/i,
+      regex: /\b(won|winner|lottery|cashback|bonus|free iphone|stipend|guaranteed return|double your)\b|part[\s-]?time.*earn/i,
       tip: 'Unsolicited prizes or high-pay zero-skill offers are classic bait.',
+    },
+    {
+      type: 'money_demand',
+      label: 'Money Demand',
+      regex: /\b(registration|processing|verification|customs|booking|joining|advance)\s+fee\b|\b(pay|send|transfer|deposit|bhejo)\b[^.\n]{0,24}(?:\u20B9|rs\.?\s*)\s?\d[\d,]*(?:\.\d{1,2})?/i,
+      tip: 'Real banks, employers, and refunds never demand an upfront fee or payment.',
     },
     {
       type: 'fear',
