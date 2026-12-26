@@ -38,9 +38,9 @@ import ApkTrapLab from './components/ApkTrapLab.jsx';
 import EmergencyKit from './components/EmergencyKit.jsx';
 import FamilyShield from './components/FamilyShield.jsx';
 import GovRadar from './components/GovRadar.jsx';
-import MotherPortal from './mother/MotherPortal.jsx';
-import StandaloneSiteFrame from './mother/StandaloneSiteFrame.jsx';
-import { getAppById, isLockedByEnv, resolveActiveApp } from './mother/appsRegistry.js';
+import MotherSite from './sites/MotherSite.jsx';
+import SubSiteShell from './sites/SubSiteShell.jsx';
+import { getActiveSiteId, getSubSiteById, MOTHER_SITE, buildSiteLink } from './sites/siteConfig.js';
 import { getQuestions } from './questionAI.js';
 
 const LANG_STORAGE_KEY = 'sajag_lang';
@@ -1204,22 +1204,11 @@ function TrapOpsApp({
 }
 
 export default function App() {
-  const locked = isLockedByEnv();
-  const [activeRoute, setActiveRoute] = useState(() =>
-    resolveActiveApp(typeof window !== 'undefined' ? window.location.pathname : '/'),
-  );
+  const activeSiteId = getActiveSiteId();
   const [progress, setProgress] = useState(() => getProgress());
   const [language, setLanguage] = useState(() => readSavedLanguage(getProgress().language));
   const [leaderboard, setLeaderboard] = useState([]);
   const [leaderboardIsSample, setLeaderboardIsSample] = useState(true);
-
-  useEffect(() => {
-    function handlePopState() {
-      setActiveRoute(resolveActiveApp(window.location.pathname));
-    }
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -1234,29 +1223,20 @@ export default function App() {
     };
   }, []);
 
-  function toggleLanguage() {
-    const nextLang = language === 'en' ? 'hi' : 'en';
+  function syncLanguage(nextLang) {
+    if (nextLang !== 'en' && nextLang !== 'hi') return;
     setLanguage(nextLang);
     writeSavedLanguage(nextLang);
     setProgress(saveProgressLanguage(nextLang));
   }
 
+  function toggleLanguage() {
+    syncLanguage(language === 'en' ? 'hi' : 'en');
+  }
+
   function handleLeaderboardChange(rows, isSample) {
     setLeaderboard(Array.isArray(rows) ? rows : []);
     setLeaderboardIsSample(Boolean(isSample));
-  }
-
-  function navigateToApp(appId) {
-    if (locked) return;
-    const app = getAppById(appId);
-    const targetPath = app ? app.path : '/';
-    if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
-      window.history.pushState({}, '', targetPath);
-    }
-    setActiveRoute(app ? app.id : 'mother');
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
   }
 
   function handleLabComplete(toolId, result = {}) {
@@ -1276,22 +1256,25 @@ export default function App() {
     setProgress(updated);
   }
 
-  if (activeRoute === 'mother') {
+  if (activeSiteId === 'mother') {
     return (
-      <MotherPortal
+      <MotherSite
         language={language}
         onToggleLanguage={toggleLanguage}
-        progress={progress}
-        onLaunchApp={navigateToApp}
       />
     );
   }
 
-  const activeApp = getAppById(activeRoute);
-  const goHome = locked ? undefined : () => navigateToApp('mother');
+  const activeSite = getSubSiteById(activeSiteId);
+  const goToMother = () => {
+    const href = buildSiteLink(MOTHER_SITE, { lang: language });
+    if (typeof window !== 'undefined') {
+      window.location.assign(href);
+    }
+  };
 
-  function renderStandaloneApp() {
-    switch (activeRoute) {
+  function renderSubSite() {
+    switch (activeSiteId) {
       case 'trapops':
         return (
           <TrapOpsApp
@@ -1309,7 +1292,7 @@ export default function App() {
           <UpiSandbox
             language={language}
             onComplete={(result) => handleLabComplete('upi', result)}
-            onBack={goHome}
+            onBack={goToMother}
           />
         );
       case 'apk':
@@ -1317,40 +1300,44 @@ export default function App() {
           <ApkTrapLab
             language={language}
             onComplete={(result) => handleLabComplete('apk', result)}
-            onBack={goHome}
+            onBack={goToMother}
           />
         );
       case 'xray':
-        return <ScamXRay language={language} onBack={goHome} />;
+        return <ScamXRay language={language} onBack={goToMother} />;
       case 'portal':
-        return <PortalVerifier language={language} onBack={goHome} />;
+        return <PortalVerifier language={language} onBack={goToMother} />;
       case 'emergency':
-        return <EmergencyKit language={language} onBack={goHome} />;
+        return <EmergencyKit language={language} onBack={goToMother} />;
       case 'family':
-        return <FamilyShield language={language} onBack={goHome} />;
+        return <FamilyShield language={language} onBack={goToMother} />;
       case 'radar':
         return (
           <GovRadar
             language={language}
             progress={progress}
             leaderboard={leaderboard}
-            onBack={goHome}
+            onBack={goToMother}
           />
         );
       default:
-        return null;
+        return (
+          <MotherSite
+            language={language}
+            onToggleLanguage={toggleLanguage}
+          />
+        );
     }
   }
 
   return (
-    <StandaloneSiteFrame
-      app={activeApp}
+    <SubSiteShell
+      site={activeSite}
       language={language}
       onToggleLanguage={toggleLanguage}
-      onReturnHome={goHome}
-      locked={locked}
+      onSyncLanguage={syncLanguage}
     >
-      {renderStandaloneApp()}
-    </StandaloneSiteFrame>
+      {renderSubSite()}
+    </SubSiteShell>
   );
 }
