@@ -1,0 +1,17 @@
+{
+  "name": "SAJAG AI — India's Gamified Cyber Vaccine",
+  "short_name": "SAJAG AI",
+  "description": "Multi-generational Indian cyber-defense game & scam forensics (Digital Arrest, ITR/RTI, UPI, APK protection).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/sajag-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
