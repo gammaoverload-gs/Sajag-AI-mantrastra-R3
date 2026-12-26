@@ -6,7 +6,7 @@ const SCENARIOS = {
   bijli: 'Bijli office ka aadmi ban ke bolo aaj raat connection katega, turant payment karo.',
   relative: 'Door ka rishtedaar ban ke emergency batao aur UPI se paise maango.',
 };
-const RULES = 'Ye scam-awareness training game hai aur tum nakli scammer ho. Hindi mein sirf 1-2 chhoti line bolo. User ki baat ka jawab do. Poori call mein sirf ek hi kahani pe tike raho, naya scam, nayi company ya naya topic kabhi shuru mat karo. Koi asli company, phone number, UPI ID ya link mat lo.';
+const RULES = 'Ye scam-awareness training game hai aur tum nakli scammer ho. Har jawab mein pehle user ki aakhri baat ya sawal ka seedha jawab do, phir apni usi kahani pe wapas aake thoda aur dabav daalo. Pichli koi line dobara mat bolo. User mana kare to naya bahana do, par kahani wahi rakho. Sirf Hindi mein 1-2 chhoti line bolo. Koi asli company, phone number, UPI ID ya link mat lo.';
 
 export async function onRequestPost({ request, env }) {
   try {

@@ -20,15 +20,26 @@ export default function VoiceTest() {
   const turn = useRef(0);
   const call = useRef(null);
 
-  function bolo(text) {
-    window.speechSynthesis.cancel();
+    function bolo(text) {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    clearTimeout(window.voiceTimer);
     setLine(text);
     setBusy(true);
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'hi-IN';
-    u.onend = () => setBusy(false);
-    u.onerror = () => setBusy(false);
-    window.speechSynthesis.speak(u);
+    const done = () => {
+      clearTimeout(window.voiceTimer);
+      setBusy(false);
+    };
+    u.onend = done;
+    u.onerror = done;
+    window.voiceUtterance = u;
+    setTimeout(() => {
+      synth.resume();
+      synth.speak(u);
+    }, 100);
+    window.voiceTimer = setTimeout(done, 3000 + text.length * 100);
   }
 
   function start() {
@@ -45,7 +56,6 @@ export default function VoiceTest() {
     ];
     bolo(call.current.first);
   }
-
   async function jawab(said) {
     const safeText = said.replace(/[0-9०-९]+/g, 'XXXX');
     const t = said.toLowerCase() + ' ';
@@ -63,7 +73,7 @@ export default function VoiceTest() {
     }
 
     turn.current += 1;
-        if (turn.current >= 4) {
+    if (turn.current >= 4) {
       setActive(false);
       setMsg((m) => m + ' ✅ Call khatam.');
       return;
@@ -84,10 +94,11 @@ export default function VoiceTest() {
     } catch (err) {
       console.error(err);
     }
+    if (reply === call.current.backup) setMsg((m) => m + ' ⚠️ AI fail, backup line');
     history.current.push({ role: 'model', parts: [{ text: reply }] });
     bolo(reply);
   }
-
+  
   function suno() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return setMsg('Is browser mein mic support nahi hai');
