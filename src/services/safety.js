@@ -1,4 +1,4 @@
-// Safety-by-Design Engine: Defangs URLs and redacts sensitive PII before storage or AI processing
+﻿// Safety-by-Design Engine: Defangs URLs and redacts sensitive PII before storage or AI processing
 
 export function defangUrl(url) {
   return url
@@ -14,7 +14,7 @@ export function sanitizeAndDefang(rawText = '') {
   let text = rawText.trim()
   const redactions = []
 
-  // 1. Defang URLs (http/https/www)
+  // 1. Defang URLs
   text = text.replace(/(https?:\/\/[^\s]+|www\.[^\s]+)/gi, (match) => {
     redactions.push({ type: 'URL_DEFANGED', originalLength: match.length })
     return `[DEFANGED-LINK: ${defangUrl(match)}]`
@@ -26,7 +26,7 @@ export function sanitizeAndDefang(rawText = '') {
     return '[REDACTED-PHONE]'
   })
 
-  // 3. Redact UPI IDs (e.g. name@okaxis, 9876543210@ybl)
+  // 3. Redact UPI IDs
   text = text.replace(/\b[a-zA-Z0-9.\-_]{2,}@(?:ok\w+|ybl|ibl|axl|paytm|upi|sbi|hdfcbank|icici)\b/gi, () => {
     redactions.push({ type: 'UPI_REDACTED' })
     return '[REDACTED-UPI]'
@@ -38,7 +38,13 @@ export function sanitizeAndDefang(rawText = '') {
     return '[REDACTED-EMAIL]'
   })
 
-  // 5. Redact 4-to-6 digit OTPs or 12-to-16 digit Card/Aadhaar numbers
+  // 5. Redact 4-6 digit codes written after OTP/PIN/code
+  text = text.replace(/\b(otp|pin|code)\s*(?:is|:|-)?\s*\d{4,6}\b/gi, (_, label) => {
+    redactions.push({ type: 'OTP_PIN_REDACTED' })
+    return `${label.toUpperCase()} [REDACTED-CODE]`
+  })
+
+  // 6. Redact 12-to-16 digit Card/Aadhaar numbers
   text = text.replace(/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}(?:[\s-]?\d{4})?\b/g, () => {
     redactions.push({ type: 'ID_OR_CARD_REDACTED' })
     return '[REDACTED-NUMBER]'
@@ -59,31 +65,31 @@ export function detectRedFlagsLocal(text = '') {
     {
       type: 'urgency',
       label: 'Artificial Urgency',
-      regex: /(urgent|immediately|within \d+ (min|hour|hr)|account.*(block|suspend|freeze)|last chance|expire|today only|abhi|turant)/i,
+      regex: /\b(urgent|immediately|within \d+ (?:min|mins|minute|minutes|hour|hours|hr|hrs)|last chance|expire|expires|today only|abhi|turant)\b|account.*(block|suspend|freeze)/i,
       tip: 'Scammers force rushed decisions so you skip verification.',
     },
     {
       type: 'greed',
       label: 'Too-Good-To-Be-True Reward',
-      regex: /(won|winner|lottery|cashback|bonus|free iphone|?\s?\d{4,}|stipend|part[\s-]?time.*earn|guaranteed return|double your)/i,
+      regex: /\b(won|winner|lottery|cashback|bonus|free iphone|stipend|guaranteed return|double your)\b|part[\s-]?time.*earn|(?:\u20B9|rs\.?)\s?\d{4,}/i,
       tip: 'Unsolicited prizes or high-pay zero-skill offers are classic bait.',
     },
     {
       type: 'fear',
       label: 'Fear / Authority Threat',
-      regex: /(police|cyber cell|customs|arrest|legal action|kyc.*fail|pan.*link|electricity.*disconnect|fine|penalty|warrant|dean|hod)/i,
+      regex: /\b(police|cyber cell|customs|arrest|legal action|fine|penalty|warrant|dean|hod)\b|kyc.*fail|pan.*link|electricity.*disconnect/i,
       tip: 'Real authorities never demand instant payment or OTPs over chat.',
     },
     {
       type: 'credential',
       label: 'OTP / UPI / Credential Harvest',
-      regex: /(otp|pin|cvv|password|scan.*qr|approve.*request|upi|bank details|kyc update|verify.*link)/i,
+      regex: /\b(otp|pin|cvv|password|upi|bank details|kyc update)\b|scan.*qr|approve.*request|verify.*link/i,
       tip: 'You never need to enter a UPI PIN or OTP to RECEIVE money.',
     },
     {
       type: 'link',
       label: 'Suspicious / Shortened Link',
-      regex: /(http|hxxp|bit\.ly|tinyurl|t\.me|\.xyz|\.top|\.click|\[defanged-link)/i,
+      regex: /(https?:\/\/|hxxps?:\/\/|\bbit\.ly\b|\btinyurl\b|\bt\.me\b|\.xyz\b|\.top\b|\.click\b|\[defanged-link)/i,
       tip: 'Never click unverified links; navigate to official portals manually.',
     },
   ]
@@ -94,8 +100,12 @@ export function detectRedFlagsLocal(text = '') {
     }
   }
 
-  const primaryTrigger = flags[0]?.type || 'urgency'
-  const riskScore = Math.min(98, 25 + flags.length * 18)
+  const primaryTrigger = flags[0]?.type || 'none'
+  const riskScore = flags.length === 0 ? 0 : Math.min(98, 25 + flags.length * 18)
+  const statusMessage =
+    flags.length === 0
+      ? 'No red flags found, still be careful'
+      : `${flags.length} red flag${flags.length > 1 ? 's' : ''} detected`
 
-  return { flags, primaryTrigger, riskScore }
+  return { flags, primaryTrigger, riskScore, statusMessage }
 }

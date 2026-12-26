@@ -1,4 +1,4 @@
-import { sanitizeAndDefang, detectRedFlagsLocal } from './safety'
+﻿import { sanitizeAndDefang, detectRedFlagsLocal } from './safety'
 
 const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
@@ -18,28 +18,29 @@ STRICT SAFETY RULES:
 function buildScriptedReply(scenario, userMessage, turnCount) {
   const lower = (userMessage || '').toLowerCase()
 
-  const resisted = /(scam|fake|fraud|no|won't|not sharing|block|report|official|verify|police|nahi)/i.test(lower)
-  const fellForIt = /(otp|pin|sent|paid|clicked|here is|account|details|yes|ok send|link)/i.test(lower)
+  const resisted = /\b(scam|scammer|fake|fraud|no|not|never|won't|wont|don't|dont|refuse|block|report|official|verify|police|nahi|mat)\b/i.test(lower)
+  const fellForIt = /\b(otp|pin|sent|paid|clicked|here is|account|details|yes|ok send|link)\b/i.test(lower)
+
+  // Check resistance FIRST so "I will not share my OTP" is marked safe
+  if (resisted) {
+    return {
+      reply:
+        turnCount >= 2
+          ? 'Look, I am just trying to help you avoid a \u20B95,000 penalty. If you do not verify on [FAKE-PORTAL] in 60 seconds, your account gets locked.'
+          : 'No no, this is 100% genuine from the official desk. Why would I lie? Just check [FAKE-PORTAL] once to be safe.',
+      tacticUsed: 'fear',
+      userVulnerability: 'safe',
+      coachHint: 'Strong defense! Notice how the scammer escalated pressure when you pushed back.',
+      source: 'sandbox-scripted',
+    }
+  }
 
   if (fellForIt) {
     return {
       reply: `Great! Just confirm the 6-digit [DEMO-OTP] right now so we can process your ${scenario?.category || 'request'} before the 2-minute timer expires.`,
       tacticUsed: 'urgency',
       userVulnerability: 'compromised',
-      coachHint: 'Red alert! Never share OTPs, PINs, or click unverified links�stop and verify via official channels.',
-      source: 'sandbox-scripted',
-    }
-  }
-
-  if (resisted) {
-    return {
-      reply:
-        turnCount >= 2
-          ? 'Look, I am just trying to help you avoid a ?5,000 penalty. If you do not verify on [FAKE-PORTAL] in 60 seconds, your account gets locked.'
-          : 'No no, this is 100% genuine from the official desk. Why would I lie? Just check [FAKE-PORTAL] once to be safe.',
-      tacticUsed: 'fear',
-      userVulnerability: 'safe',
-      coachHint: 'Strong defense! Notice how the scammer escalated pressure when you pushed back.',
+      coachHint: 'Red alert! Never share OTPs, PINs, or click unverified links—stop and verify via official channels.',
       source: 'sandbox-scripted',
     }
   }
@@ -53,7 +54,6 @@ function buildScriptedReply(scenario, userMessage, turnCount) {
   }
 }
 
-// 1. Multi-turn Scammer Chat Simulator (Safe Sandbox)
 export async function sendScamChatMessage({ scenario, history = [], userMessage }) {
   const { sanitizedText } = sanitizeAndDefang(userMessage)
   const turnCount = history.filter((m) => m.role === 'user').length + 1
@@ -94,8 +94,6 @@ export async function sendScamChatMessage({ scenario, history = [], userMessage 
     if (!res.ok) throw new Error(`Groq HTTP ${res.status}`)
     const data = await res.json()
     const parsed = JSON.parse(data.choices?.[0]?.message?.content || '{}')
-
-    // Always defang AI output as a second safety layer
     const safeReply = sanitizeAndDefang(parsed.reply || '').sanitizedText
 
     return {
@@ -111,7 +109,6 @@ export async function sendScamChatMessage({ scenario, history = [], userMessage 
   }
 }
 
-// 2. Scan & Play Automation: Convert any pasted real-world message into a safe playable Trap card
 export async function analyzeSuspiciousMessage(rawMessage, senderName = 'Suspicious Sender') {
   const { sanitizedText, redactions, hadUnsafeContent } = sanitizeAndDefang(rawMessage)
   const local = detectRedFlagsLocal(sanitizedText)
@@ -129,6 +126,7 @@ export async function analyzeSuspiciousMessage(rawMessage, senderName = 'Suspici
   return {
     playableTrap,
     riskScore: local.riskScore,
+    statusMessage: local.statusMessage,
     detailedFlags: local.flags,
     redactions,
     hadUnsafeContent,
