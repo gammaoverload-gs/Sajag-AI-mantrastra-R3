@@ -1,0 +1,38 @@
+name: SAJAG AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Test, Build & Secret Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run smoke test suite
+        run: node --test tests/sajag-smoke.test.mjs
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Verify zero secret leaks in dist/
+        run: |
+          if grep -rnE "gsk_|VITE_GROQ_API_KEY" dist/; then
+            echo "::error::Secret pattern detected in dist/ bundle!"
+            exit 1
+          fi
+          echo "OK: Zero gsk_ or VITE_GROQ_API_KEY matches in dist/"
