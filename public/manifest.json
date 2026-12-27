@@ -4,8 +4,8 @@
   "description": "Multi-generational Indian cyber-defense game & scam forensics (Digital Arrest, ITR/RTI, UPI, APK protection).",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0f172a",
+  "background_color": "#FAF7F0",
+  "theme_color": "#FAF7F0",
   "icons": [
     {
       "src": "/sajag-icon.svg",

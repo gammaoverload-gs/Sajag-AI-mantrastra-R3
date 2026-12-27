@@ -26,6 +26,30 @@ const PERSONAS = [
   { id: 'family', en: 'Family', hi: 'परिवार' },
 ]
 
+// Distinct CTA button accents (all verified >= 4.5:1 WCAG AA contrast against #FFFFFF)
+// Top card stripes keep the raw brand hue (#059669 / #0891B2) while CTA text buttons use AA-safe shades.
+const CARD_CTA_BG = {
+  trapops: '#2563EB',   // 5.17:1
+  upi: '#047857',       // 5.48:1 (#059669 stripe)
+  apk: '#E11D48',       // 4.70:1
+  xray: '#0E7490',      // 5.36:1 (#0891B2 stripe)
+  portal: '#4F46E5',    // 6.29:1
+  emergency: '#DC2626', // 4.83:1
+  family: '#4D7C0F',    // 4.99:1
+  radar: '#1D4ED8',     // 6.70:1
+}
+
+const CARD_STRIPE_BG = {
+  trapops: 'linear-gradient(90deg, #FACC15 0%, #FACC15 50%, #2563EB 50%, #2563EB 100%)',
+  upi: '#059669',
+  apk: '#E11D48',
+  xray: '#0891B2',
+  portal: '#4F46E5',
+  emergency: '#DC2626',
+  family: '#4D7C0F',
+  radar: '#1D4ED8',
+}
+
 const COPY = {
   en: {
     bootText: 'Starting SAJAG AI...',
@@ -108,7 +132,7 @@ function writeSession(session) {
 function ShieldMark({ size = 36 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect x="2" y="2" width="60" height="60" fill="#1D4ED8" stroke="#111111" strokeWidth="4" />
+      <rect x="2" y="2" width="60" height="60" fill="#2563EB" stroke="#111111" strokeWidth="4" />
       <path
         d="M32 10L50 18v14c0 12-7.8 20.4-18 24-10.2-3.6-18-12-18-24V18L32 10z"
         fill="#FACC15"
@@ -175,7 +199,6 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
       const next = await toggleScamWave(!scamWave.active)
       setScamWave(next)
     } catch {
-      // Fallback local toggle if API unreachable in offline mode
       setScamWave((prev) => ({
         active: !prev.active,
         label: 'Fake Electricity KYC + UPI Collect Surge',
@@ -240,13 +263,18 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
   return (
     <div className="ms-root">
       <style>{`
+        html,
+        body {
+          background-color: #FAF7F0;
+          color: #111111;
+        }
         .ms-root {
           --ms-paper: #FAF7F0;
+          --ms-cream: #F5F2E8;
           --ms-surface: #FFFFFF;
           --ms-ink: #111111;
-          --ms-muted: #333333;
-          --ms-subtle: #4B5563;
-          --ms-blue: #1D4ED8;
+          --ms-muted: #374151;
+          --ms-blue: #2563EB;
           --ms-yellow: #FACC15;
           --ms-red: #DC2626;
           --ms-font-display: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
@@ -255,8 +283,6 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           min-height: 100vh;
           width: 100%;
           background-color: var(--ms-paper);
-          background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
-          background-size: 20px 20px;
           color: var(--ms-ink);
           font-family: var(--ms-font-mono);
           display: flex;
@@ -284,8 +310,8 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           position: sticky;
           top: 0;
           z-index: 30;
-          background: var(--ms-surface);
-          border-bottom: 4px solid var(--ms-ink);
+          background: var(--ms-paper);
+          border-bottom: 2px solid var(--ms-ink);
         }
         .ms-header-inner {
           min-height: 68px;
@@ -338,6 +364,8 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           border: 2px solid var(--ms-ink);
           border-radius: 0;
           box-shadow: 3px 3px 0 var(--ms-ink);
+          background: var(--ms-yellow);
+          color: var(--ms-ink);
           font-family: var(--ms-font-mono);
           font-size: 10px;
           font-weight: 700;
@@ -351,14 +379,6 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           transform: translate(1px, 1px);
           box-shadow: 2px 2px 0 var(--ms-ink);
         }
-        .ms-health-pill.is-online {
-          background: #DCFCE7;
-          color: #14532D;
-        }
-        .ms-health-pill.is-warn {
-          background: #FEF08A;
-          color: #111111;
-        }
         .ms-health-dot {
           width: 8px;
           height: 8px;
@@ -370,7 +390,9 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           align-items: center;
           padding: 6px 10px;
           border: 2px solid var(--ms-ink);
-          background: var(--ms-paper);
+          border-radius: 0;
+          box-shadow: 3px 3px 0 var(--ms-ink);
+          background: var(--ms-surface);
           color: var(--ms-ink);
           font-size: 11px;
           font-weight: 700;
@@ -384,8 +406,8 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           gap: 6px;
           padding: 10px 16px;
           border-radius: 0;
-          border: 3px solid var(--ms-ink);
-          box-shadow: 4px 4px 0 var(--ms-ink);
+          border: 2px solid var(--ms-ink);
+          box-shadow: 3px 3px 0 var(--ms-ink);
           background: var(--ms-surface);
           color: var(--ms-ink);
           font-family: var(--ms-font-mono);
@@ -401,10 +423,10 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           background: var(--ms-yellow);
           color: var(--ms-ink);
           transform: translate(1px, 1px);
-          box-shadow: 3px 3px 0 var(--ms-ink);
+          box-shadow: 2px 2px 0 var(--ms-ink);
         }
         .ms-btn:active:not(:disabled) {
-          transform: translate(4px, 4px);
+          transform: translate(3px, 3px);
           box-shadow: 0 0 0 var(--ms-ink);
         }
         .ms-btn-primary {
@@ -413,7 +435,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           color: #FFFFFF;
         }
         .ms-btn-primary:hover:not(:disabled) {
-          background: #1E40AF;
+          background: #1D4ED8;
           color: #FFFFFF;
         }
         .ms-btn-danger {
@@ -431,12 +453,8 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           border-width: 2px;
           box-shadow: 3px 3px 0 var(--ms-ink);
         }
-        .ms-btn-sm:active:not(:disabled) {
-          transform: translate(3px, 3px);
-          box-shadow: 0 0 0 var(--ms-ink);
-        }
         .ms-btn:disabled {
-          background: #E5E7EB;
+          background: var(--ms-cream);
           color: #374151;
           border-color: var(--ms-ink);
           box-shadow: none;
@@ -463,15 +481,15 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           width: 196px;
           height: 12px;
           background: var(--ms-surface);
-          border: 3px solid var(--ms-ink);
-          box-shadow: 4px 4px 0 var(--ms-ink);
+          border: 2px solid var(--ms-ink);
+          box-shadow: 3px 3px 0 var(--ms-ink);
           overflow: hidden;
         }
         .ms-boot-bar {
           height: 100%;
           background: repeating-linear-gradient(
             90deg,
-            #1D4ED8 0 18px,
+            #2563EB 0 18px,
             #FACC15 18px 36px
           );
           animation: msGrow 500ms ease-out forwards;
@@ -499,8 +517,8 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           color: var(--ms-ink);
           background: var(--ms-yellow);
           padding: 6px 14px;
-          border: 3px solid var(--ms-ink);
-          box-shadow: 4px 4px 0 var(--ms-ink);
+          border: 2px solid var(--ms-ink);
+          box-shadow: 3px 3px 0 var(--ms-ink);
         }
         .ms-title {
           margin: 0;
@@ -520,8 +538,8 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           color: var(--ms-muted);
           max-width: 58ch;
           background: var(--ms-surface);
-          border: 3px solid var(--ms-ink);
-          box-shadow: 6px 6px 0 var(--ms-ink);
+          border: 2px solid var(--ms-ink);
+          box-shadow: 4px 4px 0 var(--ms-ink);
           padding: 16px 20px;
         }
         .ms-login-wrap {
@@ -535,10 +553,10 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           width: 100%;
           max-width: 460px;
           background: var(--ms-surface);
-          border: 3px solid var(--ms-ink);
-          border-top: 8px solid var(--ms-blue);
+          border: 2px solid var(--ms-ink);
+          border-top: 6px solid var(--ms-blue);
           border-radius: 0;
-          box-shadow: 6px 6px 0 var(--ms-ink);
+          box-shadow: 4px 4px 0 var(--ms-ink);
           padding: 26px;
           display: flex;
           flex-direction: column;
@@ -549,13 +567,13 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           padding: 10px 12px;
           border-radius: 0;
           border: 2px solid var(--ms-ink);
-          background: var(--ms-paper);
+          background: var(--ms-cream);
           color: var(--ms-ink);
           font-size: 13px;
           font-family: var(--ms-font-mono);
         }
         .ms-input:focus {
-          outline: 3px solid var(--ms-yellow);
+          outline: 2px solid var(--ms-blue);
           outline-offset: 0;
           background: var(--ms-surface);
         }
@@ -579,12 +597,11 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           transition: transform 80ms ease, background-color 120ms ease;
         }
         .ms-persona:hover {
-          background: var(--ms-paper);
+          background: var(--ms-cream);
         }
         .ms-persona.is-active {
           background: var(--ms-yellow);
           color: var(--ms-ink);
-          border-width: 3px;
           box-shadow: 3px 3px 0 var(--ms-ink);
         }
         .ms-console {
@@ -595,10 +612,10 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           gap: 22px;
         }
         .ms-alert-banner {
-          border: 3px solid var(--ms-ink);
-          border-left: 10px solid var(--ms-red);
+          border: 2px solid var(--ms-ink);
+          border-left: 8px solid var(--ms-red);
           border-radius: 0;
-          box-shadow: 6px 6px 0 var(--ms-ink);
+          box-shadow: 4px 4px 0 var(--ms-ink);
           background: #FEE2E2;
           color: #7F1D1D;
           padding: 14px 18px;
@@ -653,25 +670,26 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           gap: 8px;
           padding: 12px 14px;
           border-radius: 0;
-          border: 3px solid var(--ms-ink);
+          border: 2px solid var(--ms-ink);
           box-shadow: 4px 4px 0 var(--ms-ink);
-          background: var(--ms-surface);
+          background: var(--ms-cream);
           font-size: 11px;
           font-variant-numeric: tabular-nums;
         }
         .ms-ticker-label {
           font-weight: 700;
-          background: var(--ms-ink);
-          color: var(--ms-yellow);
+          background: var(--ms-yellow);
+          color: var(--ms-ink);
+          border: 2px solid var(--ms-ink);
           letter-spacing: 0.6px;
           text-transform: uppercase;
           font-size: 10px;
-          padding: 4px 8px;
+          padding: 3px 8px;
         }
         .ms-ticker-chip {
           padding: 3px 9px;
           border-radius: 0;
-          background: var(--ms-paper);
+          background: var(--ms-surface);
           border: 2px solid var(--ms-ink);
           color: var(--ms-ink);
           font-size: 11px;
@@ -695,7 +713,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
         .ms-tab {
           padding: 8px 14px;
           border-radius: 0;
-          border: 3px solid var(--ms-ink);
+          border: 2px solid var(--ms-ink);
           box-shadow: 3px 3px 0 var(--ms-ink);
           background: var(--ms-surface);
           color: var(--ms-ink);
@@ -708,14 +726,14 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
         }
         .ms-tab:hover {
-          background: var(--ms-paper);
+          background: var(--ms-cream);
           transform: translate(1px, 1px);
           box-shadow: 2px 2px 0 var(--ms-ink);
         }
         .ms-tab.is-active {
           background: var(--ms-ink);
-          color: var(--ms-yellow);
-          box-shadow: 4px 4px 0 var(--ms-yellow);
+          color: #FFFFFF;
+          box-shadow: 3px 3px 0 var(--ms-ink);
         }
         .ms-grid {
           display: grid;
@@ -724,10 +742,10 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
         }
         .ms-card {
           background: var(--ms-surface);
-          border: 3px solid var(--ms-ink);
+          border: 2px solid var(--ms-ink);
           border-radius: 0;
-          box-shadow: 6px 6px 0 var(--ms-ink);
-          padding: 22px 18px 18px;
+          box-shadow: 4px 4px 0 var(--ms-ink);
+          padding: 20px 18px 18px;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
@@ -739,11 +757,11 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           transition: transform 110ms ease, box-shadow 110ms ease;
         }
         .ms-card:hover {
-          transform: translate(-2px, -2px);
-          box-shadow: 8px 8px 0 var(--ms-ink);
+          transform: translate(-1px, -1px);
+          box-shadow: 5px 5px 0 var(--ms-ink);
         }
         .ms-card:active {
-          transform: translate(3px, 3px);
+          transform: translate(2px, 2px);
           box-shadow: 2px 2px 0 var(--ms-ink);
         }
         .ms-card-stripe {
@@ -751,32 +769,34 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           top: 0;
           left: 0;
           right: 0;
-          height: 8px;
+          height: 6px;
           border-bottom: 2px solid var(--ms-ink);
         }
         .ms-card-tags {
           display: flex;
           align-items: center;
-          justify-content: space-between;
           flex-wrap: wrap;
           gap: 6px;
         }
         .ms-card-case {
           font-size: 10px;
           font-weight: 700;
-          letter-spacing: 0.6px;
+          letter-spacing: 0.5px;
           text-transform: uppercase;
           color: var(--ms-ink);
-          background: var(--card-soft, #FACC15);
+          background: var(--ms-yellow);
           border: 2px solid var(--ms-ink);
-          padding: 2px 7px;
+          padding: 2px 6px;
         }
         .ms-card-pillar {
           font-size: 10px;
           font-weight: 700;
-          letter-spacing: 0.45px;
+          letter-spacing: 0.4px;
           text-transform: uppercase;
-          color: var(--ms-muted);
+          color: var(--ms-ink);
+          background: var(--ms-cream);
+          border: 2px solid var(--ms-ink);
+          padding: 2px 6px;
         }
         .ms-card-title {
           margin: 0;
@@ -796,15 +816,16 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           word-break: break-word;
         }
         .ms-card-cta {
+          width: 100%;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           padding: 10px 12px;
           border-radius: 0;
-          border: 3px solid var(--ms-ink);
+          border: 2px solid var(--ms-ink);
           box-shadow: 3px 3px 0 var(--ms-ink);
-          background: var(--card-btn-bg, #1D4ED8);
-          color: var(--card-btn-ink, #FFFFFF);
+          background: var(--card-btn-bg, #2563EB);
+          color: #FFFFFF;
           font-family: var(--ms-font-mono);
           font-size: 11px;
           font-weight: 700;
@@ -812,9 +833,9 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           letter-spacing: 0.5px;
         }
         .ms-footer {
-          background: var(--ms-ink);
-          color: var(--ms-paper);
-          border-top: 4px solid var(--ms-yellow);
+          background: var(--ms-cream);
+          color: var(--ms-ink);
+          border-top: 2px solid var(--ms-ink);
           padding: 20px 16px;
           text-align: center;
           font-size: 11px;
@@ -835,9 +856,6 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           .ms-ticker-iq {
             margin-left: 0;
           }
-          .ms-card {
-            box-shadow: 4px 4px 0 var(--ms-ink);
-          }
           .ms-card:hover {
             transform: none;
             box-shadow: 4px 4px 0 var(--ms-ink);
@@ -854,7 +872,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
           <div className="ms-boot-track">
             <div className="ms-boot-bar" />
           </div>
-          <span style={{ fontSize: '12px', fontWeight: 700, color: '#333333' }}>{t.bootText}</span>
+          <span style={{ fontSize: '12px', fontWeight: 700, color: '#374151' }}>{t.bootText}</span>
         </div>
       )}
 
@@ -877,11 +895,11 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                     type="button"
                     onClick={refreshHealth}
                     title="Refresh ecosystem health"
-                    className={`ms-health-pill${isAllOnline ? ' is-online' : ' is-warn'}`}
+                    className="ms-health-pill"
                   >
                     <span
                       className="ms-health-dot"
-                      style={{ background: isAllOnline ? '#16A34A' : '#D97706' }}
+                      style={{ background: isAllOnline ? '#15803D' : health ? '#DC2626' : '#111111' }}
                     />
                     <span>
                       {health
@@ -947,7 +965,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                   >
                     {t.loginTitle}
                   </h2>
-                  <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#333333', lineHeight: 1.55 }}>
+                  <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#374151', lineHeight: 1.55 }}>
                     {t.loginSub}
                   </p>
                 </div>
@@ -995,7 +1013,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
 
                 <button type="submit" className="ms-btn ms-btn-primary">{t.signInBtn}</button>
                 <button type="button" className="ms-btn" onClick={handleGuest}>{t.guestBtn}</button>
-                <span style={{ fontSize: '11px', fontWeight: 700, color: '#4B5563', lineHeight: 1.45 }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#374151', lineHeight: 1.45 }}>
                   {t.privacyBadge}
                 </span>
               </form>
@@ -1081,12 +1099,8 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                     user: session?.isGuest ? '' : session?.handle || '',
                   })
                   const href = buildSyncedUrl(baseHref, { iq: syncedState.cyberIq })
-                  const stripeBg =
-                    site.id === 'trapops'
-                      ? 'linear-gradient(90deg, #FACC15 0%, #FACC15 50%, #1D4ED8 50%, #1D4ED8 100%)'
-                      : site.theme.accent
-                  const btnBg = site.theme.accentStrong || site.theme.accent
-                  const softBg = site.theme.accentSoft || '#FACC15'
+                  const stripeBg = CARD_STRIPE_BG[site.id] || site.theme.accent
+                  const btnBg = CARD_CTA_BG[site.id] || site.theme.accentStrong || site.theme.accent
 
                   return (
                     <a
@@ -1095,11 +1109,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                       target={openInNewTab ? '_blank' : undefined}
                       rel={openInNewTab ? 'noopener noreferrer' : undefined}
                       className="ms-card"
-                      style={{
-                        '--card-soft': softBg,
-                        '--card-btn-bg': btnBg,
-                        '--card-btn-ink': site.theme.accentInk || '#FFFFFF',
-                      }}
+                      style={{ '--card-btn-bg': btnBg }}
                     >
                       <div className="ms-card-stripe" style={{ background: stripeBg }} />
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '4px' }}>

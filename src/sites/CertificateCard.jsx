@@ -24,34 +24,34 @@ function downloadCertificatePng({ name, cyberIq, rank, missionsCount, verificati
   const ctx = canvas.getContext('2d')
   if (!ctx) return
 
-  // Neo-brutalist paper background
+  // Strict light Neo-Brutalist paper background
   ctx.fillStyle = '#FAF7F0'
   ctx.fillRect(0, 0, 1400, 990)
 
   // Hard offset shadow & crisp ink frame
   ctx.fillStyle = '#111111'
-  ctx.fillRect(54, 54, 1308, 898)
+  ctx.fillRect(50, 50, 1308, 898)
   ctx.fillStyle = '#FFFFFF'
   ctx.fillRect(38, 38, 1308, 898)
   ctx.strokeStyle = '#111111'
-  ctx.lineWidth = 10
+  ctx.lineWidth = 8
   ctx.strokeRect(38, 38, 1308, 898)
 
   // Top color accent bar
   ctx.fillStyle = '#FACC15'
-  ctx.fillRect(43, 43, 649, 26)
-  ctx.fillStyle = '#1D4ED8'
-  ctx.fillRect(692, 43, 649, 26)
+  ctx.fillRect(42, 42, 650, 24)
+  ctx.fillStyle = '#2563EB'
+  ctx.fillRect(692, 42, 650, 24)
   ctx.strokeStyle = '#111111'
   ctx.lineWidth = 4
   ctx.beginPath()
-  ctx.moveTo(43, 69)
-  ctx.lineTo(1341, 69)
+  ctx.moveTo(42, 66)
+  ctx.lineTo(1342, 66)
   ctx.stroke()
 
   ctx.textAlign = 'center'
 
-  // Eyebrow pill
+  // Eyebrow badge
   ctx.fillStyle = '#FACC15'
   ctx.fillRect(390, 118, 620, 48)
   ctx.strokeStyle = '#111111'
@@ -65,7 +65,7 @@ function downloadCertificatePng({ name, cyberIq, rank, missionsCount, verificati
   ctx.font = 'bold 62px sans-serif'
   ctx.fillText('CYBER READINESS CERTIFICATE', 700, 250)
 
-  ctx.fillStyle = '#333333'
+  ctx.fillStyle = '#374151'
   ctx.font = 'bold 24px monospace'
   ctx.fillText('THIS CERTIFIES THAT', 700, 322)
 
@@ -73,15 +73,15 @@ function downloadCertificatePng({ name, cyberIq, rank, missionsCount, verificati
   ctx.font = 'bold 72px sans-serif'
   ctx.fillText(name || 'Citizen Defender', 700, 412)
 
-  ctx.fillStyle = '#333333'
+  ctx.fillStyle = '#374151'
   ctx.font = '24px monospace'
   ctx.fillText('has completed practical anti-scam training covering', 700, 474)
   ctx.fillText('UPI, APK, ITR/RTI & Digital Arrest defense.', 700, 508)
 
   // Neo-brutalist metrics strip
   const boxes = [
-    ['CYBER IQ', String(cyberIq), '#1D4ED8', '#EFF6FF'],
-    ['RANK', rank, '#111111', '#FEF08A'],
+    ['CYBER IQ', String(cyberIq), '#1D4ED8', '#F5F2E8'],
+    ['RANK', rank, '#111111', '#FACC15'],
     ['MISSIONS CLEARED', String(missionsCount), '#047857', '#DCFCE7'],
   ]
   boxes.forEach(([label, val, color, bg], i) => {
@@ -91,9 +91,9 @@ function downloadCertificatePng({ name, cyberIq, rank, missionsCount, verificati
     ctx.fillStyle = bg
     ctx.fillRect(x, 554, 344, 146)
     ctx.strokeStyle = '#111111'
-    ctx.lineWidth = 5
+    ctx.lineWidth = 4
     ctx.strokeRect(x, 554, 344, 146)
-    ctx.fillStyle = '#333333'
+    ctx.fillStyle = '#374151'
     ctx.font = 'bold 19px monospace'
     ctx.fillText(label, x + 172, 606)
     ctx.fillStyle = color
@@ -107,9 +107,15 @@ function downloadCertificatePng({ name, cyberIq, rank, missionsCount, verificati
   const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
   ctx.fillText(`VERIFICATION ID: ${verificationId}    |    ISSUED: ${dateStr}`, 700, 804)
 
+  ctx.fillStyle = '#F5F2E8'
+  ctx.fillRect(42, 854, 1300, 78)
+  ctx.strokeStyle = '#111111'
+  ctx.lineWidth = 4
+  ctx.beginPath()
+  ctx.moveTo(42, 854)
+  ctx.lineTo(1342, 854)
+  ctx.stroke()
   ctx.fillStyle = '#111111'
-  ctx.fillRect(43, 854, 1298, 77)
-  ctx.fillStyle = '#FACC15'
   ctx.font = 'bold 22px monospace'
   ctx.fillText('National Cyber Crime Helpline: 1930  •  cybercrime.gov.in  •  Sanchar Saathi (Chakshu)', 700, 901)
 
@@ -131,10 +137,10 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
       style={{
         position: 'relative',
         borderRadius: 0,
-        border: '3px solid #111111',
-        boxShadow: '6px 6px 0 #111111',
+        border: '2px solid #111111',
+        boxShadow: '4px 4px 0 #111111',
         background: '#FFFFFF',
-        padding: '24px 20px 20px',
+        padding: '22px 20px 20px',
         display: 'flex',
         flexDirection: 'column',
         gap: '14px',
@@ -147,11 +153,11 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
           top: 0,
           left: 0,
           right: 0,
-          height: '8px',
+          height: '6px',
           borderBottom: '2px solid #111111',
           background: unlocked
-            ? 'linear-gradient(90deg, #059669 0%, #059669 50%, #A3E635 50%, #A3E635 100%)'
-            : 'linear-gradient(90deg, #FACC15 0%, #FACC15 50%, #1D4ED8 50%, #1D4ED8 100%)',
+            ? 'linear-gradient(90deg, #059669 0%, #059669 50%, #FACC15 50%, #FACC15 100%)'
+            : 'linear-gradient(90deg, #FACC15 0%, #FACC15 50%, #2563EB 50%, #2563EB 100%)',
         }}
       />
 
@@ -166,7 +172,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
               textTransform: 'uppercase',
               padding: '3px 8px',
               border: '2px solid #111111',
-              background: unlocked ? '#DCFCE7' : '#FEF08A',
+              background: unlocked ? '#DCFCE7' : '#FACC15',
               color: unlocked ? '#14532D' : '#111111',
             }}
           >
@@ -194,7 +200,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
             fontWeight: 700,
             textTransform: 'uppercase',
             color: '#111111',
-            background: '#FAF7F0',
+            background: '#F5F2E8',
             padding: '6px 10px',
             border: '2px solid #111111',
             boxShadow: '2px 2px 0 #111111',
@@ -215,7 +221,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
             padding: '10px 12px',
             borderRadius: 0,
             border: '2px solid #111111',
-            background: '#FAF7F0',
+            background: '#F5F2E8',
             color: '#111111',
             fontFamily: "var(--ms-font-mono, 'Space Mono', monospace)",
             fontSize: '12px',
@@ -240,11 +246,11 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
         </button>
       </div>
 
-      <div style={{ fontSize: '11px', color: '#333333', fontWeight: 700, display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-        <span style={{ background: '#FEF08A', border: '2px solid #111111', padding: '2px 8px', color: '#111111' }}>
+      <div style={{ fontSize: '11px', color: '#374151', fontWeight: 700, display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+        <span style={{ background: '#FACC15', border: '2px solid #111111', padding: '2px 8px', color: '#111111' }}>
           RANK: {rank}
         </span>
-        <span style={{ background: '#EFF6FF', border: '2px solid #111111', padding: '2px 8px', color: '#1E3A8A' }}>
+        <span style={{ background: '#F5F2E8', border: '2px solid #111111', padding: '2px 8px', color: '#111111' }}>
           ID: {verificationId}
         </span>
       </div>
