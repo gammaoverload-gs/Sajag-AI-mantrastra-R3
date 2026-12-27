@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
         contents: history.slice(-8),
       }),
     });
-    if (!res.ok) return Response.json({ error: 'ai' }, { status: 502 });
+       if (!res.ok) return Response.json({ error: 'ai', code: res.status }, { status: 502 });
     const data = await res.json();
     const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!reply) return Response.json({ error: 'empty' }, { status: 502 });
