@@ -360,7 +360,7 @@ function analyzePortalUrl(rawInput, t) {
 
   let status = 'external'
   let verdict = t.verdictExternal
-  let colors = { bg: '#fef9c3', border: '#111111', text: '#713f12', accent: '#facc15' }
+  let colors = { bg: '#FACC15', border: '#111111', text: '#111111', accent: '#facc15' }
 
   const isDangerous =
     hasUserinfo ||
@@ -381,7 +381,7 @@ function analyzePortalUrl(rawInput, t) {
   } else if (isGovtTld) {
     status = 'govt_other'
     verdict = t.verdictOtherGovt
-    colors = { bg: '#dbeafe', border: '#2563eb', text: '#1e3a8a', accent: '#2563eb' }
+    colors = { bg: '#FACC15', border: '#1D4ED8', text: '#111111', accent: '#1D4ED8' }
   }
 
   return {
@@ -588,7 +588,7 @@ export default function PortalVerifier({ language = 'en', onBack }) {
           padding: 12px 14px;
         }
         .pv-input:focus {
-          outline: 3px solid var(--primary, #2563eb);
+          outline: 3px solid var(--primary, #1D4ED8);
           outline-offset: 1px;
           background: #ffffff;
         }
@@ -827,7 +827,7 @@ export default function PortalVerifier({ language = 'en', onBack }) {
                 <span className="pv-part-label">{t.rootDomain}</span>
                 <span className="pv-part-val">{analysis.rootDomain}</span>
               </div>
-              <div className="pv-part" style={{ background: analysis.isGovtTld && analysis.status !== 'lookalike' ? '#dcfce7' : analysis.status === 'lookalike' ? '#fee2e2' : '#fef9c3' }}>
+              <div className="pv-part" style={{ background: analysis.isGovtTld && analysis.status !== 'lookalike' ? '#dcfce7' : analysis.status === 'lookalike' ? '#fee2e2' : '#FACC15' }}>
                 <span className="pv-part-label">{t.tld}</span>
                 <span className="pv-part-val">.{analysis.tld}</span>
               </div>
@@ -888,7 +888,7 @@ export default function PortalVerifier({ language = 'en', onBack }) {
                 <strong style={{ fontSize: '14px', lineHeight: 1.3 }}>
                   {isHindi ? portal.nameHi : portal.nameEn}
                 </strong>
-                <span style={{ fontSize: '11px', fontWeight: 700, color: '#1e3a8a', wordBreak: 'break-all' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#111111', wordBreak: 'break-all' }}>
                   {portal.domain}
                 </span>
                 <span style={{ fontSize: '11px', lineHeight: 1.4, color: 'var(--ink-muted, #333333)' }}>
@@ -935,7 +935,7 @@ export default function PortalVerifier({ language = 'en', onBack }) {
             style={{
               marginTop: '16px',
               border: '3px solid #111111',
-              background: score >= 4 ? '#dcfce7' : '#fef9c3',
+              background: score >= 4 ? '#dcfce7' : '#FACC15',
               padding: '24px',
               textAlign: 'center',
               display: 'flex',

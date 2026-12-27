@@ -437,7 +437,7 @@ export default function EmergencyKit({ language = 'en', onBack }) {
           box-shadow: 4px 4px 0 var(--ink, #111111);
         }
         .ek-tab:focus-visible {
-          outline: 3px solid var(--primary, #2563eb);
+          outline: 3px solid var(--primary, #1D4ED8);
           outline-offset: 2px;
         }
         .ek-panic-banner {
@@ -686,7 +686,7 @@ export default function EmergencyKit({ language = 'en', onBack }) {
 
       {/* 3. 1930 Rapid Evidence Prep & Official Helplines */}
       <div className="ek-bottom-grid">
-        <section className="ek-card" style={{ background: '#fef9c3' }}>
+        <section className="ek-card" style={{ background: '#FACC15' }}>
           <h3 className="section-title" style={{ margin: 0, fontSize: '23px' }}>
             {t.evidenceTitle}
           </h3>
@@ -726,7 +726,7 @@ export default function EmergencyKit({ language = 'en', onBack }) {
                   <strong style={{ fontSize: '14px', lineHeight: 1.3 }}>
                     {isHindi ? item.titleHi : item.titleEn}
                   </strong>
-                  <span style={{ fontSize: '14px', fontWeight: 700, color: '#1e3a8a', wordBreak: 'break-all' }}>
+                  <span style={{ fontSize: '14px', fontWeight: 700, color: '#111111', wordBreak: 'break-all' }}>
                     {item.value}
                   </span>
                   <span style={{ fontSize: '12px', lineHeight: 1.4, color: 'var(--ink-muted, #333333)' }}>

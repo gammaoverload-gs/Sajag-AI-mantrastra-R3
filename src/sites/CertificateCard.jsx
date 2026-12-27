@@ -134,6 +134,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
 
   return (
     <section
+      className="sajag-certificate"
       style={{
         position: 'relative',
         borderRadius: 0,

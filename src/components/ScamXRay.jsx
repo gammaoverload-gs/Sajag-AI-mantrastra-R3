@@ -595,7 +595,7 @@ export default function ScamXRay({ language = 'en', onBack }) {
         }
         .xray-input:focus,
         .xray-textarea:focus {
-          outline: 3px solid var(--primary, #2563eb);
+          outline: 3px solid var(--primary, #1D4ED8);
           outline-offset: 1px;
           background: #ffffff;
         }
@@ -868,7 +868,7 @@ export default function ScamXRay({ language = 'en', onBack }) {
 
             {/* 2. Triggered Pillar, Official Rule & Flags */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div className="xray-subcard" style={{ background: report.officialRule ? '#fef9c3' : '#f2ede0' }}>
+              <div className="xray-subcard" style={{ background: report.officialRule ? '#FACC15' : '#f2ede0' }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
                   <span className="xray-label">{t.pillarLabel}:</span>
                   <span className="badge badge-primary" style={{ whiteSpace: 'normal' }}>
@@ -953,8 +953,8 @@ export default function ScamXRay({ language = 'en', onBack }) {
                       fontWeight: 700,
                       padding: '3px 8px',
                       border: '2px solid #111111',
-                      background: '#dbeafe',
-                      color: '#1e3a8a',
+                      background: '#FACC15',
+                      color: '#111111',
                     }}
                   >
                     {(REDACTION_LABELS[type] ? (isHindi ? REDACTION_LABELS[type].hi : REDACTION_LABELS[type].en) : type)}: {count}
@@ -996,7 +996,7 @@ export default function ScamXRay({ language = 'en', onBack }) {
               </div>
             </div>
             {aiVerdict && (
-              <div style={{ border: '3px solid #111111', background: '#dbeafe', color: '#1e3a8a', padding: '10px 12px', fontSize: '12px', fontWeight: 700, lineHeight: 1.45 }}>
+              <div style={{ border: '3px solid #111111', background: '#FACC15', color: '#111111', padding: '10px 12px', fontSize: '12px', fontWeight: 700, lineHeight: 1.45 }}>
                 {aiVerdict}
               </div>
             )}

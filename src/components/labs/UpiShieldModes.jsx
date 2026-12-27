@@ -289,7 +289,7 @@ export function UpiPayloadDecoder({ language = 'en' }) {
         style={{ width: '100%', minHeight: '78px', border: '3px solid #111111', padding: '10px', fontFamily: 'monospace', fontSize: '12px', boxSizing: 'border-box', wordBreak: 'break-all' }}
       />
       {!result.empty && (
-        <div style={{ border: '3px solid #111111', padding: '14px', background: result.riskScore >= 70 ? '#fee2e2' : result.riskScore >= 35 ? '#fef9c3' : '#dcfce7' }}>
+        <div style={{ border: '3px solid #111111', padding: '14px', background: result.riskScore >= 70 ? '#fee2e2' : result.riskScore >= 35 ? '#FACC15' : '#dcfce7' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '8px', alignItems: 'center', marginBottom: '10px' }}>
             <strong style={{ fontSize: '14px' }}>{result.verdict}</strong>
             <span className="badge badge-white">Risk: {result.riskScore}/100</span>

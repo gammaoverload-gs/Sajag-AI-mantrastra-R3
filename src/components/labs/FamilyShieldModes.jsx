@@ -74,7 +74,7 @@ export function DigitalArrestCounter({ language = 'en' }) {
       </div>
 
       {done ? (
-        <div style={{ marginTop: '14px', padding: '18px', border: '3px solid #111111', background: score === 3 ? '#dcfce7' : '#fef9c3', textAlign: 'center' }}>
+        <div style={{ marginTop: '14px', padding: '18px', border: '3px solid #111111', background: score === 3 ? '#dcfce7' : '#FACC15', textAlign: 'center' }}>
           <div style={{ fontSize: '34px', fontWeight: 800, fontFamily: "var(--font-display, 'Barlow Condensed', sans-serif)" }}>
             {score}/{STORY_NODES.length} {isHindi ? 'सही कानूनी जवाब' : 'Legal Counters Landed'}
           </div>
@@ -87,7 +87,7 @@ export function DigitalArrestCounter({ language = 'en' }) {
             {node.scammer}
           </div>
           {feedback && (
-            <div style={{ border: '3px solid #111111', padding: '10px 12px', fontSize: '13px', fontWeight: 700, background: feedback.safe ? '#dcfce7' : '#fef9c3' }}>
+            <div style={{ border: '3px solid #111111', padding: '10px 12px', fontSize: '13px', fontWeight: 700, background: feedback.safe ? '#dcfce7' : '#FACC15' }}>
               {feedback.safe ? '✓ ' : '⚠ '}
               {feedback.note}
             </div>

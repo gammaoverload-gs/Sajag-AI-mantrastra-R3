@@ -282,7 +282,7 @@ export function ApkRiskScorer({ language = 'en' }) {
         style={{ width: '100%', minHeight: '72px', border: '3px solid #111111', padding: '8px', fontFamily: 'monospace', fontSize: '11px', boxSizing: 'border-box' }}
       />
 
-      <div style={{ border: '3px solid #111111', padding: '14px', background: analysis.dangerScore >= 70 ? '#fee2e2' : analysis.dangerScore >= 35 ? '#fef9c3' : '#dcfce7' }}>
+      <div style={{ border: '3px solid #111111', padding: '14px', background: analysis.dangerScore >= 70 ? '#fee2e2' : analysis.dangerScore >= 35 ? '#FACC15' : '#dcfce7' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
           <strong style={{ fontSize: '15px' }}>Danger Score: {analysis.dangerScore}/100</strong>
           <span className="badge badge-white">

@@ -322,7 +322,7 @@ export default function FamilyShield({ language = 'en', onBack }) {
           text-transform: uppercase;
         }
         .fs-input:focus {
-          outline: 3px solid var(--primary, #2563eb);
+          outline: 3px solid var(--primary, #1D4ED8);
           outline-offset: 1px;
           background: #ffffff;
         }
@@ -620,7 +620,7 @@ export default function FamilyShield({ language = 'en', onBack }) {
               checked={includeOnPrint}
               disabled={!savedWord}
               onChange={(e) => setIncludeOnPrint(e.target.checked)}
-              style={{ width: '18px', height: '18px', accentColor: '#2563eb' }}
+              style={{ width: '18px', height: '18px', accentColor: '#1D4ED8' }}
             />
             <span>{t.includeSwLabel}</span>
           </label>
@@ -647,7 +647,7 @@ export default function FamilyShield({ language = 'en', onBack }) {
             ))}
           </div>
 
-          <div style={{ border: '3px solid #111111', background: '#fef9c3', padding: '14px' }}>
+          <div style={{ border: '3px solid #111111', background: '#FACC15', padding: '14px' }}>
             <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               {t.posterSwLabel}
             </div>

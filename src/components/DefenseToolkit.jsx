@@ -14,9 +14,9 @@ const TOOL_GROUPS = [
     badgeHi: 'जांच (DETECT)',
     titleEn: 'Real-World Forensics',
     titleHi: 'संदिग्ध संदेश व लिंक जांच',
-    accent: '#2563eb',
-    accentBg: '#dbeafe',
-    accentText: '#1e3a8a',
+    accent: '#1D4ED8',
+    accentBg: '#FACC15',
+    accentText: '#111111',
     tools: [
       {
         id: 'xray',
@@ -49,8 +49,8 @@ const TOOL_GROUPS = [
     titleEn: 'Hands-On Trap Labs',
     titleHi: 'इंटरैक्टिव ठगी अभ्यास लैब',
     accent: '#facc15',
-    accentBg: '#fef9c3',
-    accentText: '#713f12',
+    accentBg: '#FACC15',
+    accentText: '#111111',
     tools: [
       {
         id: 'upi',
@@ -381,7 +381,7 @@ export default function DefenseToolkit({
           color: #facc15;
         }
         .dtk-pill:focus-visible {
-          outline: 3px solid var(--primary, #2563eb);
+          outline: 3px solid var(--primary, #1D4ED8);
           outline-offset: 2px;
         }
         .dtk-hub {
@@ -454,7 +454,7 @@ export default function DefenseToolkit({
           box-shadow: 2px 2px 0 var(--ink, #111111);
         }
         .dtk-tool-btn:focus-visible {
-          outline: 3px solid var(--primary, #2563eb);
+          outline: 3px solid var(--primary, #1D4ED8);
           outline-offset: 2px;
         }
         @media (min-width: 680px) {
@@ -502,7 +502,7 @@ export default function DefenseToolkit({
                     fontFamily: 'inherit',
                     fontWeight: 700,
                     fontSize: '12px',
-                    color: activeTool === 'hub' ? '#111111' : '#2563eb',
+                    color: activeTool === 'hub' ? '#111111' : '#1D4ED8',
                     textDecoration: activeTool === 'hub' ? 'none' : 'underline',
                     cursor: 'pointer',
                   }}
@@ -636,7 +636,7 @@ export default function DefenseToolkit({
                         </span>
                       </div>
 
-                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#1D4ED8' }}>
                         {t.openBtn} →
                       </span>
                     </button>

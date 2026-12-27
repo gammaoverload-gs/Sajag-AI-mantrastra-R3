@@ -220,8 +220,8 @@ function formatINRCompact(amount, isHindi) {
 function getRiskMeta(score, t) {
   if (score >= 75) return { color: '#dc2626', text: '#ffffff', tag: t.riskCritical, badgeBg: '#fee2e2', badgeText: '#7f1d1d' }
   if (score >= 55) return { color: '#ea580c', text: '#ffffff', tag: t.riskHigh, badgeBg: '#ffedd5', badgeText: '#7c2d12' }
-  if (score >= 35) return { color: '#facc15', text: '#111111', tag: t.riskModerate, badgeBg: '#fef9c3', badgeText: '#713f12' }
-  return { color: '#2563eb', text: '#ffffff', tag: t.riskWatch, badgeBg: '#dbeafe', badgeText: '#1e3a8a' }
+  if (score >= 35) return { color: '#facc15', text: '#111111', tag: t.riskModerate, badgeBg: '#FACC15', badgeText: '#111111' }
+  return { color: '#1D4ED8', text: '#ffffff', tag: t.riskWatch, badgeBg: '#FACC15', badgeText: '#111111' }
 }
 
 function ShieldIcon() {
@@ -523,7 +523,7 @@ export default function GovRadar({ language = 'en', progress = {}, leaderboard =
           box-shadow: 3px 3px 0 var(--yellow, #facc15);
         }
         .gov-radar-tab:focus-visible {
-          outline: 3px solid var(--primary, #2563eb);
+          outline: 3px solid var(--primary, #1D4ED8);
           outline-offset: 2px;
         }
         .gov-radar-body-grid {
@@ -719,14 +719,14 @@ export default function GovRadar({ language = 'en', progress = {}, leaderboard =
           </span>
         </div>
 
-        <div className="gov-radar-kpi" style={{ background: 'var(--primary-container, #dbeafe)' }}>
-          <span className="gov-radar-kpi-label" style={{ color: 'var(--primary-on-container, #1e3a8a)' }}>
+        <div className="gov-radar-kpi" style={{ background: 'var(--primary-container, #FACC15)' }}>
+          <span className="gov-radar-kpi-label" style={{ color: 'var(--primary-on-container, #111111)' }}>
             {t.kpiAvgIq}
           </span>
-          <span className="gov-radar-kpi-value" style={{ color: 'var(--primary-on-container, #1e3a8a)' }}>
+          <span className="gov-radar-kpi-value" style={{ color: 'var(--primary-on-container, #111111)' }}>
             {kpis.avgIq}
           </span>
-          <span className="gov-radar-kpi-sub" style={{ color: 'var(--primary-on-container, #1e3a8a)' }}>
+          <span className="gov-radar-kpi-sub" style={{ color: 'var(--primary-on-container, #111111)' }}>
             {t.kpiAvgIqSub}
           </span>
         </div>
@@ -779,7 +779,7 @@ export default function GovRadar({ language = 'en', progress = {}, leaderboard =
                             fontSize: '10px',
                             padding: '2px 6px',
                             border: '2px solid #111111',
-                            background: '#fef9c3',
+                            background: '#FACC15',
                             color: '#111111',
                           }}
                         >

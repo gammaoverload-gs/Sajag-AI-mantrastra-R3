@@ -182,39 +182,42 @@ export function downloadWhatsAppWarningCard({ report, label = 'Download Warning 
   const ctx = canvas.getContext('2d')
   if (!ctx) return
 
-  // High-contrast card background
-  ctx.fillStyle = '#0b1120'
+  // Light Neo-Brutalist card background
+  ctx.fillStyle = '#FAF7F0'
   ctx.fillRect(0, 0, 1080, 1080)
 
-  ctx.strokeStyle = report.riskScore >= 80 ? '#ef4444' : '#facc15'
-  ctx.lineWidth = 22
+  ctx.strokeStyle = report.riskScore >= 80 ? '#DC2626' : '#111111'
+  ctx.lineWidth = 20
   ctx.strokeRect(36, 36, 1008, 1008)
 
   // Alert banner
-  ctx.fillStyle = report.riskScore >= 80 ? '#dc2626' : '#facc15'
+  ctx.fillStyle = report.riskScore >= 80 ? '#DC2626' : '#FACC15'
   ctx.fillRect(72, 72, 936, 118)
-  ctx.fillStyle = report.riskScore >= 80 ? '#ffffff' : '#111111'
+  ctx.strokeStyle = '#111111'
+  ctx.lineWidth = 6
+  ctx.strokeRect(72, 72, 936, 118)
+  ctx.fillStyle = report.riskScore >= 80 ? '#FFFFFF' : '#111111'
   ctx.font = 'bold 48px sans-serif'
   ctx.fillText('SAJAG AI • FAMILY SCAM ALERT', 110, 148)
 
   // Risk score + pillar
-  ctx.fillStyle = '#22d3ee'
+  ctx.fillStyle = '#1D4ED8'
   ctx.font = 'bold 34px monospace'
   ctx.fillText(`RISK SCORE: ${report.riskScore}/100  |  ${report.pillar}`, 96, 268)
 
   // Sanitized message box
-  ctx.fillStyle = '#111c30'
+  ctx.fillStyle = '#FFFFFF'
   ctx.fillRect(88, 312, 904, 340)
-  ctx.strokeStyle = '#334155'
-  ctx.lineWidth = 4
+  ctx.strokeStyle = '#111111'
+  ctx.lineWidth = 5
   ctx.strokeRect(88, 312, 904, 340)
-  ctx.fillStyle = '#f8fafc'
+  ctx.fillStyle = '#111111'
   ctx.font = 'bold 28px monospace'
   const msgLines = wrapCanvasText(ctx, report.sanitizedText || '', 840).slice(0, 7)
   msgLines.forEach((line, i) => ctx.fillText(line, 120, 376 + i * 42))
 
-  // Rule
-  ctx.fillStyle = '#facc15'
+  // Rule (high-contrast #111111 ink on light paper)
+  ctx.fillStyle = '#111111'
   ctx.font = 'bold 30px sans-serif'
   const ruleLines = wrapCanvasText(
     ctx,
@@ -223,10 +226,13 @@ export function downloadWhatsAppWarningCard({ report, label = 'Download Warning 
   ).slice(0, 4)
   ruleLines.forEach((line, i) => ctx.fillText(line, 96, 728 + i * 42))
 
-  // Footer helpline
-  ctx.fillStyle = '#10b981'
+  // Footer helpline (#15803D + #FFFFFF = 5.02:1 contrast)
+  ctx.fillStyle = '#15803D'
   ctx.fillRect(72, 900, 936, 108)
-  ctx.fillStyle = '#022c22'
+  ctx.strokeStyle = '#111111'
+  ctx.lineWidth = 6
+  ctx.strokeRect(72, 900, 936, 108)
+  ctx.fillStyle = '#FFFFFF'
   ctx.font = 'bold 34px sans-serif'
   ctx.fillText('CALL 1930  •  cybercrime.gov.in  •  Sanchar Saathi', 118, 966)
 

@@ -18,7 +18,7 @@
   /* Map legacy component tokens cleanly to the active sub-site palette */
   --bg: var(--bg-paper);
   --surface: #ffffff;
-  --surface-low: color-mix(in srgb, var(--bg-paper) 75%, #e8e2d2 25%);
+  --surface-low: #f2ede0;
   --primary: var(--accent-strong);
   --yellow: var(--accent-soft);
 
@@ -234,5 +234,39 @@
   }
   .sajag-ss-body {
     padding: 0;
+  }
+}
+
+.sajag-certificate {
+  border: 2px solid #111111;
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: 4px 4px 0 #111111;
+  color: #111111;
+  font-family: var(--font-mono, 'Space Mono', monospace);
+}
+
+.sajag-certificate h3 {
+  font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+}
+
+.sajag-certificate input {
+  border-radius: 0;
+  border: 2px solid #111111;
+  font-family: var(--font-mono, 'Space Mono', monospace);
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  .sajag-certificate {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .sajag-certificate input,
+  .sajag-certificate button {
+    display: none !important;
   }
 }

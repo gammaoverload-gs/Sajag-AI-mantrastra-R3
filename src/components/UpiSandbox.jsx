@@ -479,7 +479,7 @@ export default function UpiSandbox({ language = 'en', onComplete, onBack }) {
 
       {/* 2. Interactive Round or Summary */}
       {mode === 'classic' && (finished ? (
-        <section className="upi-card" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px', background: score >= 4 ? '#dcfce7' : '#fef9c3' }}>
+        <section className="upi-card" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px', background: score >= 4 ? '#dcfce7' : '#FACC15' }}>
           <div style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.8px', textTransform: 'uppercase' }}>
             {t.summaryTitle}
           </div>
@@ -519,7 +519,7 @@ export default function UpiSandbox({ language = 'en', onComplete, onBack }) {
           </div>
 
           {showHint && decision === null && (
-            <div style={{ marginTop: '12px', border: '3px solid #111111', background: '#fef9c3', padding: '10px 14px', fontSize: '13px', fontWeight: 700, lineHeight: 1.45 }}>
+            <div style={{ marginTop: '12px', border: '3px solid #111111', background: '#FACC15', padding: '10px 14px', fontSize: '13px', fontWeight: 700, lineHeight: 1.45 }}>
               {isHindi ? round.hintHi : round.hintEn}
             </div>
           )}
@@ -541,7 +541,7 @@ export default function UpiSandbox({ language = 'en', onComplete, onBack }) {
                   fontWeight: 700,
                   padding: '3px 8px',
                   border: '2px solid #111111',
-                  background: round.type === 'merchant' ? '#dcfce7' : '#fef9c3',
+                  background: round.type === 'merchant' ? '#dcfce7' : '#FACC15',
                   color: '#111111',
                 }}
               >
@@ -556,7 +556,7 @@ export default function UpiSandbox({ language = 'en', onComplete, onBack }) {
                   {isHindi ? round.messageHi : round.messageEn}
                 </p>
                 {round.type === 'mandate' && (
-                  <div style={{ border: '2px dashed #dc2626', background: '#fff5f5', padding: '8px 10px', fontSize: '11px', lineHeight: 1.4, color: '#7f1d1d' }}>
+                  <div style={{ border: '2px dashed #dc2626', background: '#FEE2E2', padding: '8px 10px', fontSize: '11px', lineHeight: 1.4, color: '#7f1d1d' }}>
                     <strong>{t.finePrintLabel}:</strong>{' '}
                     {isHindi ? round.finePrintHi : round.finePrintEn}
                   </div>

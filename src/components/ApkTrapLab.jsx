@@ -437,7 +437,7 @@ export default function ApkTrapLab({ language = 'en', onComplete, onBack }) {
 
       {/* 2. Lab Rounds or End Summary */}
       {mode === 'classic' && (finished ? (
-        <section className="apk-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', background: correctCount >= 3 ? '#dcfce7' : '#fef9c3' }}>
+        <section className="apk-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', background: correctCount >= 3 ? '#dcfce7' : '#FACC15' }}>
           <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.8px', textTransform: 'uppercase' }}>
               {t.summaryTitle}
@@ -543,7 +543,7 @@ export default function ApkTrapLab({ language = 'en', onComplete, onBack }) {
                       key={perm}
                       style={{
                         border: '2px solid #111111',
-                        background: '#fff5f5',
+                        background: '#FEE2E2',
                         padding: '10px 12px',
                         display: 'flex',
                         flexDirection: 'column',
@@ -608,7 +608,7 @@ export default function ApkTrapLab({ language = 'en', onComplete, onBack }) {
                 {isHindi ? round.clueHi : round.clueEn}
               </p>
               {round.isScam && (
-                <div style={{ border: '2px solid #111111', background: '#fef9c3', color: '#111111', padding: '10px 12px', fontSize: '12px', fontWeight: 700 }}>
+                <div style={{ border: '2px solid #111111', background: '#FACC15', color: '#111111', padding: '10px 12px', fontSize: '12px', fontWeight: 700 }}>
                   {t.emergencyTip}
                 </div>
               )}

@@ -256,7 +256,7 @@ export function DltHeaderInspector({ language = 'en' }) {
         style={{ width: '100%', border: '3px solid #111111', padding: '10px', fontFamily: 'monospace', fontSize: '13px', boxSizing: 'border-box' }}
       />
       {!res.empty && (
-        <div style={{ border: '3px solid #111111', padding: '14px', background: res.score >= 55 ? '#fee2e2' : res.score >= 25 ? '#fef9c3' : '#dcfce7' }}>
+        <div style={{ border: '3px solid #111111', padding: '14px', background: res.score >= 55 ? '#fee2e2' : res.score >= 25 ? '#FACC15' : '#dcfce7' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
             <strong style={{ fontSize: '13px' }}>{res.verdict}</strong>
             <span className="badge badge-white">Risk: {res.score}/100</span>

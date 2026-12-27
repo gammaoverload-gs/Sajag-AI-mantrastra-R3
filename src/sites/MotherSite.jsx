@@ -861,6 +861,32 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
             box-shadow: 4px 4px 0 var(--ms-ink);
           }
         }
+        @media print {
+          @page {
+            size: A4 landscape;
+            margin: 12mm;
+          }
+          .ms-header,
+          .ms-footer,
+          .ms-tabs,
+          .ms-grid,
+          .ms-ticker,
+          .ms-console-head,
+          .ms-alert-banner,
+          .sajag-certificate input,
+          .sajag-certificate button {
+            display: none !important;
+          }
+          .ms-root,
+          .ms-console {
+            background: #FFFFFF;
+            padding: 0;
+          }
+          .sajag-certificate {
+            box-shadow: none !important;
+            break-inside: avoid;
+          }
+        }
       `}</style>
 
       {stage === 'loading' && (
