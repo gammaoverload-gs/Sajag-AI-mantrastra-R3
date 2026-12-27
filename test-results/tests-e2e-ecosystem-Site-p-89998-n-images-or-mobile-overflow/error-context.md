@@ -27,125 +27,45 @@ Error: expect(received).toEqual(expected) // deep equality
 
 ```yaml
 - generic [ref=e3]:
-  - generic [ref=e5]:
+  - banner [ref=e5]:
     - generic [ref=e6]:
-      - link "← SAJAG AI Main" [ref=e7] [cursor=pointer]:
-        - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
-      - strong [ref=e9]: Bharat Verify
-    - button "EN / हिंदी" [ref=e11] [cursor=pointer]
-  - main [ref=e12]:
-    - region "Bharat Official Portal Verifier & Lookalike Spotter" [ref=e13]:
-      - generic [ref=e14]:
-        - generic [ref=e15]:
-          - generic [ref=e16]: 100% Client-Side Parser • Zero Network Calls
-          - button "Back" [ref=e21] [cursor=pointer]
-        - heading "Bharat Official Portal Verifier & Lookalike Spotter" [level=2] [ref=e25]
-        - paragraph [ref=e26]: Dissect any URL safely without opening it, bookmark genuine Indian government portals, and train your eyes to catch deceptive lookalikes.
-      - generic [ref=e27]:
-        - heading "1. Live URL Anatomy Inspector" [level=3] [ref=e28]
-        - generic [ref=e29]:
-          - generic [ref=e30]: Type or Paste Any URL to Inspect
-          - textbox "Type or Paste Any URL to Inspect" [ref=e31]:
-            - /placeholder: e.g. https://incometax-refund-gov.in
-            - text: https://incometax.gov.in
-          - generic [ref=e32]: "1-Click Test Chips:"
-          - generic [ref=e33]:
-            - button "https://incometax.gov.in" [ref=e34] [cursor=pointer]
-            - button "https://incometax-refund-gov.in" [ref=e35] [cursor=pointer]
-            - button "https://rtionline-apply.org" [ref=e36] [cursor=pointer]
-            - button "https://parivahan.gov.in" [ref=e37] [cursor=pointer]
-        - generic [ref=e38]:
-          - generic [ref=e39]:
-            - generic [ref=e40]: VERIFIED GOVT PORTAL (.gov.in / .nic.in)
-            - generic [ref=e41]: incometax.gov.in
-          - generic [ref=e42]:
-            - generic [ref=e43]:
-              - generic [ref=e44]: Protocol
-              - generic [ref=e45]: https://
-            - generic [ref=e46]:
-              - generic [ref=e47]: Subdomain
-              - generic [ref=e48]: (none)
-            - generic [ref=e49]:
-              - generic [ref=e50]: Root Domain
-              - generic [ref=e51]: incometax.gov.in
-            - generic [ref=e52]:
-              - generic [ref=e53]: TLD
-              - generic [ref=e54]: .gov.in
-          - generic [ref=e55]: Income Tax e-Filing — ITR filing, refunds & Section 143(1) notices
-        - paragraph [ref=e56]: This tool only inspects text using URL parsing—it never visits or fetches the entered address.
-      - generic [ref=e57]:
-        - heading "2. Official Indian Portals Quick Directory" [level=3] [ref=e58]
-        - paragraph [ref=e59]: Safe reference list of 8 essential official portals. Copy the verified address and paste it manually into your browser.
-        - generic [ref=e60]:
-          - generic [ref=e61]:
-            - generic [ref=e62]:
-              - generic [ref=e63]: .gov.in ✓
-              - strong [ref=e64]: Income Tax e-Filing
-              - generic [ref=e65]: incometax.gov.in
-              - generic [ref=e66]: ITR filing, refunds & Section 143(1) notices
-            - button "Copy Official URL" [ref=e67] [cursor=pointer]
-          - generic [ref=e72]:
-            - generic [ref=e73]:
-              - generic [ref=e74]: .gov.in ✓
-              - strong [ref=e75]: RTI Online (Central)
-              - generic [ref=e76]: rtionline.gov.in
-              - generic [ref=e77]: Official Central RTI fee is only ₹10 (free for BPL)
-            - button "Copy Official URL" [ref=e78] [cursor=pointer]
-          - generic [ref=e83]:
-            - generic [ref=e84]:
-              - generic [ref=e85]: .gov.in ✓
-              - strong [ref=e86]: National Cyber Crime Portal (1930)
-              - generic [ref=e87]: cybercrime.gov.in
-              - generic [ref=e88]: "Report financial fraud & cyber complaints. Helpline: 1930"
-            - button "Copy Official URL" [ref=e89] [cursor=pointer]
-          - generic [ref=e94]:
-            - generic [ref=e95]:
-              - generic [ref=e96]: .gov.in ✓
-              - strong [ref=e97]: Sanchar Saathi / Chakshu
-              - generic [ref=e98]: sancharsaathi.gov.in
-              - generic [ref=e99]: Report suspected fraud calls, SMS & stolen phones
-            - button "Copy Official URL" [ref=e100] [cursor=pointer]
-          - generic [ref=e105]:
-            - generic [ref=e106]:
-              - generic [ref=e107]: .gov.in ✓
-              - strong [ref=e108]: Parivahan e-Challan
-              - generic [ref=e109]: parivahan.gov.in
-              - generic [ref=e110]: Official traffic challans, RC & DL verification
-            - button "Copy Official URL" [ref=e111] [cursor=pointer]
-          - generic [ref=e116]:
-            - generic [ref=e117]:
-              - generic [ref=e118]: .gov.in ✓
-              - strong [ref=e119]: UIDAI Aadhaar
-              - generic [ref=e120]: uidai.gov.in
-              - generic [ref=e121]: Aadhaar download, lock/unlock biometrics & updates
-            - button "Copy Official URL" [ref=e122] [cursor=pointer]
-          - generic [ref=e127]:
-            - generic [ref=e128]:
-              - generic [ref=e129]: .gov.in ✓
-              - strong [ref=e130]: EPFO Member Services
-              - generic [ref=e131]: epfindia.gov.in
-              - generic [ref=e132]: PF passbook, UAN activation & pension status
-            - button "Copy Official URL" [ref=e133] [cursor=pointer]
-          - generic [ref=e138]:
-            - generic [ref=e139]:
-              - generic [ref=e140]: .gov.in ✓
-              - strong [ref=e141]: DigiLocker
-              - generic [ref=e142]: digilocker.gov.in
-              - generic [ref=e143]: Verified digital documents & government certificates
-            - button "Copy Official URL" [ref=e144] [cursor=pointer]
-      - generic [ref=e149]:
-        - generic [ref=e150]:
-          - generic [ref=e151]:
-            - 'heading "3. Mini-Game: \"Spot the Fake Portal\" (5 Rounds)" [level=3] [ref=e152]'
-            - paragraph [ref=e153]: Tap the GENUINE official government portal. Watch closely for hyphens, subdomains, and commercial TLDs.
-          - generic [ref=e154]:
-            - generic [ref=e155]: "Round: 1/5"
-            - generic [ref=e156]: "Score: 0/5"
-        - generic [ref=e157]:
-          - generic [ref=e158]: Income Tax Refund
-          - generic [ref=e159]:
-            - button "https://incometax.gov.in" [ref=e160] [cursor=pointer]
-            - button "https://incometax-refund-gov.in" [ref=e161] [cursor=pointer]
+      - generic [ref=e7]:
+        - link "← SAJAG Main" [ref=e8] [cursor=pointer]:
+          - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
+        - generic [ref=e13]: Bharat Verify
+        - generic [ref=e14]: CASE // GOV-05
+      - button "EN / हिंदी" [ref=e16] [cursor=pointer]
+  - region "Case file overview" [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]: THREAT PILLAR
+      - generic [ref=e21]: Govt / ITR / RTI
+    - generic [ref=e22]:
+      - generic [ref=e23]: PRIVACY MODE
+      - generic [ref=e24]: Zero-PII • Client-First
+    - generic [ref=e25]:
+      - generic [ref=e26]: RESCUE DESK
+      - generic [ref=e27]: 1930 • cybercrime.gov.in
+  - main [ref=e28]:
+    - region "Bharat Official Portal Verifier & Lookalike Spotter" [ref=e29]:
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - generic [ref=e32]: 100% Client-Side Parser • Zero Network Calls
+          - button "Back" [ref=e37] [cursor=pointer]
+        - heading "Bharat Official Portal Verifier & Lookalike Spotter" [level=2] [ref=e41]
+        - paragraph [ref=e42]: Dissect any URL safely without opening it, bookmark genuine Indian government portals, and train your eyes to catch deceptive lookalikes.
+      - tablist "Bharat Verify modes" [ref=e43]:
+        - tab "60s Imposter Spotter" [selected] [ref=e44] [cursor=pointer]
+        - tab "DLT Header & Domain" [ref=e45] [cursor=pointer]
+        - tab "Classic Verifier" [ref=e46] [cursor=pointer]
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - heading "60s Imposter Spotter" [level=3] [ref=e49]
+          - generic [ref=e50]:
+            - generic [ref=e51]: ⏱ 60s
+            - generic [ref=e52]: 0/5
+        - generic [ref=e53]:
+          - paragraph [ref=e54]: Spot cloned .gov.in URLs, punycode homoglyphs, and spoofed TRAI/Police caller IDs in 60 seconds.
+          - button "Start 60s Drill" [ref=e55] [cursor=pointer]
 ```
 
 # Test source

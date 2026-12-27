@@ -29,18 +29,18 @@ Error: expect(received).toEqual(expected) // deep equality
 - generic [ref=e3]:
   - banner [ref=e4]:
     - generic [ref=e5]:
-      - generic [ref=e11]:
-        - generic [ref=e12]: SAJAG AI
-        - generic [ref=e13]: Cyber Defense Network
-      - button "EN / हिंदी" [ref=e15] [cursor=pointer]
-  - main [ref=e16]:
-    - generic [ref=e17]: INDIA’S CYBER VACCINE
-    - heading "SAJAG AI — India's Cyber Defense Ecosystem" [level=1] [ref=e18]
-    - paragraph [ref=e19]: Eight focused, independently deployed websites built to protect citizens from Digital Arrest, fake ITR/RTI portals, UPI traps, and WhatsApp APK malware.
-    - generic [ref=e20]:
-      - button "Sign In / Open Console" [ref=e21] [cursor=pointer]
-      - button "Continue as Guest" [ref=e22] [cursor=pointer]
-  - contentinfo [ref=e23]: "SAJAG AI Network • Educational Cyber Defense • Helpline: 1930 / cybercrime.gov.in"
+      - generic [ref=e12]:
+        - generic [ref=e13]: SAJAG AI
+        - generic [ref=e14]: CASE // CYBER DEFENSE NETWORK
+      - button "EN / हिंदी" [ref=e16] [cursor=pointer]
+  - main [ref=e17]:
+    - generic [ref=e18]: INDIA’S CYBER VACCINE // CASE DIRECTORY
+    - heading "SAJAG AI — India's Cyber Defense Ecosystem" [level=1] [ref=e19]
+    - paragraph [ref=e20]: Eight focused, independently deployed websites built to protect citizens from Digital Arrest, fake ITR/RTI portals, UPI traps, and WhatsApp APK malware.
+    - generic [ref=e21]:
+      - button "Sign In / Open Console" [ref=e22] [cursor=pointer]
+      - button "Continue as Guest" [ref=e23] [cursor=pointer]
+  - contentinfo [ref=e24]: "SAJAG AI Network • Educational Cyber Defense • Helpline: 1930 / cybercrime.gov.in"
 ```
 
 # Test source

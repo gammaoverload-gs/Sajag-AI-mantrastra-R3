@@ -47,7 +47,7 @@ for (const site of SITES) {
 test('TrapOps: home loads, About modal shows Team Carhater, and 1 game step completes', async ({ page }) => {
   const url = SITES.find((s) => s.id === 'trapops').url
   await page.goto(url, { waitUntil: 'networkidle' })
-  await expect(page.getByText('TRAPOPS')).toBeVisible()
+  await expect(page.getByText('TRAPOPS', { exact: true }).first()).toBeVisible()
 
   await page.getByRole('button', { name: 'About' }).click()
   await expect(page.getByText('Carhater')).toBeVisible()

@@ -27,45 +27,60 @@ Error: expect(received).toEqual(expected) // deep equality
 
 ```yaml
 - generic [ref=e3]:
-  - generic [ref=e5]:
+  - banner [ref=e5]:
     - generic [ref=e6]:
-      - link "← SAJAG AI Main" [ref=e7] [cursor=pointer]:
-        - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
-      - strong [ref=e9]: Scam X-Ray
-    - button "EN / हिंदी" [ref=e11] [cursor=pointer]
-  - main [ref=e12]:
-    - region "Scam X-Ray & 1930 Rescue Desk" [ref=e13]:
-      - generic [ref=e14]:
-        - generic [ref=e15]:
-          - generic [ref=e16]: DPDP-Aligned • Zero-PII Redaction • Local Defanging
-          - button "Back" [ref=e21] [cursor=pointer]
-        - heading "Scam X-Ray & 1930 Rescue Desk" [level=2] [ref=e25]
-        - paragraph [ref=e26]: Inspect suspicious SMS, WhatsApp messages, fake ITR/RTI links, or Digital Arrest threats before clicking. Personal data is redacted in your browser.
-      - generic [ref=e27]:
-        - generic [ref=e28]: 1-Click Live Demo Samples
-        - generic [ref=e29]:
-          - button "Fake ITR Refund" [ref=e30] [cursor=pointer]
-          - button "Fake ₹500 RTI Portal" [ref=e31] [cursor=pointer]
-          - button "WhatsApp Challan.apk" [ref=e32] [cursor=pointer]
-          - button "Digital Arrest Call" [ref=e33] [cursor=pointer]
-        - generic [ref=e34]:
-          - generic [ref=e35]:
-            - generic [ref=e36]:
-              - generic [ref=e37]: Sender Name / Number (Optional)
-              - textbox "Sender Name / Number (Optional)" [ref=e38]:
+      - generic [ref=e7]:
+        - link "← SAJAG Main" [ref=e8] [cursor=pointer]:
+          - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
+        - generic [ref=e13]: Scam X-Ray
+        - generic [ref=e14]: CASE // XRAY-04
+      - button "EN / हिंदी" [ref=e16] [cursor=pointer]
+  - region "Case file overview" [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]: THREAT PILLAR
+      - generic [ref=e21]: Forensics & 1930
+    - generic [ref=e22]:
+      - generic [ref=e23]: PRIVACY MODE
+      - generic [ref=e24]: Zero-PII • Client-First
+    - generic [ref=e25]:
+      - generic [ref=e26]: RESCUE DESK
+      - generic [ref=e27]: 1930 • cybercrime.gov.in
+  - main [ref=e28]:
+    - region "Scam X-Ray & 1930 Rescue Desk" [ref=e29]:
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - generic [ref=e32]: DPDP-Aligned • Zero-PII Redaction • Local Defanging
+          - button "Back" [ref=e37] [cursor=pointer]
+        - heading "Scam X-Ray & 1930 Rescue Desk" [level=2] [ref=e41]
+        - paragraph [ref=e42]: Inspect suspicious SMS, WhatsApp messages, fake ITR/RTI links, or Digital Arrest threats before clicking. Personal data is redacted in your browser.
+      - tablist "Scam X-Ray modes" [ref=e43]:
+        - tab "Live Automation Tool" [selected] [ref=e44] [cursor=pointer]
+        - tab "45s Rapid Drill" [ref=e45] [cursor=pointer]
+      - generic [ref=e46]:
+        - generic [ref=e47]: 1-Click Live Demo Samples
+        - generic [ref=e48]:
+          - button "Fake ITR Refund" [ref=e49] [cursor=pointer]
+          - button "Fake ₹500 RTI Portal" [ref=e50] [cursor=pointer]
+          - button "WhatsApp Challan.apk" [ref=e51] [cursor=pointer]
+          - button "Digital Arrest Call" [ref=e52] [cursor=pointer]
+        - generic [ref=e53]:
+          - generic [ref=e54]:
+            - generic [ref=e55]:
+              - generic [ref=e56]: Sender Name / Number (Optional)
+              - textbox "Sender Name / Number (Optional)" [ref=e57]:
                 - /placeholder: e.g. +00 00000 00000 or VM-ALERT
-            - generic [ref=e39]:
-              - generic [ref=e40]: Suspicious Message or Link
-              - textbox "Suspicious Message or Link" [ref=e41]:
+            - generic [ref=e58]:
+              - generic [ref=e59]: Suspicious Message or Link
+              - textbox "Suspicious Message or Link" [ref=e60]:
                 - /placeholder: Paste any SMS, WhatsApp text, email, or link here to run a forensic X-Ray...
-          - generic [ref=e42]:
-            - generic [ref=e43]: Attach Local Screenshot (Optional)
-            - generic [ref=e44]: 100% Local Browser Preview — Never Uploaded
-            - paragraph [ref=e49]: Choose an image screenshot strictly for side-by-side reference while reading your report.
-            - button "Choose Screenshot" [ref=e51] [cursor=pointer]
-        - generic [ref=e52]:
-          - button "Run Forensic X-Ray" [ref=e53] [cursor=pointer]
-          - button "Clear" [ref=e54] [cursor=pointer]
+          - generic [ref=e61]:
+            - generic [ref=e62]: Attach Local Screenshot (Optional)
+            - generic [ref=e63]: 100% Local Browser Preview — Never Uploaded
+            - paragraph [ref=e68]: Choose an image screenshot strictly for side-by-side reference while reading your report.
+            - button "Choose Screenshot" [ref=e70] [cursor=pointer]
+        - generic [ref=e71]:
+          - button "Run Forensic X-Ray" [ref=e72] [cursor=pointer]
+          - button "Clear" [ref=e73] [cursor=pointer]
 ```
 
 # Test source

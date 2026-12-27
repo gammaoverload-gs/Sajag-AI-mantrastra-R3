@@ -27,42 +27,49 @@ Error: expect(received).toEqual(expected) // deep equality
 
 ```yaml
 - generic [ref=e3]:
-  - generic [ref=e5]:
+  - banner [ref=e5]:
     - generic [ref=e6]:
-      - link "← SAJAG AI Main" [ref=e7] [cursor=pointer]:
-        - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
-      - strong [ref=e9]: APK Guard
-    - button "EN / हिंदी" [ref=e11] [cursor=pointer]
-  - main [ref=e12]:
-    - region "APK & Permission Trap Lab" [ref=e13]:
-      - note [ref=e14]: "GOLDEN RULE: Wedding cards, challans & bills are NEVER .apk files. Never install apps from WhatsApp."
-      - generic [ref=e15]:
-        - generic [ref=e16]:
-          - generic [ref=e17]:
-            - generic [ref=e18]: SAJAG ANDROID LAB • SAFE SIMULATION
-            - generic [ref=e19]: "Threats Blocked: 0/3"
-            - generic [ref=e20]: "Round: 1/4"
-          - button "Back" [ref=e21] [cursor=pointer]
-        - heading "APK & Permission Trap Lab" [level=2] [ref=e25]
-        - paragraph [ref=e26]: Inspect realistic file attachments and dangerous Android permissions before tapping. Zero real files are ever downloaded.
-      - generic [ref=e27]:
-        - generic [ref=e28]:
-          - generic [ref=e29]:
-            - strong [ref=e30]: Unknown Number (+00 00000 00000)
-            - generic [ref=e31]: DANGEROUS EXECUTABLE (.apk)
-          - paragraph [ref=e32]: Namaste! Aapko parivar sahit aana hai! Open the attached card to see venue & timing.
+      - generic [ref=e7]:
+        - link "← SAJAG Main" [ref=e8] [cursor=pointer]:
+          - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
+        - generic [ref=e13]: APK Guard
+        - generic [ref=e14]: CASE // APK-03
+      - button "EN / हिंदी" [ref=e16] [cursor=pointer]
+  - region "Case file overview" [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]: THREAT PILLAR
+      - generic [ref=e21]: Malware & Takeover
+    - generic [ref=e22]:
+      - generic [ref=e23]: PRIVACY MODE
+      - generic [ref=e24]: Zero-PII • Client-First
+    - generic [ref=e25]:
+      - generic [ref=e26]: RESCUE DESK
+      - generic [ref=e27]: 1930 • cybercrime.gov.in
+  - main [ref=e28]:
+    - region "APK & Permission Trap Lab" [ref=e29]:
+      - note [ref=e30]: "GOLDEN RULE: Wedding cards, challans & bills are NEVER .apk files. Never install apps from WhatsApp."
+      - generic [ref=e31]:
+        - generic [ref=e32]:
           - generic [ref=e33]:
-            - img [aria-hidden] [ref=e34]:
-              - generic [ref=e37]: APK
-            - generic [ref=e38]:
-              - generic [ref=e39]:
-                - text: Shubh_Vivah_Invitation
-                - generic [ref=e40]: .apk
-              - generic [ref=e41]: 4.8 MB
-            - button "🔍 Inspect Requested Permissions" [ref=e42] [cursor=pointer]
-        - generic [ref=e43]:
-          - button "Install / Open File" [ref=e44] [cursor=pointer]
-          - button "Block & Delete Immediately" [ref=e45] [cursor=pointer]
+            - generic [ref=e34]: SAJAG ANDROID LAB • SAFE SIMULATION
+            - generic [ref=e35]: "Threats Blocked: 0/3"
+            - generic [ref=e36]: "Round: 1/4"
+          - button "Back" [ref=e37] [cursor=pointer]
+        - heading "APK & Permission Trap Lab" [level=2] [ref=e41]
+        - paragraph [ref=e42]: Inspect realistic file attachments and dangerous Android permissions before tapping. Zero real files are ever downloaded.
+      - tablist "APK Guard modes" [ref=e43]:
+        - tab "60s Rapid Drill" [selected] [ref=e44] [cursor=pointer]
+        - tab "Live Automation Tool" [ref=e45] [cursor=pointer]
+        - tab "Classic Lab" [ref=e46] [cursor=pointer]
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - heading "60s Permission Hunter" [level=3] [ref=e49]
+          - generic [ref=e50]:
+            - generic [ref=e51]: ⏱ 60s
+            - generic [ref=e52]: 0/4
+        - generic [ref=e53]:
+          - paragraph [ref=e54]: Flag malicious Android permission combos (READ_SMS, BIND_ACCESSIBILITY_SERVICE, SYSTEM_ALERT_WINDOW) within 60 seconds.
+          - button "Start Permission Hunter" [ref=e55] [cursor=pointer]
 ```
 
 # Test source

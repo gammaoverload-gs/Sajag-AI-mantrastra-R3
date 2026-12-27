@@ -27,42 +27,50 @@ Error: expect(received).toEqual(expected) // deep equality
 
 ```yaml
 - generic [ref=e3]:
-  - generic [ref=e5]:
+  - banner [ref=e5]:
     - generic [ref=e6]:
-      - link "← SAJAG AI Main" [ref=e7] [cursor=pointer]:
-        - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
-      - strong [ref=e9]: UPI Shield
-    - button "EN / हिंदी" [ref=e11] [cursor=pointer]
-  - main [ref=e12]:
-    - region "Bharat UPI Trap Sandbox" [ref=e13]:
-      - note [ref=e14]: "GOLDEN RULE: UPI PIN is ONLY for SENDING money — NEVER for RECEIVING."
-      - generic [ref=e15]:
-        - generic [ref=e16]:
-          - generic [ref=e17]:
-            - generic [ref=e18]: "Virtual ₹ Saved: ₹0"
-            - generic [ref=e19]: "Round: 1/5"
-            - generic [ref=e20]: "Score: 0/5"
-          - button "Back" [ref=e21] [cursor=pointer]
-        - heading "Bharat UPI Trap Sandbox" [level=2] [ref=e25]
-        - paragraph [ref=e26]: Safe simulation (zero real payments). Inspect 5 realistic prompts — 4 scams & 1 genuine payment — to build UPI reflex muscle memory.
-      - generic [ref=e27]:
-        - generic [ref=e28]:
-          - 'heading "Round 1: Marketplace Buyer QR Code" [level=3] [ref=e29]'
-          - button "🔍 Hint" [ref=e30] [cursor=pointer]
-        - generic [ref=e31]:
-          - generic [ref=e32]:
-            - generic [ref=e33]: Buyer • Vikram (+00 00000 00000)
-            - generic [ref=e34]: INCOMING QR TO "RECEIVE"
-          - generic [ref=e35]:
-            - generic [ref=e36]:
-              - generic [ref=e37]: ₹8,500
-              - paragraph [ref=e38]: I am buying your old study table for ₹8,500. Scan this QR and enter your UPI PIN to receive the money immediately.
-            - generic [ref=e39]:
-              - img "DEMO QR — NOT SCANNABLE" [ref=e40]
-              - generic [ref=e97]: DEMO QR — NOT SCANNABLE
-        - generic [ref=e98]:
-          - button "Approve / Enter PIN" [ref=e99] [cursor=pointer]
-          - button "Decline & Block" [ref=e100] [cursor=pointer]
+      - generic [ref=e7]:
+        - link "← SAJAG Main" [ref=e8] [cursor=pointer]:
+          - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
+        - generic [ref=e13]: UPI Shield
+        - generic [ref=e14]: CASE // UPI-02
+      - button "EN / हिंदी" [ref=e16] [cursor=pointer]
+  - region "Case file overview" [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]: THREAT PILLAR
+      - generic [ref=e21]: Financial / UPI
+    - generic [ref=e22]:
+      - generic [ref=e23]: PRIVACY MODE
+      - generic [ref=e24]: Zero-PII • Client-First
+    - generic [ref=e25]:
+      - generic [ref=e26]: RESCUE DESK
+      - generic [ref=e27]: 1930 • cybercrime.gov.in
+  - main [ref=e28]:
+    - region "Bharat UPI Trap Sandbox" [ref=e29]:
+      - note [ref=e30]: "GOLDEN RULE: UPI PIN is ONLY for SENDING money — NEVER for RECEIVING."
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - generic [ref=e33]:
+            - generic [ref=e34]: "Virtual ₹ Saved: ₹0"
+            - generic [ref=e35]: "Round: 1/5"
+            - generic [ref=e36]: "Score: 0/5"
+          - button "Back" [ref=e37] [cursor=pointer]
+        - heading "Bharat UPI Trap Sandbox" [level=2] [ref=e41]
+        - paragraph [ref=e42]: Safe simulation (zero real payments). Inspect 5 realistic prompts — 4 scams & 1 genuine payment — to build UPI reflex muscle memory.
+      - tablist "UPI Shield modes" [ref=e43]:
+        - tab "60s Rapid Drill" [selected] [ref=e44] [cursor=pointer]
+        - tab "Live Automation Tool" [ref=e45] [cursor=pointer]
+        - tab "Classic Sandbox" [ref=e46] [cursor=pointer]
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - heading "60s Collect-Request Blitz" [level=3] [ref=e49]
+          - generic [ref=e50]:
+            - generic [ref=e51]: ⏱ 60s
+            - generic [ref=e52]: 0/6
+            - generic [ref=e53]: 0x
+        - generic [ref=e54]:
+          - paragraph [ref=e55]: Classify 6 merchant pay intents vs fake "Receive Money / Enter PIN" collect traps in 60 seconds to earn Cyber IQ & XP.
+          - button "Start 60s Blitz" [ref=e56] [cursor=pointer]
 ```
 
 # Test source

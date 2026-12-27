@@ -27,96 +27,44 @@ Error: expect(received).toEqual(expected) // deep equality
 
 ```yaml
 - generic [ref=e3]:
-  - generic [ref=e5]:
+  - banner [ref=e5]:
     - generic [ref=e6]:
-      - link "← SAJAG AI Main" [ref=e7] [cursor=pointer]:
-        - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
-      - strong [ref=e9]: Parivar Shield
-    - button "EN / हिंदी" [ref=e11] [cursor=pointer]
-  - main [ref=e12]:
-    - region "SAJAG Family Shield" [ref=e13]:
-      - generic [ref=e14]:
-        - generic [ref=e15]:
-          - generic [ref=e16]: PARIVAR SURAKSHA PACT • 100% LOCAL
-          - button "Back" [ref=e21] [cursor=pointer]
-        - heading "SAJAG Family Shield" [level=2] [ref=e25]
-        - paragraph [ref=e26]: Protect grandparents, parents, and kids together with simple offline habits that defeat AI voice clones and panic scams.
-      - generic [ref=e27]:
-        - generic [ref=e28]:
-          - heading "1. AI Voice-Clone Safe-Word Builder" [level=3] [ref=e29]
-          - generic [ref=e30]: 100% Local — Never Sent to Server
-        - paragraph [ref=e35]: AI can clone a loved one’s voice asking for urgent hospital money in seconds.Agree on one secret family code-word offline — if a caller cannot say it, hang up and call back directly.
-        - generic [ref=e36]:
-          - generic [ref=e37]: Custom Secret Safe-Word
-          - generic [ref=e38]:
-            - textbox "Custom Secret Safe-Word" [ref=e39]:
-              - /placeholder: e.g. MANGO-SHIMLA-42
-            - button "Generate Memorable Indian Safe-Word" [ref=e40] [cursor=pointer]
-            - button "Save Locally" [ref=e41] [cursor=pointer]
-        - paragraph [ref=e42]: No safe-word saved yet. Generate or type one above.
-      - generic [ref=e43]:
-        - generic [ref=e44]:
-          - heading "2. Household Cyber-Safety Checklist (5-Point Score)" [level=3] [ref=e45]
-          - generic [ref=e46]: "Family Shield Strength: 0% (0/5)"
-        - progressbar "Family Shield Strength" [ref=e47]
-        - generic [ref=e48]:
-          - generic [ref=e49] [cursor=pointer]:
-            - checkbox "1.Seniors briefed on \"No Digital Arrest on Video Call\"" [ref=e50]
-            - generic [ref=e51]:
-              - generic [ref=e52]: "1."
-              - text: Seniors briefed on "No Digital Arrest on Video Call"
-          - generic [ref=e53] [cursor=pointer]:
-            - checkbox "2.Family Safe-Word agreed offline (in person)" [ref=e54]
-            - generic [ref=e55]:
-              - generic [ref=e56]: "2."
-              - text: Family Safe-Word agreed offline (in person)
-          - generic [ref=e57] [cursor=pointer]:
-            - checkbox "3.Unknown .apk installs blocked on parents’ Android phones" [ref=e58]
-            - generic [ref=e59]:
-              - generic [ref=e60]: "3."
-              - text: Unknown .apk installs blocked on parents’ Android phones
-          - generic [ref=e61] [cursor=pointer]:
-            - checkbox "4.Bank UPI daily transaction limit set" [ref=e62]
-            - generic [ref=e63]:
-              - generic [ref=e64]: "4."
-              - text: Bank UPI daily transaction limit set
-          - generic [ref=e65] [cursor=pointer]:
-            - checkbox "5.1930 saved in speed-dial on every family phone" [ref=e66]
-            - generic [ref=e67]:
-              - generic [ref=e68]: "5."
-              - text: 1930 saved in speed-dial on every family phone
-      - generic [ref=e69]:
-        - generic [ref=e70]:
-          - heading "3. Print-Ready Bilingual \"Fridge Safety Card\"" [level=3] [ref=e71]
-          - paragraph [ref=e72]: Print and stick on your fridge or near the home landline so everyone sees the 4 Golden Rules daily.
-          - generic [ref=e73] [cursor=pointer]:
-            - checkbox "Include Safe-Word on Print (optional — unchecked keeps it blank to write by hand)" [disabled] [ref=e74]
-            - generic [ref=e75]: Include Safe-Word on Print (optional — unchecked keeps it blank to write by hand)
-        - article [ref=e76]:
-          - generic [ref=e77]:
-            - generic [ref=e78]: SAJAG AI • FAMILY CYBER SAFETY CARD
-            - generic [ref=e79]: परिवार साइबर सुरक्षा कार्ड — फ्रिज पर लगाएं
-          - generic [ref=e80]:
-            - generic [ref=e81]:
-              - strong [ref=e82]: 1. NO Digital Arrest over phone or video call.
-              - generic [ref=e83]: फोन या वीडियो कॉल पर कभी "डिजिटल अरेस्ट" नहीं होता।
-            - generic [ref=e84]:
-              - strong [ref=e85]: 2. Official govt portals ONLY end in .gov.in / .nic.in.
-              - generic [ref=e86]: असली सरकारी वेबसाइट केवल .gov.in / .nic.in पर खत्म होती है।
-            - generic [ref=e87]:
-              - strong [ref=e88]: 3. Central RTI fee is ONLY ₹10 (free for BPL).
-              - generic [ref=e89]: केंद्रीय RTI शुल्क केवल ₹10 है (BPL के लिए निःशुल्क)।
-            - generic [ref=e90]:
-              - strong [ref=e91]: 4. NEVER install WhatsApp .apk files or share your screen.
-              - generic [ref=e92]: व्हाट्सएप पर आई .apk फाइल कभी इंस्टॉल न करें और स्क्रीन शेयर न करें।
-          - generic [ref=e93]: "Our Family Safe-Word / हमारा परिवार कोड-वर्ड:"
-          - generic [ref=e96]:
-            - generic [ref=e97]: "Emergency Freeze & Reporting / आपातकालीन सहायता:"
-            - generic [ref=e98]: 1930 • cybercrime.gov.in • Sanchar Saathi (Chakshu)
-        - generic [ref=e99]:
-          - button "Print / Save Fridge Poster" [ref=e100] [cursor=pointer]
-          - link "Send Family Safety Pact on WhatsApp" [ref=e106] [cursor=pointer]:
-            - /url: https://wa.me/?text=Namaste%20Parivar!%20%2F%20%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%20%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B0!%0ALet%E2%80%99s%20make%20our%20Family%20Cyber%20Safety%20Pact%20(no%20secrets%20shared%20here)%3A%0A1)%20NO%20Digital%20Arrest%20on%20video%20calls%20%E2%80%94%20hang%20up%20immediately.%0A2)%20Official%20govt%20portals%20only%20end%20in%20.gov.in%20%2F%20.nic.in%20(RTI%20fee%20is%20only%20%E2%82%B910).%0A3)%20Never%20install%20WhatsApp%20.apk%20files%20or%20share%20OTP%20%2F%20screen.%0A4)%20Next%20time%20we%20meet%20in%20person%2C%20let%E2%80%99s%20pick%20our%20secret%20Family%20Safe-Word%20against%20AI%20voice-clone%20calls!%0A5)%20Save%201930%20in%20speed-dial%20%26%20report%20on%20cybercrime.gov.in.%0A%0A%E0%A4%86%E0%A4%87%E0%A4%8F%20%E0%A4%AE%E0%A4%BF%E0%A4%B2%E0%A4%95%E0%A4%B0%20%E0%A4%98%E0%A4%B0%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%AF%E0%A4%B9%20%E0%A4%86%E0%A4%B8%E0%A4%BE%E0%A4%A8%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%AE%20%E0%A4%85%E0%A4%AA%E0%A4%A8%E0%A4%BE%E0%A4%8F%E0%A4%82%20%E0%A4%94%E0%A4%B0%20%E0%A4%91%E0%A4%A8%E0%A4%B2%E0%A4%BE%E0%A4%87%E0%A4%A8%20%E0%A4%B8%E0%A5%81%E0%A4%B0%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%BF%E0%A4%A4%20%E0%A4%B0%E0%A4%B9%E0%A5%87%E0%A4%82%E0%A5%A4
+      - generic [ref=e7]:
+        - link "← SAJAG Main" [ref=e8] [cursor=pointer]:
+          - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
+        - generic [ref=e13]: Parivar Shield
+        - generic [ref=e14]: CASE // FAM-07
+      - button "EN / हिंदी" [ref=e16] [cursor=pointer]
+  - region "Case file overview" [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]: THREAT PILLAR
+      - generic [ref=e21]: Household Safety
+    - generic [ref=e22]:
+      - generic [ref=e23]: PRIVACY MODE
+      - generic [ref=e24]: Zero-PII • Client-First
+    - generic [ref=e25]:
+      - generic [ref=e26]: RESCUE DESK
+      - generic [ref=e27]: 1930 • cybercrime.gov.in
+  - main [ref=e28]:
+    - region "SAJAG Family Shield" [ref=e29]:
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - generic [ref=e32]: PARIVAR SURAKSHA PACT • 100% LOCAL
+          - button "Back" [ref=e37] [cursor=pointer]
+        - heading "SAJAG Family Shield" [level=2] [ref=e41]
+        - paragraph [ref=e42]: Protect grandparents, parents, and kids together with simple offline habits that defeat AI voice clones and panic scams.
+      - tablist "Parivar Shield modes" [ref=e43]:
+        - tab "Digital Arrest Counter" [selected] [ref=e44] [cursor=pointer]
+        - tab "Family Alert Kit & Card" [ref=e45] [cursor=pointer]
+      - generic [ref=e46]:
+        - generic [ref=e47]:
+          - heading "Digital Arrest Counter Drill" [level=3] [ref=e48]
+          - generic [ref=e49]: 0/3
+        - generic [ref=e50]:
+          - generic [ref=e51]: “This is CBI & Customs Mumbai. A FedEx parcel with drugs is in your name. You are under Digital Arrest — stay on video call!”
+          - generic [ref=e52]:
+            - button "Ask for written FIR/summons via local police station & refuse video arrest" [ref=e53] [cursor=pointer]
+            - button "Stay on Skype call and share Aadhaar copy to prove innocence" [ref=e54] [cursor=pointer]
 ```
 
 # Test source

@@ -27,120 +27,135 @@ Error: expect(received).toEqual(expected) // deep equality
 
 ```yaml
 - generic [ref=e3]:
-  - generic [ref=e5]:
+  - banner [ref=e5]:
     - generic [ref=e6]:
-      - link "← SAJAG AI Main" [ref=e7] [cursor=pointer]:
-        - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
-      - strong [ref=e9]: Gov Radar
-    - button "EN / हिंदी" [ref=e11] [cursor=pointer]
-  - main [ref=e12]:
-    - region "Bharat Vulnerability Radar" [ref=e13]:
-      - generic [ref=e14]:
-        - generic [ref=e15]:
-          - generic [ref=e16]: DPDP-Aligned • Zero PII • Aggregated Citizen Telemetry Only
-          - button "Back" [ref=e21] [cursor=pointer]
-        - heading "Bharat Vulnerability Radar" [level=2] [ref=e25]
-        - paragraph [ref=e26]: Anonymized Threat Intel — Behavioral susceptibility across Indian fraud pillars for I4C, MeitY, State Cyber Police, and banks.
-      - generic [ref=e27]:
-        - generic [ref=e28]:
-          - generic [ref=e29]: Citizens Trained
-          - generic [ref=e30]: 1,244
-          - generic [ref=e31]: 1,240 + 4 cohort baseline + live sessions
-        - generic [ref=e32]:
-          - generic [ref=e33]: Virtual Money Protected
-          - generic [ref=e34]: ₹49.34 L
-          - generic [ref=e35]: simulated losses prevented
-        - generic [ref=e36]:
-          - generic [ref=e37]: Top Active Threat Pillar
-          - generic [ref=e38]: UPI / KYC
-          - generic [ref=e39]: 73% • All India
-        - generic [ref=e40]:
-          - generic [ref=e41]: Average Cyber IQ
-          - generic [ref=e42]: "693"
-          - generic [ref=e43]: aggregated score index
-      - generic [ref=e44]:
-        - generic [ref=e45]:
-          - generic [ref=e46]:
-            - heading "Fraud Pillar Susceptibility Matrix" [level=3] [ref=e47]
-            - paragraph [ref=e48]: Baseline Indian threat index blended live with anonymized gameplay weakness triggers.
-          - generic [ref=e49]: All India
-        - tablist "Cohort Filter" [ref=e50]:
-          - tab "All India" [selected] [ref=e51] [cursor=pointer]
-          - tab "Senior Citizens (60+)" [ref=e52] [cursor=pointer]
-          - tab "Taxpayers (ITR/RTI)" [ref=e53] [cursor=pointer]
-          - tab "Youth & Kids (10–22)" [ref=e54] [cursor=pointer]
+      - generic [ref=e7]:
+        - link "← SAJAG Main" [ref=e8] [cursor=pointer]:
+          - /url: https://sajag-ai.kushagrasharmaksmk.workers.dev/?lang=en
+        - generic [ref=e13]: Gov Radar
+        - generic [ref=e14]: CASE // INTEL-08
+      - button "EN / हिंदी" [ref=e16] [cursor=pointer]
+  - region "Case file overview" [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]: THREAT PILLAR
+      - generic [ref=e21]: Threat Intel
+    - generic [ref=e22]:
+      - generic [ref=e23]: PRIVACY MODE
+      - generic [ref=e24]: Zero-PII • Client-First
+    - generic [ref=e25]:
+      - generic [ref=e26]: RESCUE DESK
+      - generic [ref=e27]: 1930 • cybercrime.gov.in
+  - main [ref=e28]:
+    - region "Bharat Vulnerability Radar" [ref=e29]:
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - generic [ref=e32]: DPDP-Aligned • Zero PII • Aggregated Citizen Telemetry Only
+          - button "Back" [ref=e37] [cursor=pointer]
+        - heading "Bharat Vulnerability Radar" [level=2] [ref=e41]
+        - paragraph [ref=e42]: Anonymized Threat Intel — Behavioral susceptibility across Indian fraud pillars for I4C, MeitY, State Cyber Police, and banks.
+      - tablist "Gov Radar modes" [ref=e43]:
+        - tab "Live Threat Feed & Radar" [selected] [ref=e44] [cursor=pointer]
+        - tab "60s Wave Dispatcher Drill" [ref=e45] [cursor=pointer]
+      - generic [ref=e46]:
+        - generic [ref=e47]:
+          - generic [ref=e48]: Citizens Trained
+          - generic [ref=e49]: 1,244
+          - generic [ref=e50]: 1,240 + 4 cohort baseline + live sessions
+        - generic [ref=e51]:
+          - generic [ref=e52]: Virtual Money Protected
+          - generic [ref=e53]: ₹49.34 L
+          - generic [ref=e54]: simulated losses prevented
         - generic [ref=e55]:
-          - generic [ref=e56]:
-            - generic [ref=e57]:
-              - generic [ref=e58]:
-                - generic [ref=e59]: UPI Collect / Bank KYC
-                - generic [ref=e60]:
-                  - generic [ref=e61]: +2% live
-                  - generic [ref=e62]: HIGH
-                  - generic [ref=e63]: 73%
-              - progressbar "UPI Collect / Bank KYC" [ref=e64]
-            - generic [ref=e66]:
-              - generic [ref=e67]:
-                - generic [ref=e68]: Digital Arrest (Fake CBI/Customs)
-                - generic [ref=e69]:
-                  - generic [ref=e70]: +1% live
-                  - generic [ref=e71]: HIGH
-                  - generic [ref=e72]: 65%
-              - progressbar "Digital Arrest (Fake CBI/Customs)" [ref=e73]
-            - generic [ref=e75]:
-              - generic [ref=e76]:
-                - generic [ref=e77]: Telegram Task / Job Scams
-                - generic [ref=e78]:
-                  - generic [ref=e79]: +2% live
-                  - generic [ref=e80]: HIGH
-                  - generic [ref=e81]: 60%
-              - progressbar "Telegram Task / Job Scams" [ref=e82]
-            - generic [ref=e84]:
-              - generic [ref=e85]:
-                - generic [ref=e86]: WhatsApp .apk Malware
-                - generic [ref=e87]:
-                  - generic [ref=e88]: +2% live
-                  - generic [ref=e89]: HIGH
-                  - generic [ref=e90]: 56%
-              - progressbar "WhatsApp .apk Malware" [ref=e91]
-            - generic [ref=e93]:
-              - generic [ref=e94]:
-                - generic [ref=e95]: Fake ITR Refund Portals
-                - generic [ref=e96]:
-                  - generic [ref=e97]: +1% live
-                  - generic [ref=e98]: MODERATE
-                  - generic [ref=e99]: 50%
-              - progressbar "Fake ITR Refund Portals" [ref=e100]
-            - generic [ref=e102]:
-              - generic [ref=e103]:
-                - generic [ref=e104]: Lookalike RTI Portals (>₹10 Fee)
-                - generic [ref=e105]:
-                  - generic [ref=e106]: +1% live
-                  - generic [ref=e107]: MODERATE
-                  - generic [ref=e108]: 37%
-              - progressbar "Lookalike RTI Portals (>₹10 Fee)" [ref=e109]
-          - generic [ref=e111]:
-            - generic [ref=e112]: 6-Pillar Threat Polygon
-            - img "6-pillar cyber vulnerability radar chart" [ref=e113]:
-              - generic [ref=e123]: Digital Arrest
-              - generic [ref=e126]: Fake ITR
-              - generic [ref=e129]: Lookalike RTI
-              - generic [ref=e132]: .apk Malware
-              - generic [ref=e135]: UPI / KYC
-              - generic [ref=e138]: Telegram Jobs
-            - generic [ref=e141]:
-              - generic [ref=e142]: Live Trigger Signals Blended (0)
-              - generic [ref=e143]:
-                - generic [ref=e144]: "Fear: 0"
-                - generic [ref=e145]: "Greed: 0"
-                - generic [ref=e146]: "Urgency: 0"
-                - generic [ref=e147]: "Authority: 0"
-      - status [ref=e148]:
-        - generic [ref=e149]: ACTIONABLE GOV / BANK ADVISORY
-        - paragraph [ref=e153]: "Priority Drive: Embed in-app bank banners stating UPI PIN is never entered to receive cashback or refunds."
-        - generic [ref=e154]:
-          - generic [ref=e155]: "OFFICIAL CITIZEN RESCUE CHANNELS:"
-          - generic [ref=e156]: 1930 • cybercrime.gov.in • Sanchar Saathi (Chakshu)
+          - generic [ref=e56]: Top Active Threat Pillar
+          - generic [ref=e57]: UPI / KYC
+          - generic [ref=e58]: 73% • All India
+        - generic [ref=e59]:
+          - generic [ref=e60]: Average Cyber IQ
+          - generic [ref=e61]: "693"
+          - generic [ref=e62]: aggregated score index
+      - generic [ref=e63]:
+        - generic [ref=e64]:
+          - generic [ref=e65]:
+            - heading "Fraud Pillar Susceptibility Matrix" [level=3] [ref=e66]
+            - paragraph [ref=e67]: Baseline Indian threat index blended live with anonymized gameplay weakness triggers.
+          - generic [ref=e68]: All India
+        - tablist "Cohort Filter" [ref=e69]:
+          - tab "All India" [selected] [ref=e70] [cursor=pointer]
+          - tab "Senior Citizens (60+)" [ref=e71] [cursor=pointer]
+          - tab "Taxpayers (ITR/RTI)" [ref=e72] [cursor=pointer]
+          - tab "Youth & Kids (10–22)" [ref=e73] [cursor=pointer]
+        - generic [ref=e74]:
+          - generic [ref=e75]:
+            - generic [ref=e76]:
+              - generic [ref=e77]:
+                - generic [ref=e78]: UPI Collect / Bank KYC
+                - generic [ref=e79]:
+                  - generic [ref=e80]: +2% live
+                  - generic [ref=e81]: HIGH
+                  - generic [ref=e82]: 73%
+              - progressbar "UPI Collect / Bank KYC" [ref=e83]
+            - generic [ref=e85]:
+              - generic [ref=e86]:
+                - generic [ref=e87]: Digital Arrest (Fake CBI/Customs)
+                - generic [ref=e88]:
+                  - generic [ref=e89]: +1% live
+                  - generic [ref=e90]: HIGH
+                  - generic [ref=e91]: 65%
+              - progressbar "Digital Arrest (Fake CBI/Customs)" [ref=e92]
+            - generic [ref=e94]:
+              - generic [ref=e95]:
+                - generic [ref=e96]: Telegram Task / Job Scams
+                - generic [ref=e97]:
+                  - generic [ref=e98]: +2% live
+                  - generic [ref=e99]: HIGH
+                  - generic [ref=e100]: 60%
+              - progressbar "Telegram Task / Job Scams" [ref=e101]
+            - generic [ref=e103]:
+              - generic [ref=e104]:
+                - generic [ref=e105]: WhatsApp .apk Malware
+                - generic [ref=e106]:
+                  - generic [ref=e107]: +2% live
+                  - generic [ref=e108]: HIGH
+                  - generic [ref=e109]: 56%
+              - progressbar "WhatsApp .apk Malware" [ref=e110]
+            - generic [ref=e112]:
+              - generic [ref=e113]:
+                - generic [ref=e114]: Fake ITR Refund Portals
+                - generic [ref=e115]:
+                  - generic [ref=e116]: +1% live
+                  - generic [ref=e117]: MODERATE
+                  - generic [ref=e118]: 50%
+              - progressbar "Fake ITR Refund Portals" [ref=e119]
+            - generic [ref=e121]:
+              - generic [ref=e122]:
+                - generic [ref=e123]: Lookalike RTI Portals (>₹10 Fee)
+                - generic [ref=e124]:
+                  - generic [ref=e125]: +1% live
+                  - generic [ref=e126]: MODERATE
+                  - generic [ref=e127]: 37%
+              - progressbar "Lookalike RTI Portals (>₹10 Fee)" [ref=e128]
+          - generic [ref=e130]:
+            - generic [ref=e131]: 6-Pillar Threat Polygon
+            - img "6-pillar cyber vulnerability radar chart" [ref=e132]:
+              - generic [ref=e142]: Digital Arrest
+              - generic [ref=e145]: Fake ITR
+              - generic [ref=e148]: Lookalike RTI
+              - generic [ref=e151]: .apk Malware
+              - generic [ref=e154]: UPI / KYC
+              - generic [ref=e157]: Telegram Jobs
+            - generic [ref=e160]:
+              - generic [ref=e161]: Live Trigger Signals Blended (0)
+              - generic [ref=e162]:
+                - generic [ref=e163]: "Fear: 0"
+                - generic [ref=e164]: "Greed: 0"
+                - generic [ref=e165]: "Urgency: 0"
+                - generic [ref=e166]: "Authority: 0"
+      - status [ref=e167]:
+        - generic [ref=e168]: ACTIONABLE GOV / BANK ADVISORY
+        - paragraph [ref=e172]: "Priority Drive: Embed in-app bank banners stating UPI PIN is never entered to receive cashback or refunds."
+        - generic [ref=e173]:
+          - generic [ref=e174]: "OFFICIAL CITIZEN RESCUE CHANNELS:"
+          - generic [ref=e175]: 1930 • cybercrime.gov.in • Sanchar Saathi (Chakshu)
 ```
 
 # Test source

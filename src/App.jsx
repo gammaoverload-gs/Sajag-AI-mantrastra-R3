@@ -1158,6 +1158,7 @@ export default function App() {
   }, [activeSiteId]);
 
   useEffect(() => {
+    if (activeSiteId !== 'trapops' && activeSiteId !== 'radar') return undefined;
     let cancelled = false;
     fetchLeaderboard().then((rows) => {
       if (!cancelled && Array.isArray(rows)) {
@@ -1168,7 +1169,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [activeSiteId]);
 
   function syncLanguage(nextLang) {
     if (nextLang !== 'en' && nextLang !== 'hi') return;
