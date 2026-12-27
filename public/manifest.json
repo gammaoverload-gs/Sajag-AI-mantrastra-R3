@@ -1,17 +1,65 @@
 {
-  "name": "SAJAG AI — India's Gamified Cyber Vaccine",
+  "name": "SAJAG AI — India's Cyber Defense Network",
   "short_name": "SAJAG AI",
-  "description": "Multi-generational Indian cyber-defense game & scam forensics (Digital Arrest, ITR/RTI, UPI, APK protection).",
+  "description": "Multi-generational Indian cyber-defense game & scam forensics covering Digital Arrest, ITR/RTI, UPI, and APK protection.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#FAF7F0",
-  "theme_color": "#FAF7F0",
+  "theme_color": "#111111",
   "icons": [
+    {
+      "src": "/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "/sajag-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "1930 Rescue",
+      "short_name": "1930",
+      "description": "Golden Hour fund-freeze triage & Digital Arrest calm-down",
+      "url": "https://sajag-rescue.kushagrasharmaksmk.workers.dev",
+      "icons": [{ "src": "/pwa-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Scam X-Ray",
+      "short_name": "X-Ray",
+      "description": "Inspect suspicious SMS, links, and generate 1930 drafts",
+      "url": "https://sajag-xray.kushagrasharmaksmk.workers.dev",
+      "icons": [{ "src": "/pwa-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "TrapOps Arena",
+      "short_name": "TrapOps",
+      "description": "15s scam survival game & AI scammer chat",
+      "url": "https://trapsops-mantrastra-r3.kushagrasharmaksmk.workers.dev",
+      "icons": [{ "src": "/pwa-192.png", "sizes": "192x192" }]
     }
   ]
 }

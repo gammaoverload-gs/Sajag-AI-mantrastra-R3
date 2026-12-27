@@ -1,7 +1,11 @@
 // Lightweight cross-site sync SDK for SAJAG AI's 9-website ecosystem
 // Uses localStorage, URL query handoff (?iq=...&weak=...), and /api/telemetry/* endpoints.
 
+import { LANGUAGE_CODES, normalizeLanguage } from './i18n.js'
+
 const SYNC_KEY = 'sajag_sync_v1'
+const LANG_KEY = 'sajag_lang'
+const EASY_READ_KEY = 'sajag_easy_read_v1'
 
 const DEFAULT_STATE = {
   cyberIq: 100,
@@ -97,12 +101,89 @@ export function getSyncedState() {
   return state
 }
 
-export function buildSyncedUrl(baseUrl, { lang, user, iq, weak, mission } = {}) {
+export function getSyncedLanguage() {
+  if (typeof window !== 'undefined') {
+    try {
+      const param = new URLSearchParams(window.location.search).get('lang')
+      if (param && LANGUAGE_CODES.includes(param.trim().toLowerCase())) {
+        return param.trim().toLowerCase()
+      }
+    } catch {
+      // ignore malformed URL
+    }
+  }
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem(LANG_KEY)
+      if (saved && LANGUAGE_CODES.includes(saved.trim().toLowerCase())) {
+        return saved.trim().toLowerCase()
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'en'
+}
+
+export function setSyncedLanguage(lang) {
+  const code = normalizeLanguage(lang)
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(LANG_KEY, code)
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return code
+}
+
+export function getEasyReadMode() {
+  if (typeof window !== 'undefined') {
+    try {
+      const qs = new URLSearchParams(window.location.search)
+      const p = qs.get('a11y') ?? qs.get('easy')
+      if (p === '1') return true
+      if (p === '0') return false
+    } catch {
+      // ignore malformed URL
+    }
+  }
+  try {
+    if (typeof localStorage !== 'undefined') {
+      return localStorage.getItem(EASY_READ_KEY) === '1'
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return false
+}
+
+export function setEasyReadMode(enabled) {
+  const active = Boolean(enabled)
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(EASY_READ_KEY, active ? '1' : '0')
+    }
+  } catch {
+    // ignore storage errors
+  }
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('sajag-easy-read', active)
+  }
+  return active
+}
+
+export function buildSyncedUrl(baseUrl, { lang, user, iq, weak, mission, a11y } = {}) {
   const raw = String(baseUrl || '/')
   const [pathPart, existingQuery = ''] = raw.split('?')
   const params = new URLSearchParams(existingQuery)
 
-  if (lang === 'en' || lang === 'hi') params.set('lang', lang)
+  if (lang && LANGUAGE_CODES.includes(String(lang).trim().toLowerCase())) {
+    params.set('lang', normalizeLanguage(lang))
+  }
+  if (typeof a11y === 'boolean') {
+    params.set('a11y', a11y ? '1' : '0')
+  }
   if (typeof user === 'string' && user.trim()) params.set('user', user.trim().slice(0, 32))
   if (Number.isFinite(Number(iq)) && Number(iq) > 0) params.set('iq', String(Math.round(Number(iq))))
   if (typeof weak === 'string' && VALID_WEAKNESSES.includes(weak.trim().toLowerCase())) {

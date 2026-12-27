@@ -265,6 +265,25 @@
   font-family: var(--font-mono, 'Space Mono', monospace);
 }
 
+/* Global A+ Easy-Read / Senior Accessibility Mode */
+html.sajag-easy-read {
+  font-size: 112%;
+}
+
+html.sajag-easy-read .sajag-subsite,
+html.sajag-easy-read .ms-root {
+  line-height: 1.65;
+  letter-spacing: 0.015em;
+}
+
+html.sajag-easy-read button,
+html.sajag-easy-read a.ms-btn,
+html.sajag-easy-read a.sajag-ss-btn,
+html.sajag-easy-read select,
+html.sajag-easy-read input {
+  min-height: 44px;
+}
+
 @media print {
   @page {
     size: A4 landscape;

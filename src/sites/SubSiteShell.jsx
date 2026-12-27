@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MOTHER_SITE, buildSiteLink } from './siteConfig.js'
+import { LANGUAGE_CODES, SUPPORTED_LANGUAGES, getStrings, normalizeLanguage } from '../lib/i18n.js'
+import { getEasyReadMode, setEasyReadMode } from '../lib/sajagSync.js'
 import './subSiteTheme.css'
 
 function ShieldGlyph() {
@@ -18,8 +20,15 @@ export default function SubSiteShell({
   onSyncLanguage,
   children,
 }) {
-  const isHindi = language === 'hi'
+  const safeLang = normalizeLanguage(language)
+  const isHindi = safeLang === 'hi'
+  const strings = getStrings(safeLang)
   const [visitorHandle, setVisitorHandle] = useState('')
+  const [easyRead, setEasyRead] = useState(() => getEasyReadMode())
+
+  useEffect(() => {
+    setEasyReadMode(easyRead)
+  }, [easyRead])
 
   useEffect(() => {
     const appName = site?.name?.en || 'SAJAG App'
@@ -35,9 +44,12 @@ export default function SubSiteShell({
     try {
       const params = new URLSearchParams(window.location.search)
       const langParam = params.get('lang')
-      if ((langParam === 'en' || langParam === 'hi') && langParam !== language) {
-        onSyncLanguage?.(langParam)
+      if (langParam && LANGUAGE_CODES.includes(langParam.trim().toLowerCase()) && langParam.trim().toLowerCase() !== safeLang) {
+        onSyncLanguage?.(langParam.trim().toLowerCase())
       }
+      const a11yParam = params.get('a11y') ?? params.get('easy')
+      if (a11yParam === '1') setEasyRead(true)
+      else if (a11yParam === '0') setEasyRead(false)
       const userParam = (params.get('user') || '').trim().slice(0, 32)
       if (userParam) setVisitorHandle(userParam)
     } catch {
@@ -58,7 +70,7 @@ export default function SubSiteShell({
     border: '#111111',
   }
 
-  const motherHref = buildSiteLink(MOTHER_SITE, { lang: language, user: visitorHandle })
+  const motherHref = buildSiteLink(MOTHER_SITE, { lang: safeLang, user: visitorHandle, a11y: easyRead })
   const caseCode = site?.caseCode || 'CASE // SAJAG'
 
   return (
@@ -81,7 +93,7 @@ export default function SubSiteShell({
         <div className="sajag-ss-bar-inner">
           <div className="sajag-ss-left">
             <a href={motherHref} className="sajag-ss-btn">
-              {isHindi ? '← सजग AI हब पर लौटें' : '← Back to SAJAG AI Hub'}
+              {strings.backToHub}
             </a>
             <span className="sajag-ss-brand-icon">
               <ShieldGlyph />
@@ -98,9 +110,35 @@ export default function SubSiteShell({
                 {visitorHandle}
               </span>
             )}
-            <button type="button" className="sajag-ss-btn" onClick={onToggleLanguage}>
-              {language === 'en' ? 'EN / हिंदी' : 'हिंदी / EN'}
+            <button
+              type="button"
+              className="sajag-ss-btn"
+              aria-pressed={easyRead}
+              title={strings.easyReadLabel}
+              onClick={() => setEasyRead((prev) => !prev)}
+              style={{
+                background: easyRead ? '#111111' : '#FFFFFF',
+                color: easyRead ? '#FACC15' : '#111111',
+                padding: '6px 9px',
+              }}
+            >
+              A+
             </button>
+            <select
+              aria-label={strings.languageLabel}
+              className="sajag-ss-btn"
+              value={safeLang}
+              onChange={(e) => {
+                const next = normalizeLanguage(e.target.value)
+                if (onSyncLanguage) onSyncLanguage(next)
+                else onToggleLanguage?.(next)
+              }}
+              style={{ padding: '6px 8px', textTransform: 'none', maxWidth: '132px' }}
+            >
+              {SUPPORTED_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>{l.nativeName}</option>
+              ))}
+            </select>
           </div>
         </div>
       </header>

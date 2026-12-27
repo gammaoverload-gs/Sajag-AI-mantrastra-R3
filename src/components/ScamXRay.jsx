@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { analyzeSuspiciousMessage } from '../services/aiChat.js'
 import { detectRedFlagsLocal, sanitizeAndDefang } from '../services/safety.js'
 import { XRaySpeedTriage, downloadWhatsAppWarningCard } from './labs/ScamXRayModes.jsx'
+import AdaptiveQuizLab from './shared/AdaptiveQuizLab.jsx'
+import { getStrings } from '../lib/i18n.js'
 
 const DEMO_SAMPLES = [
   {
@@ -481,6 +483,7 @@ export default function ScamXRay({ language = 'en', onBack }) {
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = await res.json()
+      if (data?.fallback) throw new Error('fallback')
       const parsed = JSON.parse(data.choices?.[0]?.message?.content || '{}')
       setAiVerdict(`${parsed.verdict || 'SUSPICIOUS'}: ${parsed.summary || 'Verify through official channels before acting.'}`)
     } catch {
@@ -720,6 +723,7 @@ export default function ScamXRay({ language = 'en', onBack }) {
         {[
           ['tool', isHindi ? 'लाइव ऑटोमेशन टूल' : 'Live Automation Tool'],
           ['drill', isHindi ? '45s रैपिड ड्रिल' : '45s Rapid Drill'],
+          ['adaptive', getStrings(language).adaptiveQuizTab],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -736,6 +740,7 @@ export default function ScamXRay({ language = 'en', onBack }) {
       </div>
 
       {mode === 'drill' && <XRaySpeedTriage language={language} />}
+      {mode === 'adaptive' && <AdaptiveQuizLab siteContext="xray" language={language} />}
 
       {/* Input & Demo Samples */}
       {mode === 'tool' && (
@@ -1026,11 +1031,11 @@ export default function ScamXRay({ language = 'en', onBack }) {
                 <span style={{ fontSize: '11px', textTransform: 'uppercase', color: '#333333' }}>{t.helplineLabel}</span>
                 <span style={{ fontSize: '18px' }}>1930</span>
               </a>
-              <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer" className="xray-rescue-link">
+              <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" className="xray-rescue-link">
                 <span style={{ fontSize: '11px', textTransform: 'uppercase', color: '#333333' }}>{t.portalLabel}</span>
                 <span style={{ fontSize: '15px' }}>cybercrime.gov.in</span>
               </a>
-              <a href="https://sancharsaathi.gov.in" target="_blank" rel="noreferrer" className="xray-rescue-link">
+              <a href="https://sancharsaathi.gov.in" target="_blank" rel="noopener noreferrer" className="xray-rescue-link">
                 <span style={{ fontSize: '11px', textTransform: 'uppercase', color: '#333333' }}>{t.chakshuLabel}</span>
                 <span style={{ fontSize: '14px' }}>Sanchar Saathi (Chakshu)</span>
               </a>

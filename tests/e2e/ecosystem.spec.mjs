@@ -88,3 +88,42 @@ test('Sub-sites: drills start and automation tools render valid output', async (
   await page.getByRole('tab', { name: /Live Automation Tool/i }).click()
   await expect(page.getByText(/Bank Fraud Freeze Email/i)).toBeVisible()
 })
+
+test('MotherSite: civic tabs switch, .gov.in links present, PWA assets 200, regional scripts & Guest lock clean', async ({ page }) => {
+  const motherUrl = SITES.find((s) => s.id === 'mother').url
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(motherUrl, { waitUntil: 'networkidle' })
+
+  // Verify PWA manifest and PNG raster icons return HTTP 200
+  for (const asset of ['/manifest.json', '/pwa-192.png', '/pwa-512.png']) {
+    const res = await page.request.get(`${motherUrl}${asset}`)
+    expect(res.status(), `Expected ${asset} to return 200`).toBe(200)
+  }
+
+  // Verify all 4 civic tabs switch cleanly & official .gov.in links exist on Help tab
+  await page.locator('#portal-tab-apps').click()
+  await expect(page.getByText(/SAJAG AI Website Directory/i)).toBeVisible()
+  await page.locator('#portal-tab-help').click()
+  await expect(page.locator('a[href*="cybercrime.gov.in"]')).toBeVisible()
+  await page.locator('#portal-tab-contact').click()
+  await expect(page.getByText(/Team Carhater/i).first()).toBeVisible()
+  await page.locator('#portal-tab-home').click()
+
+  // Language switching (Tamil, Hindi, Bengali) keeps zero horizontal overflow at 390px
+  const langSelect = page.getByRole('combobox').first()
+  for (const code of ['ta', 'hi', 'bn']) {
+    await langSelect.selectOption(code)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+    expect(overflow, `Overflow at 390px for language=${code}`).toBe(true)
+  }
+  await langSelect.selectOption('en')
+
+  // Guest mode on UPI Adaptive Quiz starts cleanly at Round 1 with Rounds 2-4 locked
+  const upiUrl = SITES.find((s) => s.id === 'upi').url
+  await page.goto(upiUrl, { waitUntil: 'networkidle' })
+  await page.getByRole('tab', { name: /Adaptive AI Quiz/i }).click()
+  await expect(page.getByRole('button', { name: /Round 1/i })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /Round 2/i })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /Round 3/i })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /Round 4/i })).toBeDisabled()
+})

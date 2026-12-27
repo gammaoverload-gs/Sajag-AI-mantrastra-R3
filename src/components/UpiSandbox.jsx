@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { recordCrossSiteEvent } from '../lib/sajagSync.js'
 import { UpiBlitzDrill, UpiPayloadDecoder } from './labs/UpiShieldModes.jsx'
+import AdaptiveQuizLab from './shared/AdaptiveQuizLab.jsx'
+import { getStrings } from '../lib/i18n.js'
 
 const ROUNDS = [
   {
@@ -468,6 +470,7 @@ export default function UpiSandbox({ language = 'en', onComplete, onBack }) {
           ['drill', isHindi ? '60s रैपिड ड्रिल' : '60s Rapid Drill'],
           ['tool', isHindi ? 'लाइव ऑटोमेशन टूल' : 'Live Automation Tool'],
           ['classic', isHindi ? 'क्लासिक सैंडबॉक्स' : 'Classic Sandbox'],
+          ['adaptive', getStrings(language).adaptiveQuizTab],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -485,6 +488,7 @@ export default function UpiSandbox({ language = 'en', onComplete, onBack }) {
 
       {mode === 'drill' && <UpiBlitzDrill language={language} />}
       {mode === 'tool' && <UpiPayloadDecoder language={language} />}
+      {mode === 'adaptive' && <AdaptiveQuizLab siteContext="upi" language={language} />}
 
       {/* 2. Interactive Round or Summary */}
       {mode === 'classic' && (finished ? (

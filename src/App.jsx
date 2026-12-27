@@ -40,6 +40,8 @@ import GovRadar from './components/GovRadar.jsx';
 import MotherSite from './sites/MotherSite.jsx';
 import SubSiteShell from './sites/SubSiteShell.jsx';
 import { getActiveSiteId, getSubSiteById, MOTHER_SITE, buildSiteLink } from './sites/siteConfig.js';
+import { LANGUAGE_CODES, normalizeLanguage } from './lib/i18n.js';
+import AdaptiveQuizLab from './components/shared/AdaptiveQuizLab.jsx';
 import { buildSyncedUrl, getRemediationTarget, recordCrossSiteEvent } from './lib/sajagSync.js';
 import { getQuestions } from './questionAI.js';
 import VoiceTest from './VoiceTest.jsx';
@@ -60,13 +62,15 @@ const KAMZORI_TO_WEAKNESS = {
 
 function readSavedLanguage(fallback = 'en') {
   try {
-    if (typeof localStorage === 'undefined') return fallback;
+    if (typeof localStorage === 'undefined') return normalizeLanguage(fallback);
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
-    if (saved === 'en' || saved === 'hi') return saved;
+    if (saved && LANGUAGE_CODES.includes(saved.trim().toLowerCase())) {
+      return saved.trim().toLowerCase();
+    }
   } catch {
     // ignore storage errors
   }
-  return fallback === 'hi' ? 'hi' : 'en';
+  return normalizeLanguage(fallback);
 }
 
 function writeSavedLanguage(lang) {
@@ -679,6 +683,7 @@ function TrapOpsApp({
             {/* 4. Test a message scanner */}
             <VoiceTest />
             <MessageScannerBox />
+            <AdaptiveQuizLab siteContext="trapops" language={language} />
             
           </>
         )}
@@ -702,6 +707,7 @@ function TrapOpsApp({
                   <video
                     key={selectedPlayer.video}
                     src={selectedPlayer.video}
+                    preload="metadata"
                     muted
                     autoPlay
                     playsInline
@@ -1175,10 +1181,10 @@ export default function App() {
   }, [activeSiteId]);
 
   function syncLanguage(nextLang) {
-    if (nextLang !== 'en' && nextLang !== 'hi') return;
-    setLanguage(nextLang);
-    writeSavedLanguage(nextLang);
-    setProgress(saveProgressLanguage(nextLang));
+    const code = normalizeLanguage(nextLang);
+    setLanguage(code);
+    writeSavedLanguage(code);
+    setProgress(saveProgressLanguage(code));
   }
 
   function toggleLanguage() {
@@ -1212,6 +1218,7 @@ export default function App() {
       <MotherSite
         language={language}
         onToggleLanguage={toggleLanguage}
+        onSyncLanguage={syncLanguage}
       />
     );
   }

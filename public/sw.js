@@ -1,14 +1,27 @@
 // SAJAG AI Service Worker — Safe Network-First shell caching
 // Strictly bypasses /api/*, non-GET requests, and all cross-origin traffic.
 
-const CACHE_NAME = 'sajag-ai-shell-v1'
-const CORE_SHELL = ['/', '/index.html', '/manifest.json', '/sajag-icon.svg']
+const CACHE_NAME = 'sajag-ai-shell-v2'
+const CORE_SHELL = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/sajag-icon.svg',
+  '/pwa-192.png',
+  '/pwa-512.png',
+]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_SHELL))
+      .then((cache) =>
+        Promise.all(
+          CORE_SHELL.map((asset) =>
+            cache.add(asset).catch(() => undefined),
+          ),
+        ),
+      )
       .then(() => self.skipWaiting()),
   )
 })

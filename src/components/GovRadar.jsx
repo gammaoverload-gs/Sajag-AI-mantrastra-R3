@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchScamWave } from '../lib/sajagSync.js'
 import { WaveDispatcherDrill } from './labs/GovRadarModes.jsx'
+import AdaptiveQuizLab from './shared/AdaptiveQuizLab.jsx'
+import { getStrings } from '../lib/i18n.js'
 
 const BASE_CITIZENS = 1240
 const BASE_PROTECTED_INR = 4850000 // ₹48.50 Lakh baseline anonymized cohort benchmark
@@ -692,6 +694,7 @@ export default function GovRadar({ language = 'en', progress = {}, leaderboard =
         {[
           ['intel', isHindi ? 'लाइव थ्रेट फीड व रडार' : 'Live Threat Feed & Radar'],
           ['drill', isHindi ? '60s वेव डिस्पैचर ड्रिल' : '60s Wave Dispatcher Drill'],
+          ['adaptive', getStrings(language).adaptiveQuizTab],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -708,6 +711,7 @@ export default function GovRadar({ language = 'en', progress = {}, leaderboard =
       </div>
 
       {radarMode === 'drill' && <WaveDispatcherDrill language={language} />}
+      {radarMode === 'adaptive' && <AdaptiveQuizLab siteContext="radar" language={language} />}
 
       {radarMode === 'intel' && (
       <>

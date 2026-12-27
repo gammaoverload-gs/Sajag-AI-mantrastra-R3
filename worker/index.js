@@ -4,8 +4,20 @@ import { onRequestPost as handleScamCall } from '../functions/api/scam.js'
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
 const DEFAULT_MODEL = 'openai/gpt-oss-120b'
 const ALLOWED_MODELS = new Set([DEFAULT_MODEL])
-const MAX_BODY_BYTES = 32 * 1024
+const MAX_BODY_BYTES = 8 * 1024
 const MAX_TELEMETRY_BYTES = 16 * 1024
+const UPSTREAM_TIMEOUT_MS = 6000
+const QUIZ_CACHE_TTL_SECONDS = 900
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(self), geolocation=()',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev https://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' mailto: https://wa.me",
+}
 
 const ECOSYSTEM_SERVICES = [
   { id: 'mother', name: 'SAJAG AI', url: 'https://sajag-ai.kushagrasharmaksmk.workers.dev' },
@@ -56,6 +68,8 @@ function createDefaultScamWave() {
   }
 }
 
+const ALLOWED_ORIGINS = new Set(ECOSYSTEM_SERVICES.map((s) => s.url))
+
 function buildCorsHeaders(request, allowMethods = 'POST, OPTIONS') {
   const origin = request.headers.get('Origin')
   const reqOrigin = new URL(request.url).origin
@@ -63,7 +77,7 @@ function buildCorsHeaders(request, allowMethods = 'POST, OPTIONS') {
     'Access-Control-Allow-Methods': allowMethods,
     'Access-Control-Allow-Headers': 'Content-Type',
   }
-  if (origin && origin === reqOrigin) {
+  if (origin && (origin === reqOrigin || ALLOWED_ORIGINS.has(origin))) {
     headers['Access-Control-Allow-Origin'] = origin
     headers.Vary = 'Origin'
   }
@@ -75,10 +89,25 @@ function jsonResponse(payload, status = 200, extraHeaders = {}) {
     status,
     headers: {
       'Content-Type': 'application/json',
-      'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'no-store',
+      ...SECURITY_HEADERS,
       ...extraHeaders,
     },
+  })
+}
+
+function withSecurityHeaders(response, extraHeaders = {}) {
+  const headers = new Headers(response.headers)
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+    headers.set(k, v)
+  }
+  for (const [k, v] of Object.entries(extraHeaders)) {
+    headers.set(k, v)
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
   })
 }
 
@@ -145,7 +174,7 @@ async function handleGroqProxy(request, env) {
 
   const contentLength = Number(request.headers.get('Content-Length'))
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-    return jsonResponse({ error: 'Request payload exceeds 32KB limit' }, 413, corsHeaders)
+    return jsonResponse({ error: 'Request payload exceeds 8KB limit' }, 413, corsHeaders)
   }
 
   let bodyBytes
@@ -156,7 +185,7 @@ async function handleGroqProxy(request, env) {
   }
 
   if (bodyBytes.byteLength > MAX_BODY_BYTES) {
-    return jsonResponse({ error: 'Request payload exceeds 32KB limit' }, 413, corsHeaders)
+    return jsonResponse({ error: 'Request payload exceeds 8KB limit' }, 413, corsHeaders)
   }
 
   let parsed
@@ -171,10 +200,36 @@ async function handleGroqProxy(request, env) {
     return jsonResponse({ error }, 400, corsHeaders)
   }
 
+  // Optional Cloudflare Edge Cache for crowd quiz-generation requests
+  const rawQuizKey = (request.headers.get('X-Sajag-Quiz-Key') || '').trim().slice(0, 96)
+  const sanitizedQuizKey = rawQuizKey ? rawQuizKey.replace(/[^a-zA-Z0-9:_-]/g, '') : ''
+  const edgeCache = typeof caches !== 'undefined' && caches?.default ? caches.default : null
+  const bucket = Math.floor(Date.now() / (QUIZ_CACHE_TTL_SECONDS * 1000)) % 3
+  const cacheReq =
+    sanitizedQuizKey && edgeCache
+      ? new Request(`https://cache.sajag.internal/quiz/${encodeURIComponent(sanitizedQuizKey)}/v${bucket}`, {
+          method: 'GET',
+        })
+      : null
+
+  if (cacheReq && edgeCache) {
+    try {
+      const cachedHit = await edgeCache.match(cacheReq)
+      if (cachedHit) {
+        return withSecurityHeaders(cachedHit, { ...corsHeaders, 'X-Sajag-Cache': 'HIT' })
+      }
+    } catch {
+      // proceed without cache on match failure
+    }
+  }
+
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS)
+
   try {
     const upstream = await fetch(GROQ_API_URL, {
       method: 'POST',
-      signal: AbortSignal.timeout(15000),
+      signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`,
@@ -182,17 +237,60 @@ async function handleGroqProxy(request, env) {
       body: JSON.stringify(payload),
     })
 
+    if (upstream.status === 429 || upstream.status >= 500) {
+      return jsonResponse(
+        {
+          fallback: true,
+          rateLimited: upstream.status === 429,
+          reason: upstream.status === 429 ? 'rate_limited' : 'upstream_unavailable',
+          choices: [],
+        },
+        200,
+        { ...corsHeaders, 'X-Sajag-Cache': 'BYPASS' },
+      )
+    }
+
     const responseText = await upstream.text()
+    const finalHeaders = {
+      'Content-Type': 'application/json',
+      ...SECURITY_HEADERS,
+      ...corsHeaders,
+      'X-Sajag-Cache': cacheReq ? 'MISS' : 'BYPASS',
+    }
+
+    if (cacheReq && edgeCache && upstream.ok) {
+      try {
+        const cacheResp = new Response(responseText, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': `public, max-age=${QUIZ_CACHE_TTL_SECONDS}`,
+          },
+        })
+        await edgeCache.put(cacheReq, cacheResp)
+      } catch {
+        // non-blocking cache write
+      }
+    }
+
     return new Response(responseText, {
       status: upstream.status,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Content-Type-Options': 'nosniff',
-        ...corsHeaders,
-      },
+      headers: finalHeaders,
     })
   } catch (err) {
-    return jsonResponse({ error: err?.message || 'Upstream Groq request failed' }, 502, corsHeaders)
+    const timedOut = err?.name === 'AbortError'
+    return jsonResponse(
+      {
+        fallback: true,
+        rateLimited: false,
+        reason: timedOut ? 'timeout' : 'upstream_error',
+        choices: [],
+      },
+      200,
+      { ...corsHeaders, 'X-Sajag-Cache': 'BYPASS' },
+    )
+  } finally {
+    clearTimeout(timeoutId)
   }
 }
 
@@ -485,16 +583,28 @@ export default {
       return handleScamWave(request, env)
     }
 
-    const assetResponse = await env.ASSETS.fetch(request)
+    let assetResponse = await env.ASSETS.fetch(request)
     if (
       assetResponse.status === 404 &&
       (request.method === 'GET' || request.method === 'HEAD') &&
       !url.pathname.startsWith('/api/') &&
       (request.headers.get('Accept') || '').includes('text/html')
     ) {
-      return env.ASSETS.fetch(new Request(new URL('/index.html', url), request))
+      assetResponse = await env.ASSETS.fetch(new Request(new URL('/index.html', url), request))
     }
 
-    return assetResponse
+    const extraCache = {}
+    if (url.pathname.startsWith('/assets/')) {
+      extraCache['Cache-Control'] = 'public, max-age=31536000, immutable'
+    } else if (
+      url.pathname === '/' ||
+      url.pathname === '/index.html' ||
+      url.pathname === '/sw.js' ||
+      url.pathname === '/manifest.json'
+    ) {
+      extraCache['Cache-Control'] = 'no-cache'
+    }
+
+    return withSecurityHeaders(assetResponse, extraCache)
   },
 }

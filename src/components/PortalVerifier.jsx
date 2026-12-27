@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ImposterSpotterDrill, DltHeaderInspector } from './labs/PortalVerifierModes.jsx'
+import AdaptiveQuizLab from './shared/AdaptiveQuizLab.jsx'
+import { getStrings } from '../lib/i18n.js'
 
 const MULTI_PART_TLDS = [
   'gov.in',
@@ -743,6 +745,7 @@ export default function PortalVerifier({ language = 'en', onBack }) {
           ['drill', isHindi ? '60s इम्पोस्टर ड्रिल' : '60s Imposter Spotter'],
           ['dlt', isHindi ? 'DLT SMS / डोमेन जांच' : 'DLT Header & Domain'],
           ['classic', isHindi ? 'URL निरीक्षक व डायरेक्टरी' : 'Classic Verifier'],
+          ['adaptive', getStrings(language).adaptiveQuizTab],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -760,6 +763,7 @@ export default function PortalVerifier({ language = 'en', onBack }) {
 
       {mode === 'drill' && <ImposterSpotterDrill language={language} />}
       {mode === 'dlt' && <DltHeaderInspector language={language} />}
+      {mode === 'adaptive' && <AdaptiveQuizLab siteContext="portal" language={language} />}
 
       {mode === 'classic' && (
       <>

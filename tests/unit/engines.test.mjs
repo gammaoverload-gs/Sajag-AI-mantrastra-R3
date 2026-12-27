@@ -9,12 +9,29 @@ import {
   recordRoundResult,
   getTopWeakness,
   resetProgress,
+  getSiteProgress,
+  recordSiteRound,
+  resetSiteProgress,
 } from '../../src/services/progress.js'
+import {
+  DIFFICULTY_TIERS,
+  getTimerForDifficulty,
+  clampQuestionCount,
+  generateAdaptiveQuiz,
+} from '../../src/questionAI.js'
+import {
+  SUPPORTED_LANGUAGES,
+  LANGUAGE_CODES,
+  getStrings,
+  t,
+} from '../../src/lib/i18n.js'
 import {
   getSyncedState,
   buildSyncedUrl,
   getRemediationTarget,
   recordCrossSiteEvent,
+  getSyncedLanguage,
+  setSyncedLanguage,
 } from '../../src/lib/sajagSync.js'
 import { getActiveSiteId, buildSiteLink, MOTHER_SITE, SUB_SITES } from '../../src/sites/siteConfig.js'
 
@@ -221,5 +238,107 @@ describe('Unit 5 — Cyber IQ, XP & Cross-Site Sync Math', () => {
     } finally {
       globalThis.fetch = prevFetch
     }
+  })
+})
+
+describe('Unit 6 — Per-Account Round Progression, Difficulty Timers & Dedup', () => {
+  it('isolates guest, new signed-in user, and returning user round progression', async () => {
+    await withMockStorage(() => {
+      // Guest always starts at Round 1 and never persists into signed-in accounts
+      const guestAfterWin = recordSiteRound({ userId: 'guest', isGuest: true, siteId: 'upi', round: 1, score: 5, total: 5, seenQuestionIds: ['q1'] })
+      assert.equal(guestAfterWin.unlockedRound, 2)
+      assert.equal(getSiteProgress({ userId: 'guest', isGuest: true, siteId: 'upi' }).unlockedRound, 1)
+
+      // New signed-in user starts strictly at Round 1
+      const alice0 = getSiteProgress({ userId: 'alice', isGuest: false, siteId: 'upi' })
+      assert.equal(alice0.unlockedRound, 1)
+      assert.equal(alice0.highestCompletedRound, 0)
+
+      // Scoring < 60% keeps Round 2 locked
+      const aliceFail = recordSiteRound({ userId: 'alice', isGuest: false, siteId: 'upi', round: 1, score: 2, total: 5, seenQuestionIds: ['q1'] })
+      assert.equal(aliceFail.lastRoundPassed, false)
+      assert.equal(aliceFail.unlockedRound, 1)
+
+      // Scoring >= 60% unlocks Round 2 and persists for returning user Alice
+      const alicePass = recordSiteRound({ userId: 'alice', isGuest: false, siteId: 'upi', round: 1, score: 4, total: 5, seenQuestionIds: ['q2'] })
+      assert.equal(alicePass.lastRoundPassed, true)
+      assert.equal(alicePass.unlockedRound, 2)
+      assert.equal(alicePass.highestCompletedRound, 1)
+
+      const aliceReturn = getSiteProgress({ userId: 'alice', isGuest: false, siteId: 'upi' })
+      assert.equal(aliceReturn.unlockedRound, 2)
+      assert.ok(aliceReturn.seenQuestionIds.includes('q2'))
+
+      // Separate signed-in user Bob stays isolated at Round 1
+      const bob0 = getSiteProgress({ userId: 'bob', isGuest: false, siteId: 'upi' })
+      assert.equal(bob0.unlockedRound, 1)
+      assert.equal(bob0.seenQuestionIds.length, 0)
+
+      resetSiteProgress({ userId: 'alice', isGuest: false, siteId: 'upi' })
+      assert.equal(getSiteProgress({ userId: 'alice', isGuest: false, siteId: 'upi' }).unlockedRound, 1)
+    })
+  })
+
+  it('maps exact difficulty timers and clamps questionCount to [3, 15]', () => {
+    assert.equal(DIFFICULTY_TIERS.easy.timerSeconds, 15)
+    assert.equal(DIFFICULTY_TIERS.medium.timerSeconds, 20)
+    assert.equal(DIFFICULTY_TIERS.hard.timerSeconds, 25)
+    assert.equal(DIFFICULTY_TIERS.very_hard.timerSeconds, 30)
+    assert.equal(getTimerForDifficulty(1), 15)
+    assert.equal(getTimerForDifficulty(2), 20)
+    assert.equal(getTimerForDifficulty(3), 25)
+    assert.equal(getTimerForDifficulty(4), 30)
+    assert.equal(clampQuestionCount(1), 3)
+    assert.equal(clampQuestionCount(99), 15)
+    assert.equal(clampQuestionCount(8), 8)
+    assert.equal(clampQuestionCount('bad'), 5)
+  })
+
+  it('returns deduplicated fallback MCQs across consecutive rounds when proxy is offline', async () => {
+    const prevFetch = globalThis.fetch
+    globalThis.fetch = async () => new Response('offline', { status: 503 })
+    try {
+      const r1 = await generateAdaptiveQuiz({ siteContext: 'upi', difficulty: 'easy', questionCount: 5, language: 'en', excludeIds: [] })
+      assert.equal(r1.source, 'fallback')
+      assert.equal(r1.timerSeconds, 15)
+      assert.equal(r1.questions.length, 5)
+      const r1Ids = r1.questions.map((q) => q.id)
+      const r2 = await generateAdaptiveQuiz({ siteContext: 'upi', difficulty: 'medium', questionCount: 5, language: 'hi', excludeIds: r1Ids })
+      assert.equal(r2.timerSeconds, 20)
+      assert.equal(r2.questions.length, 5)
+      const overlap = r2.questions.filter((q) => r1Ids.includes(q.id))
+      assert.equal(overlap.length, 0)
+    } finally {
+      globalThis.fetch = prevFetch
+    }
+  })
+})
+
+describe('Unit 7 — 7-Language Regional i18n Core', () => {
+  it('resolves all 7 Indian language codes with zero undefined keys', async () => {
+    const expected = ['en', 'hi', 'bn', 'ta', 'te', 'mr', 'gu']
+    assert.deepEqual(LANGUAGE_CODES, expected)
+    assert.equal(SUPPORTED_LANGUAGES.length, 7)
+
+    const enKeys = Object.keys(getStrings('en'))
+    for (const code of expected) {
+      const bundle = getStrings(code)
+      for (const key of enKeys) {
+        assert.equal(typeof bundle[key], 'string', `Missing key "${key}" for "${code}"`)
+        assert.ok(bundle[key].trim().length > 0, `Empty key "${key}" for "${code}"`)
+        assert.ok(t(code, key).length > 0)
+      }
+    }
+
+    await withMockStorage(() => {
+      assert.equal(setSyncedLanguage('ta'), 'ta')
+      assert.equal(getSyncedLanguage(), 'ta')
+      const link = buildSiteLink(SUB_SITES[1], { lang: 'gu', a11y: true })
+      assert.ok(link.includes('lang=gu'))
+      assert.ok(link.includes('a11y=1'))
+      const synced = buildSyncedUrl('https://sajag-upi.kushagrasharmaksmk.workers.dev', { lang: 'bn', a11y: true })
+      assert.ok(synced.includes('lang=bn'))
+      assert.ok(synced.includes('a11y=1'))
+    })
   })
 })

@@ -196,5 +196,26 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [react(), tailwindcss(), groqProxyPlugin(env), sajagDevApiPlugin()],
+    build: {
+      rolldownOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              if (id.includes('lucide-react')) return 'vendor-icons'
+              if (id.includes('@supabase')) return 'vendor-supabase'
+              if (id.includes('react')) return 'vendor-react'
+              return 'vendor-misc'
+            }
+            if (id.includes('/src/components/labs/') || id.includes('/src/components/')) {
+              return 'sajag-labs'
+            }
+            if (id.includes('/src/sites/')) {
+              return 'sajag-sites'
+            }
+            return undefined
+          },
+        },
+      },
+    },
   }
 })

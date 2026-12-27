@@ -248,3 +248,108 @@ describe('Contract 5 — dist/ Build Secret Hygiene', () => {
     assert.deepEqual(hits, [], `Secrets leaked in dist/: ${hits.join(', ')}`)
   })
 })
+
+describe('Contract 6 — CERT-In / GIGW Headers, 8KB Cap, Caching & Graceful Degradation', () => {
+  it('attaches full security headers on API and static responses plus optimal Cache-Control', async () => {
+    const { env } = createMockEnv({
+      ASSETS: {
+        fetch: async (req) => {
+          const p = new URL(req.url).pathname
+          return new Response('ok', { status: 200, headers: { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : 'text/html' } })
+        },
+      },
+    })
+
+    const htmlRes = await worker.fetch(new Request('https://sajag-ai.kushagrasharmaksmk.workers.dev/index.html'), env)
+    for (const h of [
+      'X-Content-Type-Options',
+      'X-Frame-Options',
+      'Referrer-Policy',
+      'Permissions-Policy',
+      'Strict-Transport-Security',
+      'Content-Security-Policy',
+    ]) {
+      assert.ok(htmlRes.headers.get(h), `Missing security header ${h}`)
+    }
+    assert.equal(htmlRes.headers.get('X-Frame-Options'), 'DENY')
+    assert.equal(htmlRes.headers.get('Cache-Control'), 'no-cache')
+
+    const swRes = await worker.fetch(new Request('https://sajag-ai.kushagrasharmaksmk.workers.dev/sw.js'), env)
+    assert.equal(swRes.headers.get('Cache-Control'), 'no-cache')
+
+    const assetRes = await worker.fetch(new Request('https://sajag-ai.kushagrasharmaksmk.workers.dev/assets/index-abc.js'), env)
+    assert.equal(assetRes.headers.get('Cache-Control'), 'public, max-age=31536000, immutable')
+  })
+
+  it('rejects payloads > 8KB with 413 and degrades cleanly on upstream 429 / AbortError timeout', async () => {
+    const { env } = createMockEnv({ GROQ_API_KEY: 'dummy' })
+
+    const over8k = await worker.fetch(
+      new Request('https://sajag.example/api/groq-chat', {
+        method: 'POST',
+        body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: 'x'.repeat(9 * 1024) }] }),
+      }),
+      env,
+    )
+    assert.equal(over8k.status, 413)
+
+    const prevFetch = globalThis.fetch
+    try {
+      // Simulate upstream 429 rate limit
+      globalThis.fetch = async () => new Response('rate limited', { status: 429 })
+      const rlRes = await worker.fetch(
+        new Request('https://sajag.example/api/groq-chat', {
+          method: 'POST',
+          headers: { 'X-Sajag-Quiz-Key': 'upi:easy:en:5' },
+          body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: 'hi' }] }),
+        }),
+        env,
+      )
+      assert.equal(rlRes.status, 200)
+      const rlBody = await rlRes.json()
+      assert.equal(rlBody.fallback, true)
+      assert.equal(rlBody.rateLimited, true)
+
+      // Simulate upstream AbortError timeout
+      globalThis.fetch = async () => {
+        const err = new Error('aborted')
+        err.name = 'AbortError'
+        throw err
+      }
+      const toRes = await worker.fetch(
+        new Request('https://sajag.example/api/groq-chat', {
+          method: 'POST',
+          body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: 'hi' }] }),
+        }),
+        env,
+      )
+      assert.equal(toRes.status, 200)
+      const toBody = await toRes.json()
+      assert.equal(toBody.fallback, true)
+      assert.equal(toBody.reason, 'timeout')
+    } finally {
+      globalThis.fetch = prevFetch
+    }
+  })
+
+  it('allows CORS across all 9 SAJAG workers.dev origins while blocking untrusted origins', async () => {
+    const { env } = createMockEnv()
+    const crossValid = await worker.fetch(
+      new Request('https://sajag-ai.kushagrasharmaksmk.workers.dev/api/groq-chat', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://sajag-upi.kushagrasharmaksmk.workers.dev' },
+      }),
+      env,
+    )
+    assert.equal(crossValid.headers.get('Access-Control-Allow-Origin'), 'https://sajag-upi.kushagrasharmaksmk.workers.dev')
+
+    const crossEvil = await worker.fetch(
+      new Request('https://sajag-ai.kushagrasharmaksmk.workers.dev/api/groq-chat', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://evil.example' },
+      }),
+      env,
+    )
+    assert.equal(crossEvil.headers.get('Access-Control-Allow-Origin'), null)
+  })
+})
