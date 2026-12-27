@@ -447,7 +447,7 @@ export default function ScamXRay({ language = 'en', onBack }) {
         body: JSON.stringify({
           model: 'openai/gpt-oss-120b',
           temperature: 0.2,
-          max_completion_tokens: 240,
+          max_completion_tokens: 600,
           reasoning_effort: 'low',
           response_format: { type: 'json_object' },
           messages: [

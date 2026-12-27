@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { recordCrossSiteEvent } from '../../lib/sajagSync.js'
 
 const WAVES = [
@@ -43,11 +43,27 @@ export function WaveDispatcherDrill({ language = 'en' }) {
   const [feedback, setFeedback] = useState(null)
   const [finished, setFinished] = useState(false)
 
+  const advanceTimerRef = useRef(null)
+  const recordedRef = useRef(false)
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current)
+    }
+  }, [])
+
   useEffect(() => {
     if (!started || finished) return
     if (timeLeft <= 0) {
+      if (advanceTimerRef.current) {
+        window.clearTimeout(advanceTimerRef.current)
+        advanceTimerRef.current = null
+      }
       setFinished(true)
-      recordCrossSiteEvent({ siteId: 'radar', xpDelta: score * 30, completedMission: 'wave-dispatcher-60s' })
+      if (!recordedRef.current) {
+        recordedRef.current = true
+        recordCrossSiteEvent({ siteId: 'radar', xpDelta: score * 30, completedMission: 'wave-dispatcher-60s' })
+      }
       return
     }
     const id = window.setTimeout(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000)
@@ -57,6 +73,11 @@ export function WaveDispatcherDrill({ language = 'en' }) {
   const current = WAVES[idx]
 
   function start() {
+    if (advanceTimerRef.current) {
+      window.clearTimeout(advanceTimerRef.current)
+      advanceTimerRef.current = null
+    }
+    recordedRef.current = false
     setStarted(true)
     setTimeLeft(60)
     setIdx(0)
@@ -71,15 +92,20 @@ export function WaveDispatcherDrill({ language = 'en' }) {
     const nextScore = correct ? score + 1 : score
     setScore(nextScore)
     setFeedback({ correct, text: `Priority channel: ${current.channel}` })
-    window.setTimeout(() => {
+    if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current)
+    advanceTimerRef.current = window.setTimeout(() => {
+      advanceTimerRef.current = null
       if (idx + 1 >= WAVES.length) {
         setFinished(true)
-        recordCrossSiteEvent({
-          siteId: 'radar',
-          xpDelta: nextScore * 30,
-          badge: nextScore === WAVES.length ? 'cyber-commander' : '',
-          completedMission: 'wave-dispatcher-60s',
-        })
+        if (!recordedRef.current) {
+          recordedRef.current = true
+          recordCrossSiteEvent({
+            siteId: 'radar',
+            xpDelta: nextScore * 30,
+            badge: nextScore === WAVES.length ? 'cyber-commander' : '',
+            completedMission: 'wave-dispatcher-60s',
+          })
+        }
       } else {
         setIdx((i) => i + 1)
         setFeedback(null)

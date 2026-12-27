@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { recordCrossSiteEvent } from '../../lib/sajagSync.js'
 
 const TRIAGE_ITEMS = [
@@ -48,12 +48,27 @@ export function XRaySpeedTriage({ language = 'en' }) {
   const [streak, setStreak] = useState(0)
   const [feedback, setFeedback] = useState(null)
   const [finished, setFinished] = useState(false)
+  const advanceTimerRef = useRef(null)
+  const recordedRef = useRef(false)
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (!started || finished) return
     if (timeLeft <= 0) {
+      if (advanceTimerRef.current) {
+        window.clearTimeout(advanceTimerRef.current)
+        advanceTimerRef.current = null
+      }
       setFinished(true)
-      recordCrossSiteEvent({ siteId: 'xray', xpDelta: score * 30, scamType: 'Fake ITR Refund', completedMission: 'xray-triage-45s' })
+      if (!recordedRef.current) {
+        recordedRef.current = true
+        recordCrossSiteEvent({ siteId: 'xray', xpDelta: score * 30, scamType: 'Fake ITR Refund', completedMission: 'xray-triage-45s' })
+      }
       return
     }
     const id = window.setTimeout(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000)
@@ -63,6 +78,11 @@ export function XRaySpeedTriage({ language = 'en' }) {
   const current = TRIAGE_ITEMS[idx]
 
   function start() {
+    if (advanceTimerRef.current) {
+      window.clearTimeout(advanceTimerRef.current)
+      advanceTimerRef.current = null
+    }
+    recordedRef.current = false
     setStarted(true)
     setTimeLeft(45)
     setIdx(0)
@@ -80,16 +100,21 @@ export function XRaySpeedTriage({ language = 'en' }) {
     setScore(nextScore)
     setStreak(nextStreak)
     setFeedback({ correct, text: current.why })
-    window.setTimeout(() => {
+    if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current)
+    advanceTimerRef.current = window.setTimeout(() => {
+      advanceTimerRef.current = null
       if (idx + 1 >= TRIAGE_ITEMS.length) {
         setFinished(true)
-        recordCrossSiteEvent({
-          siteId: 'xray',
-          xpDelta: nextScore * 30 + nextStreak * 10,
-          scamType: 'Fake ITR Refund',
-          badge: nextScore === 5 ? 'xray-triage-pro' : '',
-          completedMission: 'xray-triage-45s',
-        })
+        if (!recordedRef.current) {
+          recordedRef.current = true
+          recordCrossSiteEvent({
+            siteId: 'xray',
+            xpDelta: nextScore * 30 + nextStreak * 10,
+            scamType: 'Fake ITR Refund',
+            badge: nextScore === 5 ? 'xray-triage-pro' : '',
+            completedMission: 'xray-triage-45s',
+          })
+        }
       } else {
         setIdx((i) => i + 1)
         setFeedback(null)

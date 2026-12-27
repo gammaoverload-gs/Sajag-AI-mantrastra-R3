@@ -256,9 +256,14 @@ export default function SeniorVoiceGame({ onBack }) {
           }
 
           let settled = false;
+          let safetyTimer = null;
           const finish = () => {
             if (settled) return;
             settled = true;
+            if (safetyTimer) {
+              window.clearTimeout(safetyTimer);
+              safetyTimer = null;
+            }
             if (sessionRef.current === activeSession) {
               speakingRef.current = false;
               setIsSpeaking(false);
@@ -281,7 +286,7 @@ export default function SeniorVoiceGame({ onBack }) {
 
           // Safety timeout in case a browser never fires onend
           const approxMs = Math.max(4000, Math.min(18000, text.length * 110));
-          window.setTimeout(finish, approxMs);
+          safetyTimer = window.setTimeout(finish, approxMs);
         } catch {
           speakingRef.current = false;
           setIsSpeaking(false);
@@ -306,7 +311,7 @@ export default function SeniorVoiceGame({ onBack }) {
   const handleBackClick = useCallback(() => {
     sessionRef.current += 1;
     stopAudioAndMic();
-    onBack();
+    onBack?.();
   }, [stopAudioAndMic, onBack]);
 
   function handleSelectLanguage(langKey) {

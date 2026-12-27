@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { recordCrossSiteEvent } from '../../lib/sajagSync.js'
 
 const STORY_NODES = [
@@ -31,6 +31,13 @@ export function DigitalArrestCounter({ language = 'en' }) {
   const [score, setScore] = useState(0)
   const [feedback, setFeedback] = useState(null)
   const [done, setDone] = useState(false)
+  const advanceTimerRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current)
+    }
+  }, [])
 
   const node = STORY_NODES[step]
 
@@ -39,7 +46,9 @@ export function DigitalArrestCounter({ language = 'en' }) {
     const nextScore = opt.safe ? score + 1 : score
     setScore(nextScore)
     setFeedback(opt)
-    window.setTimeout(() => {
+    if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current)
+    advanceTimerRef.current = window.setTimeout(() => {
+      advanceTimerRef.current = null
       if (step + 1 >= STORY_NODES.length) {
         setDone(true)
         recordCrossSiteEvent({
@@ -58,6 +67,10 @@ export function DigitalArrestCounter({ language = 'en' }) {
   }
 
   function reset() {
+    if (advanceTimerRef.current) {
+      window.clearTimeout(advanceTimerRef.current)
+      advanceTimerRef.current = null
+    }
     setStep(0)
     setScore(0)
     setFeedback(null)

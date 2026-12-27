@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { recordCrossSiteEvent } from '../../lib/sajagSync.js'
 
 const IMPOSTER_CASES = [
@@ -129,12 +129,27 @@ export function ImposterSpotterDrill({ language = 'en' }) {
   const [score, setScore] = useState(0)
   const [feedback, setFeedback] = useState(null)
   const [finished, setFinished] = useState(false)
+  const advanceTimerRef = useRef(null)
+  const recordedRef = useRef(false)
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (!started || finished) return
     if (timeLeft <= 0) {
+      if (advanceTimerRef.current) {
+        window.clearTimeout(advanceTimerRef.current)
+        advanceTimerRef.current = null
+      }
       setFinished(true)
-      recordCrossSiteEvent({ siteId: 'portal', xpDelta: score * 25, scamType: 'Fake ITR Refund', completedMission: 'imposter-spotter' })
+      if (!recordedRef.current) {
+        recordedRef.current = true
+        recordCrossSiteEvent({ siteId: 'portal', xpDelta: score * 25, scamType: 'Fake ITR Refund', completedMission: 'imposter-spotter' })
+      }
       return
     }
     const id = window.setTimeout(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000)
@@ -144,6 +159,11 @@ export function ImposterSpotterDrill({ language = 'en' }) {
   const current = IMPOSTER_CASES[idx]
 
   function start() {
+    if (advanceTimerRef.current) {
+      window.clearTimeout(advanceTimerRef.current)
+      advanceTimerRef.current = null
+    }
+    recordedRef.current = false
     setStarted(true)
     setTimeLeft(60)
     setIdx(0)
@@ -158,15 +178,20 @@ export function ImposterSpotterDrill({ language = 'en' }) {
     const nextScore = correct ? score + 1 : score
     setScore(nextScore)
     setFeedback({ correct, text: current.why })
-    window.setTimeout(() => {
+    if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current)
+    advanceTimerRef.current = window.setTimeout(() => {
+      advanceTimerRef.current = null
       if (idx + 1 >= IMPOSTER_CASES.length) {
         setFinished(true)
-        recordCrossSiteEvent({
-          siteId: 'portal',
-          xpDelta: nextScore * 25,
-          badge: nextScore === IMPOSTER_CASES.length ? 'imposter-spotter-pro' : '',
-          completedMission: 'imposter-spotter',
-        })
+        if (!recordedRef.current) {
+          recordedRef.current = true
+          recordCrossSiteEvent({
+            siteId: 'portal',
+            xpDelta: nextScore * 25,
+            badge: nextScore === IMPOSTER_CASES.length ? 'imposter-spotter-pro' : '',
+            completedMission: 'imposter-spotter',
+          })
+        }
       } else {
         setIdx((i) => i + 1)
         setFeedback(null)

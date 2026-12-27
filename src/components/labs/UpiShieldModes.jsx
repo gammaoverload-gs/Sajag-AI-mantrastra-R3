@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { recordCrossSiteEvent } from '../../lib/sajagSync.js'
 
 const BLITZ_CASES = [
@@ -140,18 +140,33 @@ export function UpiBlitzDrill({ language = 'en' }) {
   const [streak, setStreak] = useState(0)
   const [feedback, setFeedback] = useState(null)
   const [finished, setFinished] = useState(false)
+  const advanceTimerRef = useRef(null)
+  const recordedRef = useRef(false)
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (!started || finished) return
     if (timeLeft <= 0) {
+      if (advanceTimerRef.current) {
+        window.clearTimeout(advanceTimerRef.current)
+        advanceTimerRef.current = null
+      }
       setFinished(true)
-      recordCrossSiteEvent({
-        siteId: 'upi',
-        xpDelta: score * 25,
-        scamType: 'UPI Collect / KYC',
-        badge: score >= 5 ? 'upi-blitz-pro' : '',
-        completedMission: 'upi-blitz-60s',
-      })
+      if (!recordedRef.current) {
+        recordedRef.current = true
+        recordCrossSiteEvent({
+          siteId: 'upi',
+          xpDelta: score * 25,
+          scamType: 'UPI Collect / KYC',
+          badge: score >= 5 ? 'upi-blitz-pro' : '',
+          completedMission: 'upi-blitz-60s',
+        })
+      }
       return
     }
     const id = window.setTimeout(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000)
@@ -161,6 +176,11 @@ export function UpiBlitzDrill({ language = 'en' }) {
   const current = BLITZ_CASES[idx]
 
   function handleStart() {
+    if (advanceTimerRef.current) {
+      window.clearTimeout(advanceTimerRef.current)
+      advanceTimerRef.current = null
+    }
+    recordedRef.current = false
     setStarted(true)
     setTimeLeft(60)
     setIdx(0)
@@ -179,17 +199,22 @@ export function UpiBlitzDrill({ language = 'en' }) {
     setStreak(nextStreak)
     setFeedback({ correct, text: isHindi ? current.reasonHi : current.reasonEn })
 
-    window.setTimeout(() => {
+    if (advanceTimerRef.current) window.clearTimeout(advanceTimerRef.current)
+    advanceTimerRef.current = window.setTimeout(() => {
+      advanceTimerRef.current = null
       if (idx + 1 >= BLITZ_CASES.length) {
         setFinished(true)
-        recordCrossSiteEvent({
-          siteId: 'upi',
-          xpDelta: nextScore * 25 + nextStreak * 10,
-          weakSpot: correct ? '' : 'greed',
-          scamType: 'UPI Collect / KYC',
-          badge: nextScore >= 5 ? 'upi-blitz-pro' : '',
-          completedMission: 'upi-blitz-60s',
-        })
+        if (!recordedRef.current) {
+          recordedRef.current = true
+          recordCrossSiteEvent({
+            siteId: 'upi',
+            xpDelta: nextScore * 25 + nextStreak * 10,
+            weakSpot: correct ? '' : 'greed',
+            scamType: 'UPI Collect / KYC',
+            badge: nextScore >= 5 ? 'upi-blitz-pro' : '',
+            completedMission: 'upi-blitz-60s',
+          })
+        }
       } else {
         setIdx((i) => i + 1)
         setFeedback(null)
