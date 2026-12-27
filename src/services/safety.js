@@ -123,10 +123,10 @@ export function redactDigitsAndNumberWords(rawText = '') {
   const redactions = [...base.redactions]
   const text = normalizeDevanagariDigits(base.sanitizedText)
 
-  const rawTokens = text.match(/[A-Za-z]+|[\u0900-\u097F]+|[0-9]+|[^\sA-Za-z0-9\u0900-\u097F]+|\s+/g) || []
+  const rawTokens = text.match(/[A-Za-z]+|\p{Script=Devanagari}+|[0-9]+|[^\sA-Za-z0-9\p{Script=Devanagari}]+|\s+/gu) || []
   const wordIndices = []
   rawTokens.forEach((tok, idx) => {
-    if (/^[A-Za-z]+$|^[\u0900-\u097F]+$|^[0-9]+$/.test(tok)) wordIndices.push(idx)
+    if (/^[A-Za-z]+$|^\p{Script=Devanagari}+$|^[0-9]+$/u.test(tok)) wordIndices.push(idx)
   })
   const wordPosMap = new Map()
   wordIndices.forEach((tokIdx, pos) => wordPosMap.set(tokIdx, pos))

@@ -752,7 +752,7 @@ export default function MotherPortal({
                       <a
                         href={app.path}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="mp-btn mp-btn-sm"
                         title={t.newTabTitle}
                         aria-label={`${app.nameEn} — ${t.newTabTitle}`}
