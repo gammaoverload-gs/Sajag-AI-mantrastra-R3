@@ -282,14 +282,36 @@ async function copyTextSafe(text) {
   }
 }
 
+const EMERGENCY_STEPS_KEY = 'sajag_emergency_steps_v1'
+const EMERGENCY_EVIDENCE_KEY = 'sajag_emergency_evidence_v1'
+
+function readStoredChecks(key) {
+  try {
+    if (typeof localStorage === 'undefined') return {}
+    const parsed = JSON.parse(localStorage.getItem(key) || '{}')
+    return parsed && typeof parsed === 'object' ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+function writeStoredChecks(key, value) {
+  try {
+    if (typeof localStorage === 'undefined') return
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export default function EmergencyKit({ language = 'en', onBack }) {
   const isHindi = language === 'hi'
   const t = isHindi ? COPY.hi : COPY.en
 
   const [mode, setMode] = useState('drill') // classic | drill | tool
   const [activeId, setActiveId] = useState('money')
-  const [checkedSteps, setCheckedSteps] = useState({})
-  const [checkedEvidence, setCheckedEvidence] = useState({})
+  const [checkedSteps, setCheckedSteps] = useState(() => readStoredChecks(EMERGENCY_STEPS_KEY))
+  const [checkedEvidence, setCheckedEvidence] = useState(() => readStoredChecks(EMERGENCY_EVIDENCE_KEY))
   const [copiedId, setCopiedId] = useState(null)
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [speechNotice, setSpeechNotice] = useState('')
@@ -340,11 +362,19 @@ export default function EmergencyKit({ language = 'en', onBack }) {
   }
 
   function toggleStep(stepId) {
-    setCheckedSteps((prev) => ({ ...prev, [stepId]: !prev[stepId] }))
+    setCheckedSteps((prev) => {
+      const next = { ...prev, [stepId]: !prev[stepId] }
+      writeStoredChecks(EMERGENCY_STEPS_KEY, next)
+      return next
+    })
   }
 
   function toggleEvidence(itemId) {
-    setCheckedEvidence((prev) => ({ ...prev, [itemId]: !prev[itemId] }))
+    setCheckedEvidence((prev) => {
+      const next = { ...prev, [itemId]: !prev[itemId] }
+      writeStoredChecks(EMERGENCY_EVIDENCE_KEY, next)
+      return next
+    })
   }
 
   function handleResetActiveSteps() {
@@ -353,6 +383,7 @@ export default function EmergencyKit({ language = 'en', onBack }) {
       for (const step of activeSituation.steps) {
         delete next[step.id]
       }
+      writeStoredChecks(EMERGENCY_STEPS_KEY, next)
       return next
     })
   }
@@ -733,15 +764,26 @@ export default function EmergencyKit({ language = 'en', onBack }) {
                     {isHindi ? item.noteHi : item.noteEn}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  className="brutal-btn btn-surface"
-                  onClick={() => handleCopyHelpline(item)}
-                  style={{ width: '100%', padding: '8px 12px', fontSize: '12px' }}
-                >
-                  <CopyIcon />
-                  <span>{copiedId === item.id ? t.copiedBtn : t.copyBtn}</span>
-                </button>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', width: '100%' }}>
+                  {String(item.value).trim() === '1930' && (
+                    <a
+                      href="tel:1930"
+                      className="brutal-btn btn-danger"
+                      style={{ flex: '1 1 110px', padding: '8px 12px', fontSize: '12px', textDecoration: 'none' }}
+                    >
+                      {isHindi ? '📞 1930 कॉल करें' : '📞 Call 1930'}
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    className="brutal-btn btn-surface"
+                    onClick={() => handleCopyHelpline(item)}
+                    style={{ flex: '1 1 110px', padding: '8px 12px', fontSize: '12px' }}
+                  >
+                    <CopyIcon />
+                    <span>{copiedId === item.id ? t.copiedBtn : t.copyBtn}</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>

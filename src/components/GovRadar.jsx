@@ -135,6 +135,32 @@ const COHORTS = [
       telegram_jobs: 81,
     },
   },
+  {
+    id: 'shopkeeper',
+    en: 'Shopkeepers (UPI)',
+    hi: 'दुकानदार (UPI)',
+    baselines: {
+      digital_arrest: 34,
+      fake_itr: 46,
+      lookalike_rti: 22,
+      apk_malware: 58,
+      upi_kyc: 86,
+      telegram_jobs: 24,
+    },
+  },
+  {
+    id: 'homemaker',
+    en: 'Homemakers (Family)',
+    hi: 'गृहिणियां (परिवार)',
+    baselines: {
+      digital_arrest: 72,
+      fake_itr: 31,
+      lookalike_rti: 25,
+      apk_malware: 69,
+      upi_kyc: 63,
+      telegram_jobs: 64,
+    },
+  },
 ]
 
 const COPY = {

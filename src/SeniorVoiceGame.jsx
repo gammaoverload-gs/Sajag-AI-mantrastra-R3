@@ -673,6 +673,14 @@ export default function SeniorVoiceGame({ onBack }) {
               <div className="svg-otp-code">{PRACTICE_OTP}</div>
             </div>
 
+            {typeof window !== 'undefined' && !window.speechSynthesis && (
+              <div className="svg-fallback-note" role="status" style={{ marginBottom: 8 }}>
+                {language === 'hi'
+                  ? 'ऑडियो आवाज़ उपलब्ध नहीं है — कृपया नीचे दिए गए सबटाइटल पढ़कर जवाब दें।'
+                  : 'Voice audio unavailable on this device — follow the live subtitles below.'}
+              </div>
+            )}
+
             {/* Call transcript */}
             <div className="svg-transcript" aria-live="polite">
               {history.map((msg, idx) => (

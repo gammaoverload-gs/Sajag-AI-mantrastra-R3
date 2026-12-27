@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { recordCrossSiteEvent } from '../lib/sajagSync.js'
 import { UpiBlitzDrill, UpiPayloadDecoder } from './labs/UpiShieldModes.jsx'
 
 const ROUNDS = [
@@ -314,6 +315,14 @@ export default function UpiSandbox({ language = 'en', onComplete, onBack }) {
   function handleNext() {
     if (roundIndex + 1 >= ROUNDS.length) {
       setFinished(true)
+      recordCrossSiteEvent({
+        siteId: 'upi',
+        xpDelta: score * 20,
+        weakSpot: score < 4 ? 'greed' : '',
+        scamType: 'UPI Collect / KYC',
+        badge: score === ROUNDS.length ? 'upi-shield-ace' : '',
+        completedMission: score >= 3 ? 'upi-blitz-60s' : '',
+      })
       onComplete?.({
         score,
         total: ROUNDS.length,

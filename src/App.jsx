@@ -802,9 +802,12 @@ function TrapOpsApp({
             {/* Top HUD Bar */}
             <header aria-label="Game status" className="gp-hud">
               <div className="gp-hud-chips">
-                <div className={`gp-chip gp-chip-timer ${timeLeft <= 5 && !answered ? 'gp-chip-timer-urgent' : ''}`}>
+                <div
+                  className={`gp-chip gp-chip-timer ${timeLeft <= 5 && !answered ? 'gp-chip-timer-urgent' : ''}`}
+                  aria-live={timeLeft <= 5 && !answered ? 'assertive' : 'off'}
+                >
                   <Timer size={18} strokeWidth={2.5} aria-hidden="true" />
-                  <span>{timeLeft}s</span>
+                  <span>{timeLeft}s{timeLeft <= 5 && !answered ? ' • HURRY' : ''}</span>
                 </div>
 
                 <div className={`gp-chip gp-chip-shield ${shield <= 35 ? 'gp-chip-shield-low' : ''}`}>

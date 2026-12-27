@@ -101,6 +101,8 @@ const OFFICIAL_PORTALS = [
 
 const TEST_CHIPS = [
   'https://incometax.gov.in',
+  'https://parivahan-gov-in.xyz',
+  'https://incometax.gov.in.kyc-update.com',
   'https://incometax-refund-gov.in',
   'https://rtionline-apply.org',
   'https://parivahan.gov.in',
@@ -307,6 +309,8 @@ function analyzePortalUrl(rawInput, t) {
   const hasApk = /\.apk(?:$|[/?#])/i.test(pathname + parsed.search)
   const hasHyphenGovSpoof = /-gov(?:\.|$)|-nic(?:\.|$)|gov-|nic-/i.test(hostname) && !isGovtTld
   const embeddedGovtTrick = /\.(?:gov|nic)\.in\./i.test(hostname) && !isGovtTld
+  const hasHomoglyphTrick =
+    hostname.includes('xn--') || [...hostname].some((ch) => ch.charCodeAt(0) > 127)
 
   const matchedOfficial = OFFICIAL_PORTALS.find(
     (p) => hostname === p.domain || hostname.endsWith(`.${p.domain}`),
@@ -331,6 +335,12 @@ function analyzePortalUrl(rawInput, t) {
     warnings.push({
       en: 'Fake subdomain trick — ".gov.in" appears in the middle, NOT at the end of the hostname.',
       hi: 'नकली सब-डोमेन चाल — ".gov.in" बीच में लिखा है, डोमेन के अंत में नहीं।',
+    })
+  }
+  if (hasHomoglyphTrick) {
+    warnings.push({
+      en: 'Punycode / lookalike character trick detected (IDN homoglyph) — visually mimics an official domain using non-standard letters.',
+      hi: 'प्यूनिकोड / मिलते-जुलते नकली अक्षरों (IDN homoglyph) की चाल मिली — यह गैर-मानक अक्षरों से असली वेबसाइट जैसी दिखने की कोशिश करती है।',
     })
   }
   if (hasHyphenGovSpoof) {
@@ -365,6 +375,7 @@ function analyzePortalUrl(rawInput, t) {
   const isDangerous =
     hasUserinfo ||
     embeddedGovtTrick ||
+    hasHomoglyphTrick ||
     hasHyphenGovSpoof ||
     hasApk ||
     (!isGovtTld && Boolean(impersonatedPortal)) ||

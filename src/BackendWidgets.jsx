@@ -52,22 +52,31 @@ export function MessageScannerBox() {
     e.preventDefault();
     if (!rawMessage.trim()) return;
     setShareState('');
-    const result = await analyzeSuspiciousMessage(rawMessage, senderName || 'Suspicious Sender');
-    setAnalysis(result);
+    try {
+      const result = await analyzeSuspiciousMessage(rawMessage, senderName || 'Suspicious Sender');
+      setAnalysis(result);
+    } catch {
+      setShareState('Could not analyze right now. Please try again.');
+    }
   }
 
   async function handleShare() {
-    if (!analysis?.playableTrap) return;
+    if (!analysis?.playableTrap || sharing) return;
     setSharing(true);
     setShareState('');
-    const res = await saveCommunityTrap(analysis.playableTrap);
-    setSharing(false);
-    if (res.ok) {
-      setShareState('Shared safely to community traps.');
-    } else if (res.fallback) {
-      setShareState('Supabase not configured yet — message analyzed locally only.');
-    } else {
-      setShareState('Could not share right now. Please try again later.');
+    try {
+      const res = await saveCommunityTrap(analysis.playableTrap);
+      if (res.ok) {
+        setShareState('Shared safely to community traps.');
+      } else if (res.fallback) {
+        setShareState('Supabase not configured yet — message analyzed locally only.');
+      } else {
+        setShareState('Could not share right now. Please try again later.');
+      }
+    } catch {
+      setShareState('Message analyzed locally only.');
+    } finally {
+      setSharing(false);
     }
   }
 
@@ -101,7 +110,7 @@ export function MessageScannerBox() {
           />
         </div>
         <div className="bw-actions">
-          <button type="submit" className="bw-btn bw-btn-primary">
+          <button type="submit" className="bw-btn bw-btn-primary" disabled={!rawMessage.trim()}>
             Analyze Message
           </button>
         </div>
@@ -178,24 +187,39 @@ export function ScamChatBox({ scenario }) {
     const nextHistory = [...history, { role: 'user', text }];
     setHistory(nextHistory);
 
-    const reply = await sendScamChatMessage({
-      scenario,
-      history,
-      userMessage: text,
-    });
+    try {
+      const reply = await sendScamChatMessage({
+        scenario,
+        history,
+        userMessage: text,
+      });
 
-    setHistory([
-      ...nextHistory,
-      {
-        role: 'scammer',
-        text: reply.reply,
-        tacticUsed: reply.tacticUsed,
-        userVulnerability: reply.userVulnerability,
-        coachHint: reply.coachHint,
-        source: reply.source,
-      },
-    ]);
-    setSending(false);
+      setHistory([
+        ...nextHistory,
+        {
+          role: 'scammer',
+          text: reply.reply,
+          tacticUsed: reply.tacticUsed,
+          userVulnerability: reply.userVulnerability,
+          coachHint: reply.coachHint,
+          source: reply.source,
+        },
+      ]);
+    } catch {
+      setHistory([
+        ...nextHistory,
+        {
+          role: 'scammer',
+          text: 'Our verification desk is busy. Confirm quickly on verify-desk.example or share your demo code.',
+          tacticUsed: scenario?.triggerType || 'urgency',
+          userVulnerability: 'hesitant',
+          coachHint: 'Fallback mode active: notice how urgency pressures you to stop thinking.',
+          source: 'sandbox-scripted',
+        },
+      ]);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -234,6 +258,15 @@ export function ScamChatBox({ scenario }) {
             {msg.coachHint && <p className="bw-coach-hint">Tip: {msg.coachHint}</p>}
           </div>
         ))}
+        {sending && (
+          <div className="bw-msg bw-msg-scammer" aria-live="polite">
+            <div className="bw-msg-meta">
+              <span>Simulator</span>
+              <span className="bw-badge bw-badge-yellow">TYPING...</span>
+            </div>
+            <div>Preparing next pressure tactic...</div>
+          </div>
+        )}
       </div>
 
       <form className="bw-chat-form" onSubmit={handleSend}>
@@ -244,7 +277,7 @@ export function ScamChatBox({ scenario }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
         />
-        <button type="submit" className="bw-btn bw-btn-primary" disabled={sending}>
+        <button type="submit" className="bw-btn bw-btn-primary" disabled={sending || !input.trim()}>
           {sending ? 'Sending...' : 'Send'}
         </button>
       </form>

@@ -8,6 +8,7 @@ const PERMISSION_RULES = [
   { key: 'SYSTEM_ALERT_WINDOW', weight: 24, desc: 'Draws fake login/PIN overlays over real bank apps.' },
   { key: 'DEVICE_ADMIN', weight: 26, desc: 'Blocks normal app uninstall to keep attacker persistence.' },
   { key: 'REQUEST_INSTALL_PACKAGES', weight: 18, desc: 'Silently drops additional malicious APKs.' },
+  { key: 'RECEIVE_BOOT_COMPLETED', weight: 16, desc: 'Auto-starts silently every time the phone restarts.' },
   { key: 'READ_CONTACTS', weight: 14, desc: 'Steals family numbers to spread the trap further.' },
   { key: 'READ_CALL_LOG', weight: 10, desc: 'Tracks bank/helpline call patterns.' },
 ]
@@ -310,8 +311,14 @@ export function ApkRiskScorer({ language = 'en' }) {
       <div style={{ border: '3px solid #111111', padding: '14px', background: analysis.dangerScore >= 70 ? '#fee2e2' : analysis.dangerScore >= 35 ? '#FACC15' : '#dcfce7' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
           <strong style={{ fontSize: '15px' }}>Danger Score: {analysis.dangerScore}/100</strong>
-          <span className="badge badge-white">
-            {analysis.dangerScore >= 70 ? 'CRITICAL MALWARE' : analysis.dangerScore >= 35 ? 'SUSPICIOUS' : 'LOW RISK'}
+          <span
+            className="badge"
+            style={{
+              background: analysis.dangerScore >= 70 ? '#DC2626' : analysis.dangerScore >= 35 ? '#111111' : '#15803D',
+              color: analysis.dangerScore >= 70 ? '#FFFFFF' : analysis.dangerScore >= 35 ? '#FACC15' : '#FFFFFF',
+            }}
+          >
+            {analysis.dangerScore >= 70 ? 'CRITICAL' : analysis.dangerScore >= 35 ? 'HIGH RISK' : 'SAFE'}
           </span>
         </div>
         {analysis.findings.length > 0 && (
@@ -320,6 +327,13 @@ export function ApkRiskScorer({ language = 'en' }) {
               <li key={i}>{f}</li>
             ))}
           </ul>
+        )}
+        {analysis.dangerScore >= 35 && (
+          <div style={{ marginTop: '10px', border: '2px solid #111111', background: '#FFFFFF', color: '#111111', padding: '10px', fontSize: '12px', fontWeight: 700, lineHeight: 1.45 }}>
+            {isHindi
+              ? 'गलती से इंस्टॉल हो जाए तो: 1) तुरंत Airplane Mode चालू करें  2) ऐप Uninstall करें  3) Accessibility / Device Admin अनुमति हटाएं  4) दूसरे साफ फोन से 1930 पर कॉल करें।'
+              : 'If already installed: 1) Turn ON Airplane Mode immediately  2) Uninstall the app  3) Revoke Accessibility / Device Admin rights  4) Call 1930 from a clean phone.'}
+          </div>
         )}
       </div>
     </div>

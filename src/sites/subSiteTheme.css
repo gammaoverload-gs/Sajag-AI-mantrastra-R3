@@ -127,14 +127,23 @@
 }
 
 .sajag-ss-btn:hover {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--ink);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
   background: var(--accent-soft);
 }
 
 .sajag-ss-btn:active {
   transform: translate(3px, 3px);
   box-shadow: 0 0 0 var(--ink);
+}
+
+.sajag-subsite button:focus-visible,
+.sajag-subsite a:focus-visible,
+.sajag-subsite input:focus-visible,
+.sajag-subsite textarea:focus-visible,
+.sajag-subsite select:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
 }
 
 /* Slim TrapOps-style 3-column case-file stat strip */

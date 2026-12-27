@@ -128,9 +128,35 @@ function downloadCertificatePng({ name, cyberIq, rank, missionsCount, verificati
 export default function CertificateCard({ defaultName = '', cyberIq = 100, missionsCount = 0, language = 'en' }) {
   const isHindi = language === 'hi'
   const [name, setName] = useState(defaultName || '')
+  const [nameError, setNameError] = useState('')
   const unlocked = missionsCount >= 3
   const rank = getRank(cyberIq, missionsCount)
   const verificationId = makeVerificationId(name || defaultName || 'Citizen', cyberIq, missionsCount)
+  const issuedDate = new Date().toLocaleDateString(isHindi ? 'hi-IN' : 'en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+
+  function handleDownload() {
+    const cleaned = name.trim() || defaultName.trim()
+    if (cleaned.length < 2) {
+      setNameError(
+        isHindi
+          ? 'कृपया प्रमाणपत्र के लिए कम से कम 2 अक्षरों का नाम लिखें।'
+          : 'Please enter a name (at least 2 characters) for your certificate.',
+      )
+      return
+    }
+    setNameError('')
+    downloadCertificatePng({
+      name: cleaned,
+      cyberIq,
+      rank,
+      missionsCount,
+      verificationId,
+    })
+  }
 
   return (
     <section
@@ -215,13 +241,18 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
         <input
           type="text"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          maxLength={48}
+          onChange={(e) => {
+            setName(e.target.value)
+            if (nameError) setNameError('')
+          }}
           placeholder={isHindi ? 'प्रमाणपत्र पर दिखने वाला नाम' : 'Enter your name for the certificate'}
+          aria-invalid={Boolean(nameError)}
           style={{
             flex: '1 1 220px',
             padding: '10px 12px',
             borderRadius: 0,
-            border: '2px solid #111111',
+            border: `2px solid ${nameError ? '#DC2626' : '#111111'}`,
             background: '#F5F2E8',
             color: '#111111',
             fontFamily: "var(--ms-font-mono, 'Space Mono', monospace)",
@@ -233,26 +264,27 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
           type="button"
           className="ms-btn ms-btn-primary"
           disabled={!unlocked}
-          onClick={() =>
-            downloadCertificatePng({
-              name: name.trim() || defaultName || 'Citizen Defender',
-              cyberIq,
-              rank,
-              missionsCount,
-              verificationId,
-            })
-          }
+          onClick={handleDownload}
         >
           {isHindi ? 'प्रमाणपत्र PNG डाउनलोड करें' : 'Download Cyber Readiness Certificate'}
         </button>
       </div>
 
+      {nameError && (
+        <div role="alert" style={{ fontSize: '11px', fontWeight: 700, color: '#7F1D1D', background: '#FEE2E2', border: '2px solid #111111', padding: '6px 10px' }}>
+          {nameError}
+        </div>
+      )}
+
       <div style={{ fontSize: '11px', color: '#374151', fontWeight: 700, display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
         <span style={{ background: '#FACC15', border: '2px solid #111111', padding: '2px 8px', color: '#111111' }}>
-          RANK: {rank}
+          {isHindi ? 'रैंक' : 'RANK'}: {rank}
         </span>
         <span style={{ background: '#F5F2E8', border: '2px solid #111111', padding: '2px 8px', color: '#111111' }}>
-          ID: {verificationId}
+          {isHindi ? 'आईडी' : 'ID'}: {verificationId}
+        </span>
+        <span style={{ background: '#F5F2E8', border: '2px solid #111111', padding: '2px 8px', color: '#111111' }}>
+          {isHindi ? 'जारी तिथि' : 'ISSUED'}: {issuedDate}
         </span>
       </div>
     </section>

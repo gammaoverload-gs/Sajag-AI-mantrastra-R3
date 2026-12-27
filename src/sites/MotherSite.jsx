@@ -50,6 +50,16 @@ const CARD_STRIPE_BG = {
   radar: '#1D4ED8',
 }
 
+const SITE_MISSIONS = {
+  upi: ['upi-blitz-60s'],
+  apk: ['apk-hunter-60s'],
+  xray: ['xray-triage-45s'],
+  portal: ['imposter-spotter'],
+  emergency: ['golden-hour-drill'],
+  family: ['digital-arrest-counter'],
+  radar: ['wave-dispatcher-60s'],
+}
+
 const COPY = {
   en: {
     bootText: 'Starting SAJAG AI...',
@@ -76,11 +86,23 @@ const COPY = {
     consoleSub: 'Each card opens an independent, dedicated web application with its own theme and purpose.',
     signOut: 'Sign Out',
     openSite: 'Open Website ↗',
+    checkingServices: 'CHECKING 9 SERVICES...',
+    servicesOnline: 'SERVICES ONLINE',
+    refreshHealthTitle: 'Refresh ecosystem health',
+    tickerAria: 'Live India Scam Telemetry Ticker',
+    tickerLabel: 'LIVE INDIA TELEMETRY:',
+    avgIqLabel: 'Avg IQ:',
+    waveEnd: 'End Simulation',
+    waveActive: '● Scam Wave Active',
+    waveStart: 'Simulate Scam Wave',
+    waveFallbackHeadline: 'LIVE ALERT: Fake Electricity KYC + UPI Collect Surge — heightened simulated scam activity.',
+    statusCleared: '✓ CLEARED',
+    statusVisited: '● VISITED',
     footer: 'SAJAG AI Network • Educational Cyber Defense • Helpline: 1930 / cybercrime.gov.in',
   },
   hi: {
     bootText: 'सजग AI शुरू हो रहा है...',
-    brandSub: 'CASE // साइबर सुरक्षा नेटवर्क',
+    brandSub: 'केस // साइबर सुरक्षा नेटवर्क',
     heroBadge: 'भारत का साइबर टीका // केस निर्देशिका',
     heroTitle: 'सजग AI — भारत का साइबर सुरक्षा इकोसिस्टम',
     heroDesc:
@@ -103,6 +125,18 @@ const COPY = {
     consoleSub: 'हर कार्ड एक अलग, समर्पित साइबर सुरक्षा वेबसाइट खोलता है।',
     signOut: 'लॉग आउट',
     openSite: 'वेबसाइट खोलें ↗',
+    checkingServices: '9 सेवाओं की जांच...',
+    servicesOnline: 'सेवाएं ऑनलाइन',
+    refreshHealthTitle: 'इकोसिस्टम स्वास्थ्य रिफ्रेश करें',
+    tickerAria: 'लाइव भारत स्कैम टेलीमेट्री टिकर',
+    tickerLabel: 'लाइव भारत स्कैम ट्रेंड्स:',
+    avgIqLabel: 'औसत IQ:',
+    waveEnd: 'अलर्ट बंद करें',
+    waveActive: '● स्कैम वेव सक्रिय',
+    waveStart: 'स्कैम वेव डेमो चलाएं',
+    waveFallbackHeadline: 'लाइव अलर्ट: नकली बिजली KYC + UPI कलेक्ट रिक्वेस्ट — सिम्युलेटेड स्कैम गतिविधि सक्रिय।',
+    statusCleared: '✓ पूर्ण',
+    statusVisited: '● विज़िट किया',
     footer: 'सजग AI नेटवर्क • शैक्षिक साइबर सुरक्षा • हेल्पलाइन: 1930 / cybercrime.gov.in',
   },
 }
@@ -166,7 +200,17 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
   const [telemetry, setTelemetry] = useState(null)
   const [scamWave, setScamWave] = useState({ active: false, label: '', headline: '' })
   const [waveBusy, setWaveBusy] = useState(false)
-  const syncedState = useMemo(() => getSyncedState(), [])
+  const [syncedState, setSyncedState] = useState(() => getSyncedState())
+
+  useEffect(() => {
+    const refreshSync = () => setSyncedState(getSyncedState())
+    window.addEventListener('focus', refreshSync)
+    document.addEventListener('visibilitychange', refreshSync)
+    return () => {
+      window.removeEventListener('focus', refreshSync)
+      document.removeEventListener('visibilitychange', refreshSync)
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -202,9 +246,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
       setScamWave((prev) => ({
         active: !prev.active,
         label: 'Fake Electricity KYC + UPI Collect Surge',
-        headline: !prev.active
-          ? 'LIVE ALERT: Fake Electricity KYC + UPI Collect Surge — heightened simulated scam activity.'
-          : '',
+        headline: !prev.active ? t.waveFallbackHeadline : '',
       }))
     } finally {
       setWaveBusy(false)
@@ -920,7 +962,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                   <button
                     type="button"
                     onClick={refreshHealth}
-                    title="Refresh ecosystem health"
+                    title={t.refreshHealthTitle}
                     className="ms-health-pill"
                   >
                     <span
@@ -929,8 +971,8 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                     />
                     <span>
                       {health
-                        ? `${health.onlineCount}/${health.totalCount} SERVICES ONLINE · ${health.avgLatencyMs}ms`
-                        : 'CHECKING 9 SERVICES...'}
+                        ? `${health.onlineCount}/${health.totalCount} ${t.servicesOnline} · ${health.avgLatencyMs}ms`
+                        : t.checkingServices}
                     </span>
                   </button>
                 )}
@@ -1057,7 +1099,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                     onClick={handleToggleWave}
                     disabled={waveBusy}
                   >
-                    {isHindi ? 'अलर्ट बंद करें' : 'End Simulation'}
+                    {t.waveEnd}
                   </button>
                 </div>
               )}
@@ -1074,16 +1116,14 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                   onClick={handleToggleWave}
                   disabled={waveBusy}
                 >
-                  {scamWave?.active
-                    ? isHindi ? '● स्कैम वेव सक्रिय' : '● Scam Wave Active'
-                    : isHindi ? 'स्कैम वेव डेमो चलाएं' : 'Simulate Scam Wave'}
+                  {scamWave?.active ? t.waveActive : t.waveStart}
                 </button>
               </div>
 
               {telemetry?.topTrendingScams?.length > 0 && (
-                <div className="ms-ticker" aria-label="Live India Scam Telemetry Ticker">
+                <div className="ms-ticker" aria-label={t.tickerAria}>
                   <span className="ms-ticker-label">
-                    {isHindi ? 'लाइव भारत स्कैम ट्रेंड्स:' : 'LIVE INDIA TELEMETRY:'}
+                    {t.tickerLabel}
                   </span>
                   {telemetry.topTrendingScams.slice(0, 4).map((item) => (
                     <span key={item.category} className="ms-ticker-chip">
@@ -1091,7 +1131,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                     </span>
                   ))}
                   <span className="ms-ticker-iq">
-                    Avg IQ: <strong>{telemetry.avgCyberIq}</strong>
+                    {t.avgIqLabel} <strong>{telemetry.avgCyberIq}</strong>
                   </span>
                 </div>
               )}
@@ -1127,6 +1167,9 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                   const href = buildSyncedUrl(baseHref, { iq: syncedState.cyberIq })
                   const stripeBg = CARD_STRIPE_BG[site.id] || site.theme.accent
                   const btnBg = CARD_CTA_BG[site.id] || site.theme.accentStrong || site.theme.accent
+                  const siteMissionIds = SITE_MISSIONS[site.id] || []
+                  const isCleared = siteMissionIds.some((mid) => syncedState.completedMissions.includes(mid))
+                  const isVisited = !isCleared && syncedState.lastSite === site.id
 
                   return (
                     <a
@@ -1146,6 +1189,38 @@ export default function MotherSite({ language = 'en', onToggleLanguage }) {
                           <span className="ms-card-pillar">
                             {isHindi ? site.pillar.hi : site.pillar.en}
                           </span>
+                          {isCleared && (
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                fontWeight: 700,
+                                letterSpacing: '0.4px',
+                                textTransform: 'uppercase',
+                                padding: '2px 6px',
+                                border: '2px solid #111111',
+                                background: '#DCFCE7',
+                                color: '#14532D',
+                              }}
+                            >
+                              {t.statusCleared}
+                            </span>
+                          )}
+                          {isVisited && (
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                fontWeight: 700,
+                                letterSpacing: '0.4px',
+                                textTransform: 'uppercase',
+                                padding: '2px 6px',
+                                border: '2px solid #111111',
+                                background: '#FEF08A',
+                                color: '#111111',
+                              }}
+                            >
+                              {t.statusVisited}
+                            </span>
+                          )}
                         </div>
                         <h2 className="ms-card-title">
                           {isHindi ? site.name.hi : site.name.en}

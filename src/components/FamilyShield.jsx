@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { recordCrossSiteEvent } from '../lib/sajagSync.js'
 import { DigitalArrestCounter } from './labs/FamilyShieldModes.jsx'
 
 const SAFEWORD_KEY = 'sajag_family_safeword'
@@ -258,6 +259,16 @@ export default function FamilyShield({ language = 'en', onBack }) {
     setChecklist((prev) => {
       const next = { ...prev, [id]: !prev[id] }
       writeChecklist(next)
+      const prevDone = CHECKLIST_ITEMS.filter((item) => Boolean(prev[item.id])).length
+      const nextDone = CHECKLIST_ITEMS.filter((item) => Boolean(next[item.id])).length
+      if (nextDone === CHECKLIST_ITEMS.length && prevDone < CHECKLIST_ITEMS.length) {
+        recordCrossSiteEvent({
+          siteId: 'family',
+          xpDelta: 100,
+          badge: 'family-shield-pact',
+          completedMission: 'digital-arrest-counter',
+        })
+      }
       return next
     })
   }
@@ -428,6 +439,10 @@ export default function FamilyShield({ language = 'en', onBack }) {
           }
         }
         @media print {
+          @page {
+            size: A4 portrait;
+            margin: 12mm;
+          }
           body * {
             visibility: hidden;
           }
@@ -443,6 +458,8 @@ export default function FamilyShield({ language = 'en', onBack }) {
             box-shadow: none;
             background: #ffffff;
             padding: 24px;
+            overflow: visible;
+            break-inside: avoid;
           }
           .fs-no-print {
             display: none !important;

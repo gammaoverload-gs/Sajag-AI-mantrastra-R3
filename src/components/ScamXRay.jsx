@@ -36,6 +36,22 @@ const DEMO_SAMPLES = [
     message:
       'This is CBI & Customs. An illegal parcel with drugs is linked to your Aadhaar 1234 5678 9012. You are under Digital Arrest—stay on video call and do not disconnect!',
   },
+  {
+    id: 'kyc',
+    en: 'UPI KYC Block',
+    hi: 'UPI KYC ब्लॉक',
+    sender: 'VM-BNKALRT',
+    message:
+      'Dear Customer, your UPI & NetBanking will be suspended tonight at 9 PM. Update PAN/KYC now at https://upi-kyc-verify.example and enter OTP to avoid penalty.',
+  },
+  {
+    id: 'task',
+    en: 'Part-Time Task Scam',
+    hi: 'पार्ट-टाइम टास्क ठगी',
+    sender: 'HR-TELEGRAM-DESK',
+    message:
+      'Work from home! Earn ₹3,500–₹8,000 daily by liking YouTube videos. Pay ₹1,000 prepaid VIP registration deposit on quick-task.example to unlock payouts.',
+  },
 ]
 
 const COPY = {

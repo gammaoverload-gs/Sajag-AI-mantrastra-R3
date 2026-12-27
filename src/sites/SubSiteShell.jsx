@@ -81,7 +81,7 @@ export default function SubSiteShell({
         <div className="sajag-ss-bar-inner">
           <div className="sajag-ss-left">
             <a href={motherHref} className="sajag-ss-btn">
-              {isHindi ? '← सजग मुख्य' : '← SAJAG Main'}
+              {isHindi ? '← सजग AI हब पर लौटें' : '← Back to SAJAG AI Hub'}
             </a>
             <span className="sajag-ss-brand-icon">
               <ShieldGlyph />
