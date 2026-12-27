@@ -122,8 +122,8 @@ test('MotherSite: civic tabs switch, .gov.in links present, PWA assets 200, regi
   const upiUrl = SITES.find((s) => s.id === 'upi').url
   await page.goto(upiUrl, { waitUntil: 'networkidle' })
   await page.getByRole('tab', { name: /Adaptive AI Quiz/i }).click()
-  await expect(page.getByRole('button', { name: /Round 1/i })).toBeEnabled()
-  await expect(page.getByRole('button', { name: /Round 2/i })).toBeDisabled()
-  await expect(page.getByRole('button', { name: /Round 3/i })).toBeDisabled()
-  await expect(page.getByRole('button', { name: /Round 4/i })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /^Round 1/i })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /^Round 2/i })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /^Round 3/i })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /^Round 4/i })).toBeDisabled()
 })

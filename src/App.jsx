@@ -19,7 +19,7 @@ import {
   Wallet,
   Zap,
 } from 'lucide-react';
-import { PLAYERS, COMMON_MESSAGES, EXHIBIT_A, KAMZORI_LABELS } from './data.js';
+import { PLAYERS, EXHIBIT_A, KAMZORI_LABELS } from './data.js';
 import { createScorer } from './brain/kamzoriScorer.js';
 import InfoPanel from './InfoPanel.jsx';
 import './GameplayScreen.css';
