@@ -61,6 +61,16 @@ const KAMZORI_TO_WEAKNESS = {
 };
 
 function readSavedLanguage(fallback = 'en') {
+  if (typeof window !== 'undefined') {
+    try {
+      const param = new URLSearchParams(window.location.search).get('lang');
+      if (param && LANGUAGE_CODES.includes(param.trim().toLowerCase())) {
+        return param.trim().toLowerCase();
+      }
+    } catch {
+      // ignore malformed URL params
+    }
+  }
   try {
     if (typeof localStorage === 'undefined') return normalizeLanguage(fallback);
     const saved = localStorage.getItem(LANG_STORAGE_KEY);

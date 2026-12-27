@@ -1,4 +1,16 @@
 import { useState } from 'react'
+import { normalizeLanguage } from '../lib/i18n.js'
+import { getCertificateCopy } from '../lib/locales/index.js'
+
+const DATE_LOCALE_BY_LANG = {
+  en: 'en-IN',
+  hi: 'hi-IN',
+  bn: 'bn-IN',
+  ta: 'ta-IN',
+  te: 'te-IN',
+  mr: 'mr-IN',
+  gu: 'gu-IN',
+}
 
 function getRank(cyberIq, missionsCount) {
   if (missionsCount >= 6 || cyberIq >= 350) return 'BHARAT CYBER GUARDIAN'
@@ -126,13 +138,14 @@ function downloadCertificatePng({ name, cyberIq, rank, missionsCount, verificati
 }
 
 export default function CertificateCard({ defaultName = '', cyberIq = 100, missionsCount = 0, language = 'en' }) {
-  const isHindi = language === 'hi'
+  const safeLang = normalizeLanguage(language)
+  const copy = getCertificateCopy(safeLang)
   const [name, setName] = useState(defaultName || '')
   const [nameError, setNameError] = useState('')
   const unlocked = missionsCount >= 3
   const rank = getRank(cyberIq, missionsCount)
   const verificationId = makeVerificationId(name || defaultName || 'Citizen', cyberIq, missionsCount)
-  const issuedDate = new Date().toLocaleDateString(isHindi ? 'hi-IN' : 'en-IN', {
+  const issuedDate = new Date().toLocaleDateString(DATE_LOCALE_BY_LANG[safeLang] || 'en-IN', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -141,11 +154,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
   function handleDownload() {
     const cleaned = name.trim() || defaultName.trim()
     if (cleaned.length < 2) {
-      setNameError(
-        isHindi
-          ? 'कृपया प्रमाणपत्र के लिए कम से कम 2 अक्षरों का नाम लिखें।'
-          : 'Please enter a name (at least 2 characters) for your certificate.',
-      )
+      setNameError(copy.nameError)
       return
     }
     setNameError('')
@@ -203,9 +212,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
               color: unlocked ? '#14532D' : '#111111',
             }}
           >
-            {unlocked
-              ? isHindi ? 'सर्टिफिकेट अनलॉक हो गया' : 'CERTIFICATE UNLOCKED'
-              : isHindi ? '3 मिशन पूरे करके अनलॉक करें' : 'COMPLETE 3 MISSIONS TO UNLOCK'}
+            {unlocked ? copy.unlockedBadge : copy.lockedBadge}
           </span>
           <h3
             style={{
@@ -218,7 +225,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
               color: '#111111',
             }}
           >
-            {isHindi ? 'सजग AI साइबर रेडीनेस प्रमाणपत्र' : 'SAJAG Cyber Readiness Certificate'}
+            {copy.title}
           </h3>
         </div>
         <span
@@ -233,7 +240,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
             boxShadow: '2px 2px 0 #111111',
           }}
         >
-          {missionsCount}/3+ {isHindi ? 'मिशन' : 'missions'} · IQ {cyberIq}
+          {missionsCount}/3+ {copy.missionsWord} · IQ {cyberIq}
         </span>
       </div>
 
@@ -246,7 +253,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
             setName(e.target.value)
             if (nameError) setNameError('')
           }}
-          placeholder={isHindi ? 'प्रमाणपत्र पर दिखने वाला नाम' : 'Enter your name for the certificate'}
+          placeholder={copy.placeholder}
           aria-invalid={Boolean(nameError)}
           style={{
             flex: '1 1 220px',
@@ -266,7 +273,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
           disabled={!unlocked}
           onClick={handleDownload}
         >
-          {isHindi ? 'प्रमाणपत्र PNG डाउनलोड करें' : 'Download Cyber Readiness Certificate'}
+          {copy.downloadBtn}
         </button>
         <a
           href={`https://wa.me/?text=${encodeURIComponent(
@@ -277,7 +284,7 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
           className="ms-btn"
           style={{ background: '#15803D', color: '#FFFFFF' }}
         >
-          {isHindi ? 'WhatsApp पर शेयर करें ↗' : 'Share on WhatsApp ↗'}
+          {copy.shareBtn}
         </a>
       </div>
 
@@ -289,13 +296,13 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
 
       <div style={{ fontSize: '11px', color: '#374151', fontWeight: 700, display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
         <span style={{ background: '#FACC15', border: '2px solid #111111', padding: '2px 8px', color: '#111111' }}>
-          {isHindi ? 'रैंक' : 'RANK'}: {rank}
+          {copy.rankLabel}: {rank}
         </span>
         <span style={{ background: '#F5F2E8', border: '2px solid #111111', padding: '2px 8px', color: '#111111' }}>
-          {isHindi ? 'आईडी' : 'ID'}: {verificationId}
+          {copy.idLabel}: {verificationId}
         </span>
         <span style={{ background: '#F5F2E8', border: '2px solid #111111', padding: '2px 8px', color: '#111111' }}>
-          {isHindi ? 'जारी तिथि' : 'ISSUED'}: {issuedDate}
+          {copy.issuedLabel}: {issuedDate}
         </span>
       </div>
     </section>

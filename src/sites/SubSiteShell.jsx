@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MOTHER_SITE, buildSiteLink } from './siteConfig.js'
 import { LANGUAGE_CODES, SUPPORTED_LANGUAGES, getStrings, normalizeLanguage } from '../lib/i18n.js'
+import { getShellCopy, getSiteText } from '../lib/locales/index.js'
 import { getEasyReadMode, setEasyReadMode } from '../lib/sajagSync.js'
 import './subSiteTheme.css'
 
@@ -21,8 +22,9 @@ export default function SubSiteShell({
   children,
 }) {
   const safeLang = normalizeLanguage(language)
-  const isHindi = safeLang === 'hi'
   const strings = getStrings(safeLang)
+  const shellCopy = getShellCopy(safeLang)
+  const siteText = getSiteText(site?.id, safeLang)
   const [visitorHandle, setVisitorHandle] = useState('')
   const [easyRead, setEasyRead] = useState(() => getEasyReadMode())
 
@@ -99,7 +101,7 @@ export default function SubSiteShell({
               <ShieldGlyph />
             </span>
             <span className="sajag-ss-brand-name">
-              {isHindi ? site?.name?.hi : site?.name?.en}
+              {siteText?.name || site?.name?.en}
             </span>
             <span className="sajag-ss-case-tag">{caseCode}</span>
           </div>
@@ -145,17 +147,17 @@ export default function SubSiteShell({
 
       {/* TrapOps-style 3-Column Case-File Stat Strip */}
       <div className="sajag-ss-strip-wrap">
-        <div className="sajag-ss-strip" role="region" aria-label={isHindi ? 'केस फाइल विवरण' : 'Case file overview'}>
+        <div className="sajag-ss-strip" role="region" aria-label={shellCopy.overviewAria}>
           <div className="sajag-ss-strip-cell">
-            <span className="sajag-ss-strip-label">{isHindi ? 'खतरा श्रेणी' : 'THREAT PILLAR'}</span>
-            <span className="sajag-ss-strip-val">{isHindi ? site?.pillar?.hi : site?.pillar?.en}</span>
+            <span className="sajag-ss-strip-label">{shellCopy.threatPillar}</span>
+            <span className="sajag-ss-strip-val">{siteText?.pillar || site?.pillar?.en}</span>
           </div>
           <div className="sajag-ss-strip-cell">
-            <span className="sajag-ss-strip-label">{isHindi ? 'प्राइवेसी सुरक्षा' : 'PRIVACY MODE'}</span>
-            <span className="sajag-ss-strip-val">{isHindi ? 'शून्य-PII • लोकल' : 'Zero-PII • Client-First'}</span>
+            <span className="sajag-ss-strip-label">{shellCopy.privacyMode}</span>
+            <span className="sajag-ss-strip-val">{shellCopy.privacyVal}</span>
           </div>
           <div className="sajag-ss-strip-cell">
-            <span className="sajag-ss-strip-label">{isHindi ? 'आपातकालीन सहायता' : 'RESCUE DESK'}</span>
+            <span className="sajag-ss-strip-label">{shellCopy.rescueDesk}</span>
             <span className="sajag-ss-strip-val">1930 • cybercrime.gov.in</span>
           </div>
         </div>

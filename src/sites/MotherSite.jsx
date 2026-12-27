@@ -12,6 +12,7 @@ import {
 } from '../lib/sajagSync.js'
 import CertificateCard from './CertificateCard.jsx'
 import { SUPPORTED_LANGUAGES, getStrings, normalizeLanguage } from '../lib/i18n.js'
+import { getPortalBundle, getSiteText } from '../lib/locales/index.js'
 import {
   FAQ_ITEMS,
   OFFICIAL_PORTAL_DIRECTORY,
@@ -23,18 +24,34 @@ const SESSION_KEY = 'sajag_session'
 const VALID_TABS = ['home', 'apps', 'help', 'contact']
 
 const CATEGORIES = [
-  { id: 'all', en: 'All', hi: 'सभी' },
-  { id: 'games', en: 'Games & Labs', hi: 'गेम्स व लैब्स' },
-  { id: 'forensics', en: 'Forensics', hi: 'फॉरेंसिक' },
-  { id: 'rescue', en: 'Rescue & Intel', hi: 'सहायता व इंटेल' },
+  { id: 'all', labelKey: 'filterAll' },
+  { id: 'games', labelKey: 'filterGames' },
+  { id: 'forensics', labelKey: 'filterForensics' },
+  { id: 'rescue', labelKey: 'filterRescue' },
 ]
 
 const PERSONAS = [
-  { id: 'student', en: 'Student', hi: 'छात्र' },
-  { id: 'taxpayer', en: 'Taxpayer', hi: 'करदाता' },
-  { id: 'senior', en: 'Senior', hi: 'वरिष्ठ (60+)' },
-  { id: 'family', en: 'Family', hi: 'परिवार' },
+  { id: 'student', labelKey: 'personaStudent' },
+  { id: 'taxpayer', labelKey: 'personaTaxpayer' },
+  { id: 'senior', labelKey: 'personaSenior' },
+  { id: 'family', labelKey: 'personaFamily' },
 ]
+
+const TESTIMONIAL_KEYS = {
+  't-student': 'tStudent',
+  't-senior': 'tSenior',
+  't-shopkeeper': 'tShopkeeper',
+  't-parent': 'tParent',
+}
+
+const FAQ_KEYS = {
+  'faq-free': 'faqFree',
+  'faq-offline': 'faqOffline',
+  'faq-1930': 'faq1930',
+  'faq-govt': 'faqGovt',
+}
+
+const TEAM_ROLE_KEYS = ['krishna', 'anshumaan', 'kushagra']
 
 const CARD_CTA_BG = {
   trapops: '#2563EB',
@@ -69,207 +86,6 @@ const SITE_MISSIONS = {
 }
 
 const FLAGSHIP_IDS = ['trapops', 'xray', 'emergency']
-
-const COPY = {
-  en: {
-    brandSub: 'CASE // CYBER DEFENSE NETWORK',
-    ribbonHelpline: 'EMERGENCY: 1930',
-    installBtn: 'Install App',
-    installFallbackTitle: 'Install SAJAG AI on this device',
-    installFallbackDesktop:
-      'Chrome / Edge: Click the install icon (⊕ / computer icon) on the right side of the address bar, then click Install.',
-    installFallbackMobile:
-      'Android Chrome: Menu (⋮) → Install app. iPhone Safari: Share → Add to Home Screen.',
-    installClose: 'Close',
-    tabHome: 'Home',
-    tabApps: 'Defense Apps',
-    tabHelp: 'Help & Official Portals',
-    tabContact: 'Contact & About',
-    heroBadge: 'INDIA’S CYBER VACCINE // CITIZEN PORTAL',
-    heroTitle: "SAJAG AI — India's Cyber Defense Network",
-    heroDesc:
-      'Eight focused, independently deployed web apps protecting Indian families, students, taxpayers, and senior citizens from Digital Arrest, fake ITR/RTI portals, UPI traps, and WhatsApp APK malware.',
-    ctaExplore: 'Explore 8 Defense Apps',
-    ctaReport: 'Report Cyber Fraud Now',
-    howTitle: 'How SAJAG AI Protects You',
-    step1Title: '01. Train in 15 Seconds',
-    step1Desc: 'Build fast scam-spotting reflexes on realistic UPI, Digital Arrest, and APK scenarios.',
-    step2Title: '02. Inspect Links & APKs',
-    step2Desc: 'Locally defang suspicious messages, check .gov.in domains, and score risky permissions with Zero-PII.',
-    step3Title: '03. Act in Golden Hour',
-    step3Desc: 'Execute the exact freeze checklist, copy a ready 1930 draft, and reach verified government portals.',
-    statIq: 'YOUR CYBER IQ',
-    statMissions: 'MISSIONS CLEARED',
-    statSites: 'LIVE DEFENSE APPS',
-    testimonialsBadge: 'PILOT FEEDBACK',
-    testimonialsTitle: 'Citizen Voices',
-    testimonialsSub: 'How students, elders, shopkeepers, and parents use SAJAG AI against everyday Indian cyber traps.',
-    flagshipTitle: 'Start with 3 Flagship Tools',
-    seeAllApps: 'Open All 8 Defense Apps →',
-    consoleEyebrow: 'CASE FILE DIRECTORY // 08 SITES',
-    consoleTitle: 'SAJAG AI Website Directory',
-    consoleSub: 'Each card opens an independent, dedicated web application with its own theme and purpose.',
-    openSite: 'Open Website ↗',
-    signIn: 'Sign In',
-    signOut: 'Sign Out',
-    loginTitle: 'Set Citizen Handle',
-    loginSub: 'Optional local display handle carried across SAJAG AI websites.',
-    handleLabel: 'Display Name / Handle',
-    handlePlaceholder: 'e.g. Aarav, Sunita, or Vikram',
-    personaLabel: 'Persona',
-    saveHandle: 'Save Handle',
-    guestBtn: 'Continue as Guest',
-    privacyBadge: 'Zero-PII • Stored locally only (sajag_session)',
-    checkingServices: 'CHECKING 9 SERVICES...',
-    servicesOnline: 'SERVICES ONLINE',
-    refreshHealthTitle: 'Refresh ecosystem health',
-    tickerAria: 'Live India Scam Telemetry Ticker',
-    tickerLabel: 'LIVE INDIA TELEMETRY:',
-    avgIqLabel: 'Avg IQ:',
-    waveEnd: 'End Simulation',
-    waveActive: '● Scam Wave Active',
-    waveStart: 'Simulate Scam Wave',
-    waveFallbackHeadline:
-      'LIVE ALERT: Fake Electricity KYC + UPI Collect Surge — heightened simulated scam activity.',
-    statusCleared: '✓ CLEARED',
-    statusVisited: '● VISITED',
-    helpEyebrow: 'GOLDEN HOUR RESPONSE // FIRST 60 MINUTES',
-    helpTitle: 'Help & Official Reporting Portals',
-    helpSub: 'Never pay extortionists or stay on a "Digital Arrest" call. Report directly on verified official portals below.',
-    call1930: '📞 Dial 1930 (Cybercrime)',
-    call112: '📞 Dial 112 (Emergency)',
-    goldenSteps: [
-      'Disconnect the suspicious call and STOP all OTP/PIN sharing or transfers immediately.',
-      'Notify your bank to freeze card/UPI access, then dial 1930 within the first 60 minutes.',
-      'Save UTR/Transaction ID, screenshots, and caller details — file directly on cybercrime.gov.in.',
-    ],
-    portalsTitle: 'Official Government Cyber-Fraud Directory',
-    faqTitle: 'Frequently Asked Questions',
-    aboutEyebrow: 'TEAM CARHATER // OPEN AWARENESS INITIATIVE',
-    aboutTitle: 'About SAJAG AI & Contact Us',
-    aboutDesc:
-      'Built by Team Carhater to make practical cyber hygiene fast, bilingual, and accessible on any Indian phone or desktop.',
-    archTitle: 'Architecture Transparency',
-    archBullets: [
-      '9 independent Cloudflare Worker websites routed via single-repo build config (VITE_SITE_MODE).',
-      'Zero frontend API keys: live AI calls pass through our server-side /api/groq-chat Worker proxy.',
-      'DPDP-aligned Zero-PII: redaction, URL defanging, screenshots, and family safe-words stay inside your browser.',
-    ],
-    teamTitle: 'Team Carhater',
-    contactTitle: 'Feedback & New Scam Pattern Report',
-    contactName: 'Your Name (Optional)',
-    contactCat: 'Category',
-    contactCatOptions: ['General Feedback', 'New Scam Pattern', 'Bug / UI Issue', 'Institutional Demo'],
-    contactMsg: 'Message',
-    contactPlaceholder: 'Share feedback or describe a fictionalized scam pattern (never include real OTPs, Aadhaar, or bank numbers)...',
-    contactCopy: 'Copy Support Summary',
-    contactCopied: 'Copied!',
-    contactMail: 'Open Email Draft ↗',
-    contactErr: 'Please write at least 10 characters in your message before copying or emailing.',
-    contactSuccess: 'Support summary copied! You can paste it into email or share during the demo.',
-    disclaimer:
-      'SAJAG AI is an independent citizen cyber-awareness initiative by Team Carhater. It is not an official Government of India website; all official reporting links redirect directly to verified government portals.',
-  },
-  hi: {
-    brandSub: 'केस // साइबर सुरक्षा नेटवर्क',
-    ribbonHelpline: 'आपातकाल: 1930',
-    installBtn: 'ऐप इंस्टॉल करें',
-    installFallbackTitle: 'इस डिवाइस पर सजग AI इंस्टॉल करें',
-    installFallbackDesktop:
-      'Chrome / Edge: एड्रेस बार के दाईं ओर इंस्टॉल आइकन (⊕) पर क्लिक करें और Install चुनें।',
-    installFallbackMobile:
-      'Android Chrome: मेनू (⋮) → ऐप इंस्टॉल करें। iPhone Safari: Share → Add to Home Screen।',
-    installClose: 'बंद करें',
-    tabHome: 'होम',
-    tabApps: 'सुरक्षा ऐप्स',
-    tabHelp: 'सहायता व सरकारी पोर्टल',
-    tabContact: 'संपर्क व परिचय',
-    heroBadge: 'भारत का साइबर टीका // नागरिक पोर्टल',
-    heroTitle: 'सजग AI — भारत का साइबर सुरक्षा नेटवर्क',
-    heroDesc:
-      'डिजिटल अरेस्ट, नकली ITR/RTI पोर्टल, UPI ठगी और WhatsApp APK मालवेयर से भारतीय परिवारों, छात्रों, करदाताओं और वरिष्ठ नागरिकों की रक्षा के लिए 8 अलग वेब ऐप्स।',
-    ctaExplore: 'सभी 8 सुरक्षा ऐप्स देखें',
-    ctaReport: 'तुरंत साइबर ठगी रिपोर्ट करें',
-    howTitle: 'सजग AI आपकी सुरक्षा कैसे करता है',
-    step1Title: '01. 15 सेकंड में अभ्यास',
-    step1Desc: 'UPI, डिजिटल अरेस्ट और APK परिदृश्यों पर तेज़ी से ठगी पहचानने की आदत बनाएं।',
-    step2Title: '02. लिंक और APK जांच',
-    step2Desc: 'शून्य-PII के साथ संदिग्ध संदेश साफ करें, .gov.in जांचें और खतरनाक अनुमतियां परखें।',
-    step3Title: '03. गोल्डन आवर कार्रवाई',
-    step3Desc: 'फंड फ्रीज चेकलिस्ट पूरी करें, 1930 ड्राफ्ट कॉपी करें और सीधे सरकारी पोर्टल खोलें।',
-    statIq: 'आपका साइबर IQ',
-    statMissions: 'पूर्ण मिशन',
-    statSites: 'लाइव सुरक्षा ऐप्स',
-    testimonialsBadge: 'पायलट प्रतिक्रिया',
-    testimonialsTitle: 'नागरिकों की आवाज़',
-    testimonialsSub: 'छात्र, बुज़ुर्ग, दुकानदार और माता-पिता रोज़मर्रा की ठगी से बचने में सजग AI का कैसे उपयोग करते हैं।',
-    flagshipTitle: '3 प्रमुख टूल्स से शुरुआत करें',
-    seeAllApps: 'सभी 8 सुरक्षा ऐप्स खोलें →',
-    consoleEyebrow: 'केस फाइल निर्देशिका // 08 वेबसाइटें',
-    consoleTitle: 'सजग AI वेबसाइट निर्देशिका',
-    consoleSub: 'हर कार्ड एक अलग, समर्पित साइबर सुरक्षा वेबसाइट खोलता है।',
-    openSite: 'वेबसाइट खोलें ↗',
-    signIn: 'साइन इन',
-    signOut: 'लॉग आउट',
-    loginTitle: 'नागरिक नाम चुनें',
-    loginSub: 'सजग AI वेबसाइटों पर साथ चलने वाला एक लोकल नाम।',
-    handleLabel: 'प्रदर्शित नाम / हैंडल',
-    handlePlaceholder: 'जैसे आरव, सुनीता या विक्रम',
-    personaLabel: 'श्रेणी चुनें',
-    saveHandle: 'नाम सेव करें',
-    guestBtn: 'अतिथि के रूप में जारी रखें',
-    privacyBadge: 'शून्य-PII • केवल इसी ब्राउज़र में सेव (sajag_session)',
-    checkingServices: '9 सेवाओं की जांच...',
-    servicesOnline: 'सेवाएं ऑनलाइन',
-    refreshHealthTitle: 'इकोसिस्टम स्वास्थ्य रिफ्रेश करें',
-    tickerAria: 'लाइव भारत स्कैम टेलीमेट्री टिकर',
-    tickerLabel: 'लाइव भारत स्कैम ट्रेंड्स:',
-    avgIqLabel: 'औसत IQ:',
-    waveEnd: 'अलर्ट बंद करें',
-    waveActive: '● स्कैम वेव सक्रिय',
-    waveStart: 'स्कैम वेव डेमो चलाएं',
-    waveFallbackHeadline:
-      'लाइव अलर्ट: नकली बिजली KYC + UPI कलेक्ट रिक्वेस्ट — सिम्युलेटेड स्कैम गतिविधि सक्रिय।',
-    statusCleared: '✓ पूर्ण',
-    statusVisited: '● विज़िट किया',
-    helpEyebrow: 'गोल्डन आवर मदद // पहले 60 मिनट',
-    helpTitle: 'सहायता और आधिकारिक रिपोर्टिंग पोर्टल',
-    helpSub: 'किसी "डिजिटल अरेस्ट" कॉल पर न रुकें और पैसे न भेजें। नीचे दिए गए सत्यापित सरकारी पोर्टल पर सीधे शिकायत करें।',
-    call1930: '📞 1930 डायल करें (साइबर क्राइम)',
-    call112: '📞 112 डायल करें (आपातकाल)',
-    goldenSteps: [
-      'संदिग्ध कॉल तुरंत काट दें और OTP/PIN या कोई भी भुगतान रोकें।',
-      'बैंक को कॉल कर कार्ड/UPI फ्रीज करें, फिर पहले 60 मिनट में 1930 डायल करें।',
-      'UTR/ट्रांजेक्शन ID, स्क्रीनशॉट और कॉलर नंबर सेव करें — cybercrime.gov.in पर शिकायत दर्ज करें।',
-    ],
-    portalsTitle: 'आधिकारिक सरकारी साइबर-ठगी निर्देशिका',
-    faqTitle: 'अक्सर पूछे जाने वाले प्रश्न (FAQ)',
-    aboutEyebrow: 'टीम Carhater // जन जागरूकता पहल',
-    aboutTitle: 'सजग AI परिचय और संपर्क',
-    aboutDesc:
-      'टीम Carhater द्वारा निर्मित ताकि व्यावहारिक साइबर सुरक्षा हर भारतीय फोन और कंप्यूटर पर सरल, द्विभाषी और तेज़ हो।',
-    archTitle: 'तकनीकी पारदर्शिता',
-    archBullets: [
-      'सिंगल-रिपो बिल्ड (VITE_SITE_MODE) से संचालित 9 स्वतंत्र Cloudflare Worker वेबसाइटें।',
-      'शून्य फ्रंटएंड API कुंजी: लाइव AI कॉल सर्वर-साइड /api/groq-chat Worker प्रॉक्सी से जाती हैं।',
-      'DPDP-अनुरूप शून्य-PII: रिडक्शन, URL डिफैंगिंग, स्क्रीनशॉट और कोड-वर्ड आपके ब्राउज़र में ही रहते हैं।',
-    ],
-    teamTitle: 'टीम Carhater',
-    contactTitle: 'प्रतिक्रिया व नया स्कैम पैटर्न रिपोर्ट करें',
-    contactName: 'आपका नाम (वैकल्पिक)',
-    contactCat: 'श्रेणी',
-    contactCatOptions: ['सामान्य प्रतिक्रिया', 'नया स्कैम पैटर्न', 'बग / UI सुझाव', 'संस्थागत डेमो'],
-    contactMsg: 'संदेश',
-    contactPlaceholder: 'अपना सुझाव या काल्पनिक स्कैम पैटर्न लिखें (कभी असली OTP, आधार या बैंक नंबर न लिखें)...',
-    contactCopy: 'सपोर्ट सारांश कॉपी करें',
-    contactCopied: 'कॉपी हो गया!',
-    contactMail: 'ईमेल ड्राफ्ट खोलें ↗',
-    contactErr: 'कृपया कॉपी या ईमेल करने से पहले कम से कम 10 अक्षर लिखें।',
-    contactSuccess: 'सपोर्ट सारांश कॉपी हो गया! आप इसे ईमेल में पेस्ट कर सकते हैं।',
-    disclaimer:
-      'सजग AI टीम Carhater द्वारा शुरू की गई एक स्वतंत्र नागरिक साइबर-जागरूकता पहल है। यह भारत सरकार की आधिकारिक वेबसाइट नहीं है; सभी आधिकारिक रिपोर्टिंग लिंक सीधे सत्यापित सरकारी पोर्टलों पर ले जाते हैं।',
-  },
-}
 
 function readSession() {
   try {
@@ -331,10 +147,13 @@ function ShieldMark({ size = 36 }) {
 
 export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLanguage }) {
   const safeLang = normalizeLanguage(language)
-  const isHindi = safeLang === 'hi'
-  const t = isHindi ? COPY.hi : COPY.en
+  const bundle = getPortalBundle(safeLang)
+  const t = bundle.copy
   const ui = getStrings(safeLang)
   const openInNewTab = isLockedSiteBuild()
+  const contactCatOptions = [t.catOpt0, t.catOpt1, t.catOpt2, t.catOpt3]
+  const goldenSteps = [t.goldenStep1, t.goldenStep2, t.goldenStep3]
+  const archBullets = [t.archBullet1, t.archBullet2, t.archBullet3]
 
   const [activeTab, setActiveTab] = useState(readHashTab)
   const [session, setSession] = useState(readSession)
@@ -367,7 +186,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
   const [contactNotice, setContactNotice] = useState('')
 
   useEffect(() => {
-    document.title = "SAJAG AI — India's Cyber Defense Network"
+    document.title = 'SAJAG AI'
   }, [])
 
   useEffect(() => {
@@ -497,7 +316,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
   function handleAuthSubmit(event) {
     event.preventDefault()
     completeLogin({
-      handle: handleInput.trim() || (isHindi ? 'नागरिक' : 'Citizen'),
+      handle: handleInput.trim() || t.citizenLabel,
       persona: personaInput,
       isGuest: false,
       signedInAt: new Date().toISOString(),
@@ -506,7 +325,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
 
   function handleGuest() {
     completeLogin({
-      handle: isHindi ? 'अतिथि' : 'Guest',
+      handle: t.guestLabel,
       persona: personaInput,
       isGuest: true,
       signedInAt: new Date().toISOString(),
@@ -527,7 +346,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
       return
     }
     setContactError('')
-    const catLabel = t.contactCatOptions[contactCatIdx] || t.contactCatOptions[0]
+    const catLabel = contactCatOptions[contactCatIdx] || contactCatOptions[0]
     const summary = [
       'SAJAG AI SUPPORT / FEEDBACK SUMMARY',
       `Category: ${catLabel}`,
@@ -566,7 +385,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
 
   const personaObj = PERSONAS.find((p) => p.id === session?.persona) || PERSONAS[0]
   const isAllOnline = health?.onlineCount === 9
-  const activeCatLabel = t.contactCatOptions[contactCatIdx] || t.contactCatOptions[0]
+  const activeCatLabel = contactCatOptions[contactCatIdx] || contactCatOptions[0]
   const mailtoHref = `mailto:?subject=${encodeURIComponent(`[SAJAG AI] ${activeCatLabel}`)}&body=${encodeURIComponent(`From: ${contactName.trim() || 'Citizen'}\nCategory: ${activeCatLabel}\n\n${contactMsg.trim()}`)}`
 
   function renderSiteCard(site) {
@@ -581,6 +400,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
     const siteMissionIds = SITE_MISSIONS[site.id] || []
     const isCleared = siteMissionIds.some((mid) => syncedState.completedMissions.includes(mid))
     const isVisited = !isCleared && syncedState.lastSite === site.id
+    const siteText = getSiteText(site.id, safeLang)
 
     return (
       <a
@@ -595,12 +415,12 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '4px' }}>
           <div className="ms-card-tags">
             <span className="ms-card-case">{site.caseCode || `CASE // ${site.id.toUpperCase()}`}</span>
-            <span className="ms-card-pillar">{isHindi ? site.pillar.hi : site.pillar.en}</span>
+            <span className="ms-card-pillar">{siteText?.pillar || site.pillar.en}</span>
             {isCleared && <span className="ms-status-cleared">{t.statusCleared}</span>}
             {isVisited && <span className="ms-status-visited">{t.statusVisited}</span>}
           </div>
-          <h3 className="ms-card-title">{isHindi ? site.name.hi : site.name.en}</h3>
-          <p className="ms-card-tagline">{isHindi ? site.tagline.hi : site.tagline.en}</p>
+          <h3 className="ms-card-title">{siteText?.name || site.name.en}</h3>
+          <p className="ms-card-tagline">{siteText?.tagline || site.tagline.en}</p>
         </div>
         <span className="ms-card-cta">{t.openSite}</span>
       </a>
@@ -1356,7 +1176,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
             {session ? (
               <>
                 <span className="ms-user-badge">
-                  {session.handle} • {isHindi ? personaObj.hi : personaObj.en}
+                  {session.handle} • {t[personaObj.labelKey]}
                 </span>
                 <button type="button" className="ms-btn ms-btn-sm" onClick={handleSignOut}>
                   {t.signOut}
@@ -1469,22 +1289,25 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
             <h2 className="ms-h2">{t.testimonialsTitle}</h2>
             <p className="ms-p" style={{ marginBottom: '14px' }}>{t.testimonialsSub}</p>
             <div className="ms-quote-grid">
-              {PILOT_TESTIMONIALS.map((item) => (
-                <article key={item.id} className="ms-quote-card" style={{ borderTop: `6px solid ${item.accent}` }}>
-                  <div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
-                      <span className="ms-card-case">{isHindi ? item.cohortHi : item.cohortEn}</span>
-                      <span className="ms-card-pillar">{isHindi ? item.toolHi : item.toolEn}</span>
+              {PILOT_TESTIMONIALS.map((item) => {
+                const localized = bundle.testimonials[TESTIMONIAL_KEYS[item.id]]
+                return (
+                  <article key={item.id} className="ms-quote-card" style={{ borderTop: `6px solid ${item.accent}` }}>
+                    <div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+                        <span className="ms-card-case">{localized?.cohort || item.cohortEn}</span>
+                        <span className="ms-card-pillar">{localized?.tool || item.toolEn}</span>
+                      </div>
+                      <p style={{ margin: 0, fontSize: '12.5px', lineHeight: 1.6, color: '#111111' }}>
+                        “{localized?.quote || item.quoteEn}”
+                      </p>
                     </div>
-                    <p style={{ margin: 0, fontSize: '12.5px', lineHeight: 1.6, color: '#111111' }}>
-                      “{isHindi ? item.quoteHi : item.quoteEn}”
-                    </p>
-                  </div>
-                  <strong style={{ fontSize: '11px', textTransform: 'uppercase', color: '#374151' }}>
-                    — {isHindi ? item.nameHi : item.nameEn}
-                  </strong>
-                </article>
-              ))}
+                    <strong style={{ fontSize: '11px', textTransform: 'uppercase', color: '#374151' }}>
+                      — {localized?.name || item.nameEn}
+                    </strong>
+                  </article>
+                )
+              })}
             </div>
           </section>
 
@@ -1559,7 +1382,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
                 className={`ms-tab${category === cat.id ? ' is-active' : ''}`}
                 onClick={() => setCategory(cat.id)}
               >
-                {isHindi ? cat.hi : cat.en}
+                {t[cat.labelKey]}
               </button>
             ))}
           </div>
@@ -1580,7 +1403,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
               <a href="tel:112" className="ms-btn">{t.call112}</a>
             </div>
             <ol style={{ margin: '16px 0 0', paddingLeft: '20px', fontSize: '12.5px', lineHeight: 1.65, fontWeight: 700, color: '#111111' }}>
-              {t.goldenSteps.map((step) => (
+              {goldenSteps.map((step) => (
                 <li key={step} style={{ marginBottom: '4px' }}>{step}</li>
               ))}
             </ol>
@@ -1589,30 +1412,33 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
           <section>
             <h2 className="ms-h2" style={{ marginBottom: '12px' }}>{t.portalsTitle}</h2>
             <div className="ms-portals-grid">
-              {OFFICIAL_PORTAL_DIRECTORY.map((portal) => (
-                <article key={portal.id} className="ms-panel" style={{ borderTop: `6px solid ${portal.accent}`, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
-                  <div>
-                    <span className="ms-card-case">{isHindi ? portal.tagHi : portal.tagEn}</span>
-                    <h3 style={{ margin: '8px 0 0', fontFamily: 'var(--ms-font-display)', fontSize: '23px', lineHeight: 1.1, textTransform: 'uppercase' }}>
-                      {isHindi ? portal.titleHi : portal.titleEn}
-                    </h3>
-                    <p className="ms-p" style={{ fontSize: '12px' }}>{isHindi ? portal.descHi : portal.descEn}</p>
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                    {portal.links.map((lnk) => (
-                      <a
-                        key={lnk.href}
-                        href={lnk.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ms-btn ms-btn-sm ms-btn-primary"
-                      >
-                        {isHindi ? lnk.labelHi : lnk.labelEn}
-                      </a>
-                    ))}
-                  </div>
-                </article>
-              ))}
+              {OFFICIAL_PORTAL_DIRECTORY.map((portal) => {
+                const localized = bundle.portals[portal.id]
+                return (
+                  <article key={portal.id} className="ms-panel" style={{ borderTop: `6px solid ${portal.accent}`, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
+                    <div>
+                      <span className="ms-card-case">{localized?.tag || portal.tagEn}</span>
+                      <h3 style={{ margin: '8px 0 0', fontFamily: 'var(--ms-font-display)', fontSize: '23px', lineHeight: 1.1, textTransform: 'uppercase' }}>
+                        {localized?.title || portal.titleEn}
+                      </h3>
+                      <p className="ms-p" style={{ fontSize: '12px' }}>{localized?.desc || portal.descEn}</p>
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                      {portal.links.map((lnk, linkIdx) => (
+                        <a
+                          key={lnk.href}
+                          href={lnk.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ms-btn ms-btn-sm ms-btn-primary"
+                        >
+                          {localized?.[`link${linkIdx}`] || lnk.labelEn}
+                        </a>
+                      ))}
+                    </div>
+                  </article>
+                )
+              })}
             </div>
           </section>
 
@@ -1621,6 +1447,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {FAQ_ITEMS.map((item) => {
                 const open = openFaqId === item.id
+                const localized = bundle.faqs[FAQ_KEYS[item.id]]
                 return (
                   <div key={item.id}>
                     <button
@@ -1629,12 +1456,12 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
                       aria-expanded={open}
                       onClick={() => setOpenFaqId(open ? '' : item.id)}
                     >
-                      <span>{isHindi ? item.qHi : item.qEn}</span>
+                      <span>{localized?.q || item.qEn}</span>
                       <span>{open ? '−' : '+'}</span>
                     </button>
                     {open && (
                       <div style={{ border: '2px solid #111111', borderTop: 'none', background: '#FFFFFF', padding: '12px 14px', fontSize: '12px', lineHeight: 1.6, color: '#374151' }}>
-                        {isHindi ? item.aHi : item.aEn}
+                        {localized?.a || item.aEn}
                       </div>
                     )}
                   </div>
@@ -1657,7 +1484,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
               {t.archTitle}
             </h3>
             <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12.5px', lineHeight: 1.65, color: '#374151' }}>
-              {t.archBullets.map((b) => (
+              {archBullets.map((b) => (
                 <li key={b}>{b}</li>
               ))}
             </ul>
@@ -1666,12 +1493,14 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
           <section className="ms-panel">
             <h2 className="ms-h2" style={{ marginBottom: '12px' }}>{t.teamTitle}</h2>
             <div className="ms-steps-grid">
-              {TEAM_MEMBERS.map((member) => (
+              {TEAM_MEMBERS.map((member, idx) => (
                 <div key={member.name} className="ms-stat-box" style={{ background: '#FFFFFF' }}>
                   <div style={{ fontFamily: 'var(--ms-font-display)', fontSize: '24px', fontWeight: 800, textTransform: 'uppercase' }}>
                     {member.name}
                   </div>
-                  <p className="ms-p" style={{ fontSize: '11.5px' }}>{isHindi ? member.roleHi : member.roleEn}</p>
+                  <p className="ms-p" style={{ fontSize: '11.5px' }}>
+                    {bundle.teamRoles[TEAM_ROLE_KEYS[idx]] || member.roleEn}
+                  </p>
                 </div>
               ))}
             </div>
@@ -1694,7 +1523,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
                 <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>
                   <span>{t.contactCat}</span>
                   <select className="ms-input" value={contactCatIdx} onChange={(e) => setContactCatIdx(Number(e.target.value))}>
-                    {t.contactCatOptions.map((opt, idx) => (
+                    {contactCatOptions.map((opt, idx) => (
                       <option key={opt} value={idx}>{opt}</option>
                     ))}
                   </select>
@@ -1779,7 +1608,7 @@ export default function MotherSite({ language = 'en', onToggleLanguage, onSyncLa
                   className={`ms-tab${personaInput === p.id ? ' is-active' : ''}`}
                   onClick={() => setPersonaInput(p.id)}
                 >
-                  {isHindi ? p.hi : p.en}
+                  {t[p.labelKey]}
                 </button>
               ))}
             </div>

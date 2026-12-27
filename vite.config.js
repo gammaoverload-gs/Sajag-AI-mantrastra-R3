@@ -206,6 +206,9 @@ export default defineConfig(({ mode }) => {
               if (id.includes('react')) return 'vendor-react'
               return 'vendor-misc'
             }
+            if (id.includes('/src/lib/locales/')) {
+              return 'sajag-locales'
+            }
             if (id.includes('/src/components/labs/') || id.includes('/src/components/')) {
               return 'sajag-labs'
             }

@@ -25,6 +25,7 @@ import {
   getStrings,
   t,
 } from '../../src/lib/i18n.js'
+import { PORTAL_LOCALES } from '../../src/lib/locales/index.js'
 import {
   getSyncedState,
   buildSyncedUrl,
@@ -340,5 +341,55 @@ describe('Unit 7 — 7-Language Regional i18n Core', () => {
       assert.ok(synced.includes('lang=bn'))
       assert.ok(synced.includes('a11y=1'))
     })
+  })
+
+  it('enforces 100% recursive key parity & localized values across all 7 PORTAL_LOCALES bundles', () => {
+    const allowedIdentical = new Set([
+      'SAJAG AI',
+      'Team Carhater',
+      '1930',
+      'cybercrime.gov.in ↗',
+      'ncrb.gov.in ↗',
+      'cytrain.ncrb.in ↗',
+      'sancharsaathi.gov.in ↗',
+      'upihelp.npci.org.in ↗',
+      'cms.rbi.org.in ↗',
+      'sachet.rbi.org.in ↗',
+      'cert-in.org.in ↗',
+      'consumerhelpline.gov.in ↗',
+    ])
+
+    function collectLeaves(obj, prefix = '', out = new Map()) {
+      for (const [k, v] of Object.entries(obj || {})) {
+        const keyPath = prefix ? `${prefix}.${k}` : k
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          collectLeaves(v, keyPath, out)
+        } else {
+          out.set(keyPath, v)
+        }
+      }
+      return out
+    }
+
+    const enLeaves = collectLeaves(PORTAL_LOCALES.en)
+    assert.ok(enLeaves.size >= 150, `Expected >=150 locale keys, got ${enLeaves.size}`)
+
+    for (const code of ['hi', 'bn', 'ta', 'te', 'mr', 'gu']) {
+      const targetLeaves = collectLeaves(PORTAL_LOCALES[code])
+      assert.equal(
+        targetLeaves.size,
+        enLeaves.size,
+        `Key count mismatch for "${code}": ${targetLeaves.size} vs ${enLeaves.size}`,
+      )
+      for (const [keyPath, enVal] of enLeaves.entries()) {
+        assert.ok(targetLeaves.has(keyPath), `Missing key "${keyPath}" in "${code}"`)
+        const val = targetLeaves.get(keyPath)
+        assert.equal(typeof val, 'string', `Key "${keyPath}" in "${code}" must be a string`)
+        assert.ok(val.trim().length > 0, `Key "${keyPath}" in "${code}" must not be empty`)
+        if (val === enVal && !allowedIdentical.has(enVal)) {
+          assert.fail(`Untranslated key "${keyPath}" in "${code}" matches English: "${enVal}"`)
+        }
+      }
+    }
   })
 })
