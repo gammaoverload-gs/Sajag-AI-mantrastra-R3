@@ -1,10 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const supabaseUrl = String(import.meta.env.VITE_SUPABASE_URL || '').trim()
+const supabaseKey = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim()
 
 export const supabase =
-  supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null
+  supabaseUrl && supabaseKey && /^https?:\/\//i.test(supabaseUrl)
+    ? createClient(supabaseUrl, supabaseKey)
+    : null
 
 let supabaseAuthRejected = false
 
@@ -79,47 +81,62 @@ export async function pushScore({ playerName, cyberIq, walletSaved, rankTitle, t
 }
 
 export async function fetchCommunityTraps(limit = 20) {
-  if (!supabase) return []
-  const { data, error } = await supabase
-    .from('community_traps')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(limit)
+  if (!supabase || supabaseAuthRejected) return []
+  try {
+    const { data, error } = await supabase
+      .from('community_traps')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(limit)
 
-  if (error || !data) return []
+    if (error || !data) {
+      if (isAuthError(error)) supabaseAuthRejected = true
+      return []
+    }
 
-  return data.map((row) => ({
-    id: row.id,
-    category: row.category,
-    triggerType: row.trigger_type,
-    senderName: row.sender_name,
-    messageText: row.message_text,
-    redFlags: row.red_flags || [],
-    walletRisk: row.wallet_risk,
-    defensiveTip: row.defensive_tip,
-  }))
+    return data.map((row) => ({
+      id: row.id,
+      category: row.category,
+      triggerType: row.trigger_type,
+      senderName: row.sender_name,
+      messageText: row.message_text,
+      redFlags: row.red_flags || [],
+      walletRisk: row.wallet_risk,
+      defensiveTip: row.defensive_tip,
+    }))
+  } catch {
+    return []
+  }
 }
 
 export async function saveCommunityTrap(trap) {
-  if (!supabase) return { ok: false, fallback: true }
-  const { data, error } = await supabase
-    .from('community_traps')
-    .insert([
-      {
-        category: trap.category || 'campus',
-        trigger_type: trap.triggerType || 'urgency',
-        sender_name: trap.senderName || 'Unknown Sender',
-        message_text: trap.messageText,
-        red_flags: trap.redFlags || [],
-        wallet_risk: trap.walletRisk || 5000,
-        defensive_tip: trap.defensiveTip || 'Verify independently before clicking any link.',
-      },
-    ])
-    .select()
+  if (!supabase || supabaseAuthRejected) return { ok: false, fallback: true }
+  try {
+    const { data, error } = await supabase
+      .from('community_traps')
+      .insert([
+        {
+          category: trap.category || 'campus',
+          trigger_type: trap.triggerType || 'urgency',
+          sender_name: trap.senderName || 'Unknown Sender',
+          message_text: trap.messageText,
+          red_flags: trap.redFlags || [],
+          wallet_risk: trap.walletRisk || 5000,
+          defensive_tip: trap.defensiveTip || 'Verify independently before clicking any link.',
+        },
+      ])
+      .select()
 
-  if (error) {
-    console.error('saveCommunityTrap error:', error)
+    if (error) {
+      if (isAuthError(error)) {
+        supabaseAuthRejected = true
+        return { ok: false, fallback: true }
+      }
+      console.error('saveCommunityTrap error:', error)
+      return { ok: false, error }
+    }
+    return { ok: true, data: data[0] }
+  } catch (error) {
     return { ok: false, error }
   }
-  return { ok: true, data: data[0] }
 }

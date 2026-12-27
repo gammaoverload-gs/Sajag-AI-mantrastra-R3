@@ -211,7 +211,7 @@ Error: expect(received).toEqual(expected) // deep equality
   47 | test('TrapOps: home loads, About modal shows Team Carhater, and 1 game step completes', async ({ page }) => {
   48 |   const url = SITES.find((s) => s.id === 'trapops').url
   49 |   await page.goto(url, { waitUntil: 'networkidle' })
-  50 |   await expect(page.getByText('TRAPOPS')).toBeVisible()
+  50 |   await expect(page.getByText('TRAPOPS', { exact: true }).first()).toBeVisible()
   51 | 
   52 |   await page.getByRole('button', { name: 'About' }).click()
   53 |   await expect(page.getByText('Carhater')).toBeVisible()
