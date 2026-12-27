@@ -1,6 +1,6 @@
 // Cloudflare Worker entry point: zero-trust Groq proxy, ecosystem health,
 // anonymous telemetry sync, demo scam-wave toggle, and static SPA serving.
-
+import { onRequestPost as handleScamCall } from '../functions/api/scam.js'
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
 const DEFAULT_MODEL = 'openai/gpt-oss-120b'
 const ALLOWED_MODELS = new Set([DEFAULT_MODEL])
@@ -463,6 +463,10 @@ async function handleScamWave(request, env) {
 
 export default {
   async fetch(request, env) {
+        if (new URL(request.url).pathname === '/api/scam') {
+      if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 })
+      return handleScamCall({ request, env })
+    }
     const url = new URL(request.url)
 
     if (url.pathname === '/api/groq-chat') {
