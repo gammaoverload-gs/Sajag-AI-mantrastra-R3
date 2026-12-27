@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { recordCrossSiteEvent } from '../lib/sajagSync.js'
 import { DigitalArrestCounter } from './labs/FamilyShieldModes.jsx'
+import AdaptiveQuizLab from './shared/AdaptiveQuizLab.jsx'
+import { getStrings } from '../lib/i18n.js'
 
 const SAFEWORD_KEY = 'sajag_family_safeword'
 const CHECKLIST_KEY = 'sajag_family_checklist'
@@ -492,6 +494,7 @@ export default function FamilyShield({ language = 'en', onBack }) {
         {[
           ['drill', isHindi ? 'डिजिटल अरेस्ट काउंटर' : 'Digital Arrest Counter'],
           ['kit', isHindi ? 'फैमिली अलर्ट किट व कार्ड' : 'Family Alert Kit & Card'],
+          ['adaptive', getStrings(language).adaptiveQuizTab],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -508,6 +511,7 @@ export default function FamilyShield({ language = 'en', onBack }) {
       </div>
 
       {mode === 'drill' && <DigitalArrestCounter language={language} />}
+      {mode === 'adaptive' && <AdaptiveQuizLab siteContext="family" language={language} />}
 
       {mode === 'kit' && (
       <>
@@ -691,7 +695,7 @@ export default function FamilyShield({ language = 'en', onBack }) {
           <a
             href={whatsappUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="brutal-btn btn-safe"
             style={{ textDecoration: 'none' }}
           >

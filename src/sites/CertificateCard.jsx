@@ -268,6 +268,17 @@ export default function CertificateCard({ defaultName = '', cyberIq = 100, missi
         >
           {isHindi ? 'प्रमाणपत्र PNG डाउनलोड करें' : 'Download Cyber Readiness Certificate'}
         </button>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(
+            `I earned Cyber IQ ${cyberIq} (${rank}) on SAJAG AI — India's Cyber Defense Network! Practice UPI, APK & Digital Arrest safety: https://sajag-ai.kushagrasharmaksmk.workers.dev`,
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ms-btn"
+          style={{ background: '#15803D', color: '#FFFFFF' }}
+        >
+          {isHindi ? 'WhatsApp पर शेयर करें ↗' : 'Share on WhatsApp ↗'}
+        </a>
       </div>
 
       {nameError && (

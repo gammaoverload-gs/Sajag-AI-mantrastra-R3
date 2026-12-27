@@ -1,11 +1,15 @@
 // Client-side progress engine backed by localStorage for Sajag AI
 
+import { LANGUAGE_CODES, normalizeLanguage } from '../lib/i18n.js'
+
 const STORAGE_KEY = 'sajag_ai_progress_v1'
-const VALID_LANGUAGES = ['en', 'hi']
+const ROUND_PREFIX = 'sajag_round_prog_v1'
+const VALID_LANGUAGES = LANGUAGE_CODES
 const VALID_TRACKS = ['senior', 'youth', 'civic']
 const VALID_WEAKNESSES = ['fear', 'greed', 'urgency', 'authority']
 const MAX_LEVEL = 4
 const CERTIFICATE_LEVEL = 3
+const PASS_PERCENT = 60
 
 function createDefaultProgress() {
   return {
@@ -92,10 +96,9 @@ export function getProgress() {
 
 export function setLanguage(lang) {
   const progress = getProgress()
-  if (VALID_LANGUAGES.includes(lang)) {
-    progress.language = lang
-    writeStorage(progress)
-  }
+  const safe = normalizeLanguage(lang)
+  progress.language = safe
+  writeStorage(progress)
   return progress
 }
 
@@ -192,4 +195,138 @@ export function resetProgress() {
     // Ignore storage errors
   }
   return createDefaultProgress()
+}
+
+// ==================== Per-Account & Guest Round Progression ====================
+
+function buildRoundKey({ userId = 'guest', isGuest = true, siteId = 'trapops' } = {}) {
+  const safeSite = String(siteId || 'trapops').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'trapops'
+  if (isGuest || !String(userId || '').trim() || String(userId).trim().toLowerCase() === 'guest') {
+    return `${ROUND_PREFIX}:guest:${safeSite}`
+  }
+  const safeUser = String(userId).trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_').slice(0, 48)
+  return `${ROUND_PREFIX}:user_${safeUser}:${safeSite}`
+}
+
+function createDefaultSiteProgress(siteId = 'trapops', isGuest = true) {
+  return {
+    siteId,
+    isGuest: Boolean(isGuest),
+    highestCompletedRound: 0,
+    unlockedRound: 1,
+    seenQuestionIds: [],
+    rounds: {},
+    updatedAt: null,
+  }
+}
+
+export function getSiteProgress({ userId = 'guest', isGuest = true, siteId = 'trapops' } = {}) {
+  const effectiveGuest = Boolean(isGuest || !String(userId || '').trim() || String(userId).trim().toLowerCase() === 'guest')
+  if (effectiveGuest) {
+    // Guest sessions always start strictly isolated at Round 1
+    return createDefaultSiteProgress(siteId, true)
+  }
+  const key = buildRoundKey({ userId, isGuest: false, siteId })
+  try {
+    if (typeof localStorage === 'undefined') return createDefaultSiteProgress(siteId, false)
+    const raw = localStorage.getItem(key)
+    if (!raw) return createDefaultSiteProgress(siteId, false)
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return createDefaultSiteProgress(siteId, false)
+    const highest = toSafeNumber(parsed.highestCompletedRound, 0, { min: 0, max: MAX_LEVEL, integer: true })
+    const unlocked = toSafeNumber(parsed.unlockedRound, Math.min(MAX_LEVEL, highest + 1), {
+      min: 1,
+      max: MAX_LEVEL,
+      integer: true,
+    })
+    return {
+      siteId,
+      isGuest: false,
+      highestCompletedRound: highest,
+      unlockedRound: Math.max(1, Math.min(MAX_LEVEL, unlocked)),
+      seenQuestionIds: Array.isArray(parsed.seenQuestionIds)
+        ? Array.from(new Set(parsed.seenQuestionIds.filter(Boolean)))
+        : [],
+      rounds: parsed.rounds && typeof parsed.rounds === 'object' ? parsed.rounds : {},
+      updatedAt: parsed.updatedAt || null,
+    }
+  } catch {
+    return createDefaultSiteProgress(siteId, false)
+  }
+}
+
+export function recordSiteRound({
+  userId = 'guest',
+  isGuest = true,
+  siteId = 'trapops',
+  round = 1,
+  score = 0,
+  total = 5,
+  seenQuestionIds = [],
+} = {}) {
+  const effectiveGuest = Boolean(isGuest || !String(userId || '').trim() || String(userId).trim().toLowerCase() === 'guest')
+  const current = effectiveGuest
+    ? createDefaultSiteProgress(siteId, true)
+    : getSiteProgress({ userId, isGuest: false, siteId })
+
+  const safeRound = toSafeNumber(round, 1, { min: 1, max: MAX_LEVEL, integer: true })
+  const safeTotal = Math.max(1, toSafeNumber(total, 5, { min: 1, max: 50, integer: true }))
+  const safeScore = toSafeNumber(score, 0, { min: 0, max: safeTotal, integer: true })
+  const percent = Math.round((safeScore / safeTotal) * 100)
+  const passed = percent >= PASS_PERCENT
+
+  const mergedSeen = Array.from(
+    new Set([...current.seenQuestionIds, ...(Array.isArray(seenQuestionIds) ? seenQuestionIds.filter(Boolean) : [])]),
+  ).slice(-200)
+
+  const highestCompletedRound = passed
+    ? Math.max(current.highestCompletedRound, safeRound)
+    : current.highestCompletedRound
+  const unlockedRound = passed
+    ? Math.min(MAX_LEVEL, Math.max(current.unlockedRound, safeRound + 1))
+    : current.unlockedRound
+
+  const next = {
+    ...current,
+    highestCompletedRound,
+    unlockedRound,
+    seenQuestionIds: mergedSeen,
+    rounds: {
+      ...current.rounds,
+      [safeRound]: {
+        score: safeScore,
+        total: safeTotal,
+        percent,
+        passed,
+        completedAt: new Date().toISOString(),
+      },
+    },
+    updatedAt: new Date().toISOString(),
+  }
+
+  if (!effectiveGuest) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(buildRoundKey({ userId, isGuest: false, siteId }), JSON.stringify(next))
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  return { ...next, lastRoundPassed: passed, lastRoundPercent: percent }
+}
+
+export function resetSiteProgress({ userId = 'guest', isGuest = true, siteId = 'trapops' } = {}) {
+  const effectiveGuest = Boolean(isGuest || !String(userId || '').trim() || String(userId).trim().toLowerCase() === 'guest')
+  if (!effectiveGuest) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(buildRoundKey({ userId, isGuest: false, siteId }))
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  return createDefaultSiteProgress(siteId, effectiveGuest)
 }

@@ -117,7 +117,7 @@ export default function InfoPanel() {
                       className="info-panel-link"
                       href="https://cybercrime.gov.in"
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                     >
                       https://cybercrime.gov.in
                     </a>
@@ -132,7 +132,7 @@ export default function InfoPanel() {
                       className="info-panel-link"
                       href="https://sancharsaathi.gov.in"
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                     >
                       https://sancharsaathi.gov.in
                     </a>
@@ -153,7 +153,7 @@ export default function InfoPanel() {
                       className="info-panel-link"
                       href="https://cms.rbi.org.in"
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                     >
                       https://cms.rbi.org.in
                     </a>

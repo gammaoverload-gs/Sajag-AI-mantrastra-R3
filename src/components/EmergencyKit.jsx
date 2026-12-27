@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { GoldenHourDrill, ComplaintGenerator } from './labs/Rescue1930Modes.jsx'
+import AdaptiveQuizLab from './shared/AdaptiveQuizLab.jsx'
+import { getStrings } from '../lib/i18n.js'
 
 const SITUATIONS = [
   {
@@ -602,6 +604,7 @@ export default function EmergencyKit({ language = 'en', onBack }) {
           ['drill', isHindi ? '60s रैपिड ड्रिल' : '60s Rapid Drill'],
           ['tool', isHindi ? 'लाइव ऑटोमेशन टूल' : 'Live Automation Tool'],
           ['classic', isHindi ? 'आपातकालीन गाइड' : 'Emergency Guide'],
+          ['adaptive', getStrings(language).adaptiveQuizTab],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -619,6 +622,7 @@ export default function EmergencyKit({ language = 'en', onBack }) {
 
       {mode === 'drill' && <GoldenHourDrill language={language} />}
       {mode === 'tool' && <ComplaintGenerator language={language} />}
+      {mode === 'adaptive' && <AdaptiveQuizLab siteContext="emergency" language={language} />}
 
       {/* 1. 4 Emergency Situation Triage Tabs */}
       {mode === 'classic' && (
@@ -766,13 +770,26 @@ export default function EmergencyKit({ language = 'en', onBack }) {
                 </div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', width: '100%' }}>
                   {String(item.value).trim() === '1930' && (
-                    <a
-                      href="tel:1930"
-                      className="brutal-btn btn-danger"
-                      style={{ flex: '1 1 110px', padding: '8px 12px', fontSize: '12px', textDecoration: 'none' }}
-                    >
-                      {isHindi ? '📞 1930 कॉल करें' : '📞 Call 1930'}
-                    </a>
+                    <>
+                      <a
+                        href="tel:1930"
+                        className="brutal-btn btn-danger"
+                        style={{ flex: '1 1 110px', padding: '8px 12px', fontSize: '12px', textDecoration: 'none' }}
+                      >
+                        {isHindi ? '📞 1930 कॉल करें' : '📞 Call 1930'}
+                      </a>
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(
+                          'SAJAG AI Golden Hour Tip: If you lose money to online fraud in India, call 1930 within 60 minutes & report on cybercrime.gov.in. No Police/CBI ever conducts Digital Arrest on video call.',
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="brutal-btn btn-safe"
+                        style={{ flex: '1 1 120px', padding: '8px 12px', fontSize: '12px', textDecoration: 'none' }}
+                      >
+                        {isHindi ? 'WhatsApp पर शेयर करें' : 'Share on WhatsApp'}
+                      </a>
+                    </>
                   )}
                   <button
                     type="button"

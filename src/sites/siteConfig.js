@@ -1,5 +1,7 @@
 // Configuration for SAJAG AI's 9 separate deployed websites (1 Mother + 8 Sub-Sites)
 
+import { normalizeLanguage } from '../lib/i18n.js'
+
 const DEFAULT_WORKERS_SUBDOMAIN = 'kushagrasharmaksmk.workers.dev'
 
 function getSafeEnv() {
@@ -290,14 +292,17 @@ export function getActiveSiteId(searchString, envMode, hostnameArg) {
   return 'mother'
 }
 
-export function buildSiteLink(site, { lang = 'en', user = '' } = {}) {
+export function buildSiteLink(site, { lang = 'en', user = '', a11y } = {}) {
   const baseUrl = site?.url || MOTHER_SITE.url
-  const safeLang = lang === 'hi' ? 'hi' : 'en'
+  const safeLang = normalizeLanguage(lang)
   const safeUser = typeof user === 'string' ? user.trim().slice(0, 32) : ''
 
   const [pathPart, existingQuery = ''] = baseUrl.split('?')
   const params = new URLSearchParams(existingQuery)
   params.set('lang', safeLang)
+  if (typeof a11y === 'boolean') {
+    params.set('a11y', a11y ? '1' : '0')
+  }
   if (safeUser) {
     params.set('user', safeUser)
   } else {

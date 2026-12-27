@@ -188,6 +188,9 @@ export async function sendScamChatMessage(
 
     if (!res.ok) throw new Error(`Groq proxy HTTP ${res.status}`)
     const data = await res.json()
+    if (data?.fallback) {
+      return buildScriptedReply(scenario, sanitizedText, turnCount, normalizedContext)
+    }
     const parsed = JSON.parse(data.choices?.[0]?.message?.content || '{}')
     const safeReply = sanitizeAndDefang(parsed.reply || '').sanitizedText
     const fallback = buildScriptedReply(scenario, sanitizedText, turnCount, normalizedContext)
@@ -199,8 +202,7 @@ export async function sendScamChatMessage(
       coachHint: parsed.coachHint || fallback.coachHint,
       source: 'groq-live',
     }
-  } catch (err) {
-    console.warn('AI chat fallback triggered:', err.message)
+  } catch {
     return buildScriptedReply(scenario, sanitizedText, turnCount, normalizedContext)
   }
 }

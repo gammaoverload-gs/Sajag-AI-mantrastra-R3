@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ApkPermissionHunter, ApkRiskScorer } from './labs/ApkGuardModes.jsx'
+import AdaptiveQuizLab from './shared/AdaptiveQuizLab.jsx'
+import { getStrings } from '../lib/i18n.js'
 
 const PERMISSION_INFO = {
   READ_SMS: {
@@ -417,6 +419,7 @@ export default function ApkTrapLab({ language = 'en', onComplete, onBack }) {
           ['drill', isHindi ? '60s रैपिड ड्रिल' : '60s Rapid Drill'],
           ['tool', isHindi ? 'लाइव ऑटोमेशन टूल' : 'Live Automation Tool'],
           ['classic', isHindi ? 'क्लासिक लैब' : 'Classic Lab'],
+          ['adaptive', getStrings(language).adaptiveQuizTab],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -434,6 +437,7 @@ export default function ApkTrapLab({ language = 'en', onComplete, onBack }) {
 
       {mode === 'drill' && <ApkPermissionHunter language={language} />}
       {mode === 'tool' && <ApkRiskScorer language={language} />}
+      {mode === 'adaptive' && <AdaptiveQuizLab siteContext="apk" language={language} />}
 
       {/* 2. Lab Rounds or End Summary */}
       {mode === 'classic' && (finished ? (
